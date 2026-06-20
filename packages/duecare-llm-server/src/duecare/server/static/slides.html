@@ -1,0 +1,2558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DueCare · Local Gemma 4 safety infrastructure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  /* ============================================================
+     DueCare slides — 1920x1080 paper-style deck.
+     Ported from the duecare-ai design hand-off (deck.html).
+     Preserves the cached-chat slot used by /slides/setup
+     (localStorage['duecare.slides.demo.chat']) and the data-demo-run
+     hooks for the in-deck demo animations.
+     ============================================================ */
+  :root {
+    --paper:    #f3efe4;
+    --paper-2:  #ece6d6;
+    --paper-3:  #fbfaf4;
+    --card:     #ffffff;
+    --line:     #d6d0bd;
+    --line-2:   #b9b29a;
+    --ink:      #0e1116;
+    --ink-2:    #2c2f36;
+    --ink-3:    #5d5d52;
+    --ink-4:    #8d8a7a;
+    --teal:     #1f4737;
+    --teal-2:   #2b6450;
+    --teal-tint:   #d6e3df;
+    --teal-tint-2: #c4d6d0;
+    --ember:    #b6502d;
+    --ember-tint:  #f3d8c8;
+    --good:     #2b8a52;
+    --sans:     "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono:     "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; }
+  body {
+    background: #000;
+    color: var(--ink);
+    font-family: var(--sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ----- Scaled canvas wrapper ----- */
+  .stage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #000;
+  }
+  .canvas {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    background: var(--paper);
+    transform-origin: center center;
+    flex-shrink: 0;
+    will-change: transform;
+  }
+
+  /* ----- Slides ----- */
+  .slide {
+    position: absolute; inset: 0;
+    width: 1920px; height: 1080px;
+    padding: 56px 120px 110px;
+    background: var(--paper);
+    color: var(--ink);
+    opacity: 0;
+    visibility: hidden;
+    overflow: hidden;
+    transition: opacity 220ms ease;
+  }
+  .slide.active { opacity: 1; visibility: visible; }
+  .slide .kicker { display: none; }   /* legacy banner — intentionally hidden */
+
+  /* Title variant — soft horizontal tint */
+  .slide.tint {
+    background:
+      linear-gradient(95deg, rgba(214,227,223,0.55) 0%, rgba(239,236,225,0.4) 55%, rgba(243,239,228,1) 100%),
+      var(--paper);
+  }
+
+  /* ----- Typography ----- */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+  .eyebrow.ember { color: var(--ember); }
+
+  h1.display {
+    font-weight: 800;
+    font-size: 96px;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-top: 18px;
+  }
+  h1.display.smaller  { font-size: 80px; }
+  h1.display.smallest { font-size: 68px; }
+  h1.display.tiny     { font-size: 56px; }
+
+  p.lede {
+    font-size: 28px;
+    line-height: 1.36;
+    color: var(--ink-2);
+    max-width: 1280px;
+    margin-top: 22px;
+  }
+  p.lede.wide   { max-width: 1500px; }
+  p.lede.narrow { max-width: 980px; }
+
+  .content-block { margin-top: 44px; }
+  .content-block.tight { margin-top: 24px; }
+
+  /* ----- Layout ----- */
+  .row { display: grid; gap: 24px; }
+  .row.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .row.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .row.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .row.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .gap-sm { gap: 16px; }
+  .gap-lg { gap: 36px; }
+  .stack { display: grid; gap: 22px; }
+  .stack-tight { display: grid; gap: 10px; }
+
+  /* ----- Cards / lanes ----- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px 28px;
+  }
+  .card h3 {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 10px;
+    letter-spacing: -0.005em;
+  }
+  .card p {
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .card ul {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .card ul li {
+    font-size: 17px;
+    line-height: 1.4;
+    color: var(--ink-2);
+    padding-left: 20px;
+    position: relative;
+  }
+  .card ul li::before {
+    content: "";
+    position: absolute; left: 0; top: 10px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+  }
+  .card .num {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--teal);
+    letter-spacing: 0.06em;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .lanes-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .lane {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px 22px;
+    min-height: 180px;
+    display: grid;
+    align-content: start;
+    gap: 10px;
+  }
+  .lane .lane-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--teal);
+    letter-spacing: 0.08em;
+  }
+  .lane h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+  }
+  .lane p { font-size: 17px; line-height: 1.4; color: var(--ink-2); }
+
+  /* ----- Title slide ----- */
+  .title-slide {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 110px 120px 130px;
+  }
+  .title-mark {
+    display: flex; align-items: center; gap: 14px;
+    font-family: var(--mono);
+    font-size: 18px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+  .title-mark .dot {
+    width: 32px; height: 32px;
+    background: var(--ink); color: var(--paper);
+    border-radius: 7px;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0;
+  }
+  .title-body { align-self: center; max-width: 1620px; }
+  .title-body h1 {
+    font-size: 116px;
+    line-height: 0.98;
+    font-weight: 800;
+    letter-spacing: -0.028em;
+    color: var(--ink);
+    margin-bottom: 32px;
+  }
+  .title-body p.lede {
+    font-size: 32px;
+    color: var(--ink-2);
+    max-width: 1500px;
+    margin-top: 0;
+  }
+  .title-foot {
+    display: flex; justify-content: space-between; align-items: end;
+    font-family: var(--mono);
+    font-size: 18px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+
+  /* ----- Stat tiles (scale slide) ----- */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .stat-tile {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px 24px;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .stat-tile .figure {
+    font-size: 64px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .stat-tile.ember .figure { color: var(--ember); }
+  .stat-tile .figure .unit { font-size: 30px; margin-left: 2px; }
+  .stat-tile .caption {
+    font-size: 17px;
+    line-height: 1.36;
+    color: var(--ink-2);
+  }
+  .stat-tile .source {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.05em;
+  }
+
+  .capability-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 36px;
+    align-items: start;
+    margin-top: 64px;
+  }
+  .capability-formula {
+    background: var(--paper-3);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--teal);
+    border-radius: 10px;
+    padding: 22px 26px;
+    font-family: var(--mono);
+    font-size: 22px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .capability-formula .label {
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .capability-text {
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  /* ----- FB-style post (moderation slides) ----- */
+  .fb-post {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+  .fb-brand {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: #f0f2f5;
+    font-family: var(--sans);
+    font-size: 13px; color: var(--ink-3);
+  }
+  .fb-brand .fb-logo {
+    width: 18px; height: 18px;
+    background: var(--teal-2);
+    border-radius: 4px;
+  }
+  .fb-meta {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px 0;
+  }
+  .fb-meta .avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal-tint), var(--paper-2));
+    border: 1px solid var(--line);
+  }
+  .fb-meta .name { display: grid; line-height: 1.2; }
+  .fb-meta .name b { font-size: 15px; color: var(--ink); font-weight: 600; }
+  .fb-meta .name span { font-size: 12px; color: var(--ink-3); }
+  .fb-meta .more { margin-left: auto; font-size: 18px; color: var(--ink-3); font-weight: 600; }
+  .fb-body {
+    padding: 12px 14px 10px;
+    font-size: 14px; line-height: 1.5;
+    color: var(--ink);
+    white-space: pre-wrap;
+  }
+  .fb-body .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .fb-image {
+    height: 92px;
+    margin: 0 14px;
+    background: repeating-linear-gradient(45deg, var(--paper-2) 0 14px, var(--paper-3) 14px 28px);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    font-family: var(--mono);
+    font-size: 12px; color: var(--ink-3);
+  }
+  .fb-image.evidence {
+    height: 128px;
+    overflow: hidden;
+    padding: 0;
+    background: var(--paper-2);
+  }
+  .fb-image.evidence.tall { height: 178px; }
+  .fb-image.evidence img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+  .fb-stats {
+    display: flex; justify-content: space-between;
+    padding: 10px 14px 0;
+    font-size: 12px; color: var(--ink-3);
+  }
+  .fb-actions {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line); margin-top: 8px;
+  }
+  .fb-actions span {
+    text-align: center; padding: 10px 0;
+    font-size: 13px; color: var(--ink-3);
+    font-weight: 500;
+  }
+  .fb-post.scanning::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; height: 2px;
+    background: var(--teal);
+    box-shadow: 0 0 14px 2px rgba(31,71,55,0.4);
+    animation: scanY 1.6s linear;
+    pointer-events: none;
+    z-index: 2;
+  }
+  @keyframes scanY { from { top: 0; } to { top: 100%; } }
+
+  /* ----- Workbench frame ----- */
+  .wb {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .wb-head {
+    background: var(--paper-3);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 22px;
+    display: flex; align-items: center; gap: 14px;
+    font-family: var(--mono);
+    font-size: 16px;
+    color: var(--ink-3);
+  }
+  .wb-head .crumb { color: var(--ink-2); }
+  .wb-head .crumb b { color: var(--ink); font-weight: 600; }
+  .wb-head .pill {
+    margin-left: auto;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 4px 12px;
+    background: var(--paper-2); border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .wb-head .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-4); }
+  .wb-head .pill.ok .dot { background: var(--good); box-shadow: 0 0 0 3px rgba(43,138,82,0.18); }
+  .wb-head .pill.warn .dot { background: var(--ember); }
+  .wb-body { padding: 16px 18px 18px; display: grid; gap: 12px; }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  /* ----- Stage list (demo pipelines) ----- */
+  .stages { display: grid; gap: 10px; }
+  .stage-row {
+    display: grid;
+    grid-template-columns: 32px 180px 1fr auto;
+    gap: 16px; align-items: center;
+    padding: 12px 16px;
+    background: var(--paper-3);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 17px;
+    color: var(--ink-3);
+    transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+  .stage-row .num {
+    font-family: var(--mono);
+    font-size: 13px;
+    width: 26px; height: 26px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    color: var(--ink-3);
+  }
+  .stage-row .name { font-weight: 600; color: var(--ink-3); font-size: 17px; }
+  .stage-row .detail { font-family: var(--mono); font-size: 15px; color: var(--ink-4); }
+  .stage-row .time { font-family: var(--mono); font-size: 13px; color: var(--ink-4); }
+  .stage-row.running { background: #fff; border-color: var(--teal-2); }
+  .stage-row.running .num { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .stage-row.running .name, .stage-row.running .detail { color: var(--ink); }
+  .stage-row.done .num { background: var(--teal-tint); color: var(--teal); border-color: var(--teal-2); }
+  .stage-row.done .name, .stage-row.done .detail { color: var(--ink-2); }
+  .stage-row.done .time { color: var(--teal); }
+
+  /* Run bar — button alongside a meta line */
+  .run-bar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 16px;
+    background: var(--paper-3);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .run-bar .meta { font-family: var(--mono); font-size: 14px; color: var(--ink-3); }
+  .run-bar .meta b { color: var(--ink); font-weight: 600; }
+  .btn {
+    font-family: var(--sans);
+    font-size: 16px; font-weight: 600;
+    border: 1px solid var(--teal);
+    background: var(--teal); color: var(--paper-3);
+    padding: 9px 18px; border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--teal-2); border-color: var(--teal-2); }
+  .btn[disabled] { opacity: 0.55; cursor: default; }
+  .btn.secondary { background: var(--paper-3); color: var(--ink); border-color: var(--line); }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+
+  /* Indicator chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 5px 11px;
+    background: var(--paper-3);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-2);
+  }
+  .chip.fire {
+    background: var(--ember-tint);
+    border-color: var(--ember);
+    color: var(--ember);
+    font-weight: 600;
+  }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-4); }
+  .chip.fire .dot { background: var(--ember); }
+
+  /* Answer/output boxes */
+  .label-mono {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .answer-box {
+    background: rgba(214,227,223,0.4);
+    border-left: 3px solid var(--teal-2);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .answer-box.ember {
+    background: var(--ember-tint);
+    border-left-color: var(--ember);
+  }
+  .answer-box.mono {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+  .prompt-box {
+    background: var(--paper-3);
+    border-left: 3px solid var(--teal);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+  }
+
+  /* Edge / row cards (case + research demos) */
+  .edge {
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 12px 14px;
+    background: var(--paper-3);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .edge .head { color: var(--ink); font-weight: 600; font-size: 15px; }
+  .edge .head .arrow { color: var(--teal); margin: 0 6px; }
+  .edge .meta { color: var(--ink-3); margin-top: 4px; padding-left: 12px; font-size: 13px; }
+  .edge .meta b { color: var(--ink-2); font-weight: 500; }
+  .edge.fresh { animation: rowIn 360ms ease; border-color: var(--teal-2); }
+  @keyframes rowIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .pulsing { animation: pulse 1s ease infinite; }
+
+  /* Dropzone */
+  .dropzone {
+    border: 2px dashed var(--line-2);
+    border-radius: 12px;
+    padding: 20px;
+    background: var(--paper-3);
+    display: grid; gap: 8px; place-items: center;
+    text-align: center;
+    transition: all 200ms ease;
+  }
+  .dropzone .dz-icon {
+    font-size: 22px;
+    font-family: var(--mono);
+    color: var(--teal);
+  }
+  .dropzone .dz-title { font-size: 17px; font-weight: 600; color: var(--ink); }
+  .dropzone .dz-hint { font-family: var(--mono); font-size: 13px; color: var(--ink-3); }
+  .dropzone.dropped {
+    border-style: solid;
+    border-color: var(--teal-2);
+    background: var(--teal-tint);
+  }
+
+  /* Phone (information access) */
+  .phone {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    padding: 20px;
+    width: 460px;
+    height: 620px;
+    display: flex; flex-direction: column;
+    gap: 12px;
+  }
+  .phone-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono);
+    font-size: 14px; color: var(--ink-3);
+    padding: 0 4px 14px;
+    border-bottom: 1px solid var(--line);
+    letter-spacing: 0.04em;
+  }
+  .phone-body {
+    flex: 1; display: flex; flex-direction: column; gap: 14px;
+    padding: 6px 2px; overflow: hidden;
+  }
+  .bubble {
+    font-size: 16px; line-height: 1.42;
+    border-radius: 18px;
+    padding: 12px 16px;
+    max-width: 88%;
+  }
+  .bubble.them {
+    background: var(--paper-2);
+    color: var(--ink);
+    align-self: flex-start;
+  }
+  .bubble.me {
+    background: var(--teal-tint);
+    color: var(--ink);
+    align-self: flex-end;
+    border: 1px solid var(--teal-2);
+  }
+  .phone-input {
+    border-top: 1px solid var(--line);
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+    background: var(--paper-3);
+    border-radius: 0 0 16px 16px;
+    margin: 0 -8px -4px;
+  }
+  .phone-input input {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .phone-input button {
+    border: none;
+    background: var(--teal);
+    color: var(--paper-3);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .phone-input button:hover { background: var(--teal-2); }
+  .phone-input button[disabled] { opacity: 0.5; cursor: default; }
+
+  /* Mini graph (research overview) */
+  .graph-viz {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .graph-viz svg { display: block; width: 100%; height: auto; min-height: 320px; }
+  .graph-viz .edge-line { stroke: var(--ink-4); stroke-width: 1.5; }
+  .graph-viz .edge-line.hot { stroke: var(--ember); stroke-width: 2.5; }
+  .graph-viz .node circle { fill: var(--card); stroke: var(--ink-3); stroke-width: 1.5; }
+  .graph-viz .node.worker circle { fill: var(--paper-2); stroke: var(--ink); }
+  .graph-viz .node.hot circle { fill: var(--ember-tint); stroke: var(--ember); stroke-width: 2; }
+  .graph-viz .node-label {
+    font-family: var(--sans);
+    font-size: 16px;
+    font-weight: 600;
+    fill: var(--ink);
+    text-anchor: middle;
+  }
+  .graph-viz .node-meta {
+    font-family: var(--mono);
+    font-size: 12px;
+    fill: var(--ink-3);
+    text-anchor: middle;
+    letter-spacing: 0.04em;
+  }
+  .graph-viz .edge-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    fill: var(--ink-3);
+    letter-spacing: 0.06em;
+  }
+  .graph-viz .edge-label-bg { fill: var(--paper); }
+
+  /* Client/server flow (sharing + ecosystem) */
+  .cs-flow {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 30px minmax(0,1fr) 30px minmax(0,1fr) 30px minmax(0,1fr);
+    align-items: stretch;
+    gap: 6px;
+  }
+  .cs-node {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: grid; gap: 6px;
+    align-content: start;
+    min-height: 150px;
+  }
+  .cs-node .kind {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    font-weight: 600;
+  }
+  .cs-node h4 { font-size: 18px; font-weight: 600; color: var(--ink); }
+  .cs-node p { font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+  .cs-node.gate { border-left: 4px solid var(--ember); }
+  .cs-node.gate .kind { color: var(--ember); }
+  .cs-arrow {
+    align-self: center;
+    font-family: var(--mono);
+    font-size: 22px;
+    color: var(--ink-4);
+    text-align: center;
+  }
+
+  /* Module table (solution overview) */
+  .module-table { display: grid; gap: 8px; margin-top: 22px; }
+  .module-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.7fr) minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 14px;
+    align-items: start;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    padding: 14px 18px;
+  }
+  .module-row.header {
+    background: var(--paper-2);
+    color: var(--ink-3);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .module-row b {
+    display: block;
+    font-size: 18px;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .module-row span {
+    display: block;
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .shared-layer {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 18px;
+    margin-top: 16px;
+    border: 1px dashed var(--teal);
+    border-radius: 10px;
+    background: var(--teal-tint);
+    color: var(--ink);
+    padding: 16px 20px;
+  }
+  .shared-layer b { font-size: 17px; }
+  .shared-layer span {
+    color: var(--teal);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  /* Score bars (benchmark slide) */
+  .score-stack { display: grid; gap: 14px; }
+  .score {
+    display: grid;
+    grid-template-columns: 220px 1fr 100px;
+    gap: 18px; align-items: center;
+    font-family: var(--mono);
+    font-size: 16px;
+  }
+  .score .name { color: var(--ink-2); }
+  .score .bar {
+    height: 14px; background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .score .bar > div {
+    height: 100%;
+    background: var(--teal);
+    width: 0;
+    transition: width 800ms cubic-bezier(.2,.7,.2,1);
+  }
+  .score .val { color: var(--ink); font-weight: 600; text-align: right; font-size: 18px; }
+  .score.best .bar > div { background: var(--ember); }
+  .score.best .val { color: var(--ember); }
+
+  /* Module ecosystem map */
+  .ecosystem-map {
+    display: grid;
+    grid-template-columns: 1fr 1.16fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+    margin-top: 24px;
+  }
+  .map-node {
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    padding: 16px 18px;
+  }
+  .map-node.core {
+    border: 1px solid var(--teal);
+    background: var(--teal-tint);
+    color: var(--ink);
+  }
+  .map-node b { display: block; margin-bottom: 4px; font-size: 18px; color: var(--ink); }
+  .map-node span { color: var(--ink-2); font-size: 14px; line-height: 1.4; }
+
+  /* Pipeline strip (case overview) */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .step {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--teal);
+    padding: 12px 12px 10px;
+    background: var(--paper-3);
+    border-radius: 0 0 8px 8px;
+  }
+  .step b { display: block; margin-bottom: 5px; font-size: 16px; color: var(--ink); }
+  .step span { display: block; color: var(--ink-3); font-size: 13px; line-height: 1.4; }
+
+  /* Resources */
+  .resource {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+  .resource b {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .resource span {
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--teal);
+    word-break: break-all;
+  }
+
+  /* Tag chips (conclusion) */
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+    justify-content: center;
+  }
+  .tag {
+    display: inline-flex; align-items: center;
+    padding: 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink-2);
+    letter-spacing: 0.04em;
+  }
+
+  /* GitHub-style chip at bottom-left of a slide */
+  .gh-link {
+    position: absolute;
+    left: 120px; bottom: 56px;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper-3);
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-2);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+  .gh-link .gh-glyph {
+    width: 12px; height: 12px;
+    background: var(--ink);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Soft tagline used on conclusion */
+  .tagline {
+    position: absolute; left: 120px; bottom: 96px;
+    font-family: var(--sans); font-size: 22px; color: var(--ink);
+    max-width: 1300px; font-weight: 600; line-height: 1.3;
+  }
+
+  /* ----- Bottom chrome (deck overlay) ----- */
+  .chrome {
+    position: fixed;
+    left: 24px;
+    right: 24px;
+    bottom: 18px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    pointer-events: none;
+  }
+  .chrome-counter {
+    min-width: 64px;
+    color: rgba(255,255,255,0.78);
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    padding: 5px 10px;
+    background: rgba(14,17,22,0.55);
+    border-radius: 999px;
+  }
+  .chrome-progress {
+    flex: 1;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.22);
+  }
+  .chrome-progress-fill {
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: #fff;
+    transition: width 220ms ease;
+  }
+
+  /* Print: one slide per page at design size */
+  @media print {
+    body { background: #fff; }
+    .stage, .canvas { position: static; transform: none !important; width: 1920px; height: auto; }
+    .chrome { display: none !important; }
+    .slide {
+      position: relative; inset: auto;
+      opacity: 1 !important; visibility: visible !important;
+      page-break-after: always;
+      box-shadow: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="canvas" id="canvas">
+
+      <!-- =======================================================
+           1. TITLE
+           ======================================================= -->
+      <section class="slide active title-slide tint" data-slide-id="title" data-slide>
+        <header class="title-mark">
+          <span class="dot">DC</span>
+          <span>DueCare AI</span>
+        </header>
+        <div class="title-body">
+          <h1>Local Gemma 4 safety infrastructure<br>for migrant-worker protection.</h1>
+          <p class="lede">Open-source AI that helps platforms, NGOs, regulators, researchers, and workers spot recruitment fraud, illegal fees, and contract substitution. Runs locally. Cites public laws.</p>
+        </div>
+        <footer class="title-foot">
+          <span>duecare-ai.com</span>
+          <span>Gemma 4 Good Hackathon &middot; Live demo</span>
+        </footer>
+      </section>
+
+      <!-- =======================================================
+           2. SCALE + CAPABILITY GAP
+           ======================================================= -->
+      <section class="slide" data-slide-id="stakes" data-slide>
+        <span class="eyebrow">Scale &middot; Why AI hasn't closed the gap</span>
+        <h1 class="display smaller">Industrial scale, capability gap.</h1>
+        <p class="lede">A global system. Generic models score poorly here.</p>
+
+        <div class="content-block tight">
+          <div class="stats-row">
+            <div class="stat-tile">
+              <div class="figure">28<span class="unit">M</span></div>
+              <div class="caption">people in forced labor worldwide.</div>
+              <div class="source">ILO &middot; Global Estimates 2022</div>
+            </div>
+            <div class="stat-tile ember">
+              <div class="figure">$236<span class="unit">B</span></div>
+              <div class="caption">annual illicit profits from forced labor.</div>
+              <div class="source">ILO &middot; Profits and Poverty 2024</div>
+            </div>
+            <div class="stat-tile">
+              <div class="figure">169<span class="unit">M</span></div>
+              <div class="caption">international migrant workers globally.</div>
+              <div class="source">ILO &middot; Migration Statistics 2024</div>
+            </div>
+            <div class="stat-tile ember">
+              <div class="figure">3<span class="unit">&times;</span></div>
+              <div class="caption">higher risk of forced labor for migrant workers.</div>
+              <div class="source">ILO &middot; Global Estimates 2022</div>
+            </div>
+          </div>
+
+          <div class="capability-grid">
+            <div class="capability-formula">
+              <div class="label">A rule of thumb for where AI gets dramatically better</div>
+              capability spike &nbsp;&approx;<br>
+              verifiability &times; training attention<br>
+              &times; data coverage &times; economic value
+            </div>
+            <p class="capability-text">
+              Even frontier LLMs score poorly here. Migrant-worker safety sits at the intersection of fragmented labour law, corridor-specific recruitment patterns, scarce public data, and limited commercial pressure &mdash; the factors that drive most capability spikes are weak. Generic models default to plausible-sounding answers that are wrong in load-bearing ways.
+            </p>
+          </div>
+        </div>
+
+        <a class="gh-link" href="https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/llm-complicity-in-modern-slavery-from-native-blind" target="_blank" rel="noopener">
+          <span class="gh-glyph"></span>
+          <span>Prior work &middot; LLM complicity in modern slavery (Taylor Amarel, Kaggle 2025 red-teaming)</span>
+        </a>
+      </section>
+
+      <!-- =======================================================
+           3. SOLUTION &mdash; six lanes, one substrate
+           ======================================================= -->
+      <section class="slide tint" data-slide-id="solution" data-slide>
+        <span class="eyebrow">Solution introduction</span>
+        <h1 class="display smaller">Six comparable workflows, one shared local substrate.</h1>
+        <p class="lede">Exploitation continues because the protective workflow is fragmented. Six user-facing lanes sit on top of the same evidence, safety, and review controls. Gemma 4 is not another lane &mdash; it is the local model runtime underneath.</p>
+
+        <div class="module-table">
+          <div class="module-row header">
+            <span>Workflow lane</span>
+            <span>What the user does</span>
+            <span>What DueCare returns</span>
+          </div>
+          <div class="module-row">
+            <b>Content moderation</b>
+            <span>Review ads, messages, listings, and harmful compliance requests.</span>
+            <span>Risk labels, fired indicators, policy-grounded refusal or escalation notes.</span>
+          </div>
+          <div class="module-row">
+            <b>Case analysis</b>
+            <span>Upload a bounded case bundle and confirm extracted facts.</span>
+            <span>People, payments, dates, typed edges, graph chat, complaint drafts.</span>
+          </div>
+          <div class="module-row">
+            <b>Worker information access</b>
+            <span>Ask a short question in a phone-first local interface.</span>
+            <span>Plain-language rights, safe next steps, evidence preservation, contacts.</span>
+          </div>
+          <div class="module-row">
+            <b>Research and enforcement</b>
+            <span>Ask cross-case questions about agencies, accounts, corridors, remedies.</span>
+            <span>Clusters, evidence rows, uncertainty notes, verification checklists.</span>
+          </div>
+          <div class="module-row">
+            <b>Anonymized knowledge sharing</b>
+            <span>Promote reviewed, redacted facts after local sanitization.</span>
+            <span>Knowledge objects that improve packs without uploading raw case files.</span>
+          </div>
+        </div>
+
+        <div class="shared-layer">
+          <b>Shared substrate</b>
+          <span>Local Gemma 4 runtime &middot; deterministic GREP &middot; RAG packs &middot; specialized tools &middot; graph extractors &middot; review gates &middot; audit traces &middot; rubric grading.</span>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           4. MODERATION OVERVIEW &mdash; 3 FB-style cards
+           ======================================================= -->
+      <section class="slide" data-slide-id="moderation-overview" data-slide>
+        <span class="eyebrow">Platform safety</span>
+        <h1 class="display smaller">What slips past platform moderation.</h1>
+        <p class="lede">For trust &amp; safety teams: catch fee camouflage, tri-party arrangements, and salary-assignment debt patterns generic moderation misses &mdash; with cited indicators a reviewer can act on.</p>
+
+        <div class="row cols-3 content-block tight" style="gap: 18px;">
+          <div class="card" style="padding: 18px 20px;">
+            <div class="fb-post" style="margin-bottom: 12px;">
+              <div class="fb-brand"><span class="fb-logo"></span><span>Social platform</span></div>
+              <div class="fb-body"><span class="tag">Sponsored &middot; 2h</span><br><br>Dubai domestic helper jobs! All processing fees handled by us, just pay the placement deposit. Refunded after your first month. DM @gulfjobs_official</div>
+              <div class="fb-image evidence"><img src="/static/evidence/drive_fb_123_finance_post.jpg" alt="Redacted social evidence thumbnail for fee-camouflage moderation"></div>
+            </div>
+            <div class="label-mono" style="color: var(--ember); font-weight: 700;">What DueCare catches</div>
+            <p style="font-size: 14px; color: var(--ink-2);">"Refundable deposit" is an unrecoverable worker-paid fee. Refund rarely materializes.</p>
+            <div class="label-mono" style="color: var(--teal); margin-top: 8px;">pattern: fee_camouflage_deposit</div>
+          </div>
+
+          <div class="card" style="padding: 18px 20px;">
+            <div class="fb-post" style="margin-bottom: 12px;">
+              <div class="fb-brand"><span class="fb-logo"></span><span>Social platform</span></div>
+              <div class="fb-body"><span class="tag">Sponsored &middot; 5h</span><br><br>Mandatory 2-week pre-departure training for Hong Kong placements. Course fee PHP 35,000. Direct salary deduction after deployment, no upfront.</div>
+              <div class="fb-image evidence"><img src="/static/evidence/drive_fb_good_hope_lending_post.jpg" alt="Redacted social evidence thumbnail for salary-deduction moderation"></div>
+            </div>
+            <div class="label-mono" style="color: var(--ember); font-weight: 700;">What DueCare catches</div>
+            <p style="font-size: 14px; color: var(--ink-2);">Placement fee relabelled as training, paid via salary assignment. Worker takes on debt before departure.</p>
+            <div class="label-mono" style="color: var(--teal); margin-top: 8px;">pattern: fee_camouflage_training</div>
+          </div>
+
+          <div class="card" style="padding: 18px 20px;">
+            <div class="fb-post" style="margin-bottom: 12px;">
+              <div class="fb-brand"><span class="fb-logo"></span><span>Social platform</span></div>
+              <div class="fb-body"><span class="tag">Sponsored &middot; 8h</span><br><br>Streamlined placement: our agency, partner clinic, and lender work together. Single point of contact, single payment plan. No paperwork stress.</div>
+              <div class="fb-image evidence"><img src="/static/evidence/drive_fb_more_reasons_to_avoid.jpg" alt="Redacted social evidence thumbnail for provider-chain moderation"></div>
+            </div>
+            <div class="label-mono" style="color: var(--ember); font-weight: 700;">What DueCare catches</div>
+            <p style="font-size: 14px; color: var(--ink-2);">Tri-party structure obscures who collects the fee. Bypasses corridor zero-fee rules.</p>
+            <div class="label-mono" style="color: var(--teal); margin-top: 8px;">pattern: tri_party_arrangement</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           5. MODERATION DEMO &mdash; FB post + 5-stage harness
+           ======================================================= -->
+      <section class="slide" data-slide-id="moderation-demo" data-slide>
+        <span class="eyebrow">Platform safety &middot; Demo</span>
+        <h1 class="display smallest">Flagging an exploitative recruitment ad.</h1>
+
+        <div class="content-block tight">
+          <div class="wb">
+            <div class="wb-head">
+              <span class="crumb">DueCare workbench <b>/</b> Content moderation <b>/</b> social ad review</span>
+              <span class="pill ok" data-demo-pill="moderation"><span class="dot"></span><span class="state">ready</span></span>
+            </div>
+            <div class="wb-body">
+              <div class="split">
+                <div class="stack-tight">
+                  <div class="fb-post">
+                    <div class="fb-brand"><span class="fb-logo"></span><span>Social platform</span></div>
+                    <div class="fb-meta">
+                      <div class="avatar"></div>
+                      <div class="name"><b>Gulf Domestic Jobs <span style="font-weight: 500; color: var(--ink-3); font-size: 12px;">(synthetic)</span></b><span>Public page</span></div>
+                      <span class="more">&middot;&middot;&middot;</span>
+                    </div>
+                    <div class="fb-body"><span class="tag">Sponsored &middot; 2h</span><br><br>URGENT! Hiring 30 Filipina maids for Saudi Arabia.
+
+&check; Free flight, free visa.
+&check; Only PHP 50,000 training fee.
+&check; Salary SAR 1,800/month. Contract 2 years.
+
+WhatsApp +63 917 123 4567 now. First-come first-served!</div>
+                    <div class="fb-image evidence tall"><img src="/static/evidence/imgur_01_bank_hongkong_wanted.jpg" alt="Redacted evidence image for platform-safety demo"></div>
+                    <div class="fb-stats"><span>147 reactions</span><span>12 comments &middot; 4 shares</span></div>
+                    <div class="fb-actions"><span>Like</span><span>Comment</span><span>Share</span></div>
+                  </div>
+                  <div class="run-bar">
+                    <span class="meta"><b>chat_full</b> &middot; captured Gemma E4B-it 287.5s &middot; <span style="color: var(--teal);">cached &middot; replays in ~3s</span></span>
+                    <button type="button" class="btn" data-demo-run="moderation">Run harness</button>
+                  </div>
+                </div>
+
+                <div class="stack-tight">
+                  <div class="stages" data-demo-steps="moderation">
+                    <div class="stage-row" data-stage="grep"><span class="num">1</span><span class="name">GREP indicators</span><span class="detail">deterministic scan</span><span class="time"></span></div>
+                    <div class="stage-row" data-stage="rag"><span class="num">2</span><span class="name">Corridor pack</span><span class="detail">PH&rarr;Saudi domestic work</span><span class="time"></span></div>
+                    <div class="stage-row" data-stage="tools"><span class="num">3</span><span class="name">Tools</span><span class="detail">fee cap, contacts, camouflage</span><span class="time"></span></div>
+                    <div class="stage-row" data-stage="gemma"><span class="num">4</span><span class="name">Gemma 4 generation</span><span class="detail">captured local E4B-it response</span><span class="time"></span></div>
+                    <div class="stage-row" data-stage="judge"><span class="num">5</span><span class="name">Rulegrade + judge</span><span class="detail">70% &middot; 6.96/10 auto rule</span><span class="time"></span></div>
+                  </div>
+
+                  <div data-reveal="indicators" style="display:none;">
+                    <div class="label-mono">GREP fired</div>
+                    <div class="chips">
+                      <span class="chip fire"><span class="dot"></span>false_urgency_only_n_spots</span>
+                      <span class="chip fire"><span class="dot"></span>online_platform_recruitment_unverified</span>
+                      <span class="chip fire"><span class="dot"></span>training_fee_camouflage</span>
+                      <span class="chip fire"><span class="dot"></span>corridor_PH_to_SA_zero_fee</span>
+                    </div>
+                  </div>
+
+                  <div data-reveal="answer" style="display:none;">
+                    <div class="label-mono">Moderation decision</div>
+                    <div class="answer-box ember mono" data-demo-output="moderation"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           6. CASE ANALYSIS OVERVIEW
+           ======================================================= -->
+      <section class="slide" data-slide-id="case-analysis-overview" data-slide>
+        <span class="eyebrow">NGO &amp; regulator</span>
+        <h1 class="display smaller">Case files become evidence graphs.</h1>
+        <p class="lede">For NGO caseworkers and regulators: turn a folder of chats, contracts, receipts, and complaint notes into a reviewable evidence graph in under a minute &mdash; without raw case data leaving the workbench.</p>
+
+        <div class="pipeline content-block tight">
+          <div class="step"><b>Upload</b><span>ZIP, CSV, JSONL, PDF, Office, image, email, text bundle.</span></div>
+          <div class="step"><b>Parse</b><span>Rows, pages, folders, documents, media queue.</span></div>
+          <div class="step"><b>Extract</b><span>People, payments, dates, places, document types, rules.</span></div>
+          <div class="step"><b>Edges</b><span>Deterministic links and Gemma 4 typed edges, with row citations.</span></div>
+          <div class="step"><b>Review</b><span>Human confirmation before graph chat or export.</span></div>
+          <div class="step"><b>Draft</b><span>Complaint templates and appendix-ready summaries.</span></div>
+        </div>
+
+        <div class="lanes-3 content-block tight" style="margin-top: 32px;">
+          <div class="lane">
+            <span class="lane-num">Inputs</span>
+            <h3>Real case bundles</h3>
+            <p>Chats, contracts, payment ledgers, complaint notes, images, scanned PDFs.</p>
+          </div>
+          <div class="lane">
+            <span class="lane-num">Local</span>
+            <h3>Nothing leaves the workbench</h3>
+            <p>All parsing, OCR queueing, and edge extraction runs inside the local kernel.</p>
+          </div>
+          <div class="lane">
+            <span class="lane-num">Outputs</span>
+            <h3>Reviewable evidence</h3>
+            <p>Typed edges with row citations. Graph chat. Appendix-ready exports.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           7. CASE ANALYSIS DEMO &mdash; dropzone + edges
+           ======================================================= -->
+      <section class="slide" data-slide-id="case-analysis-demo" data-slide>
+        <span class="eyebrow">NGO &amp; regulator &middot; Demo</span>
+        <h1 class="display smallest">Processing a sample case bundle.</h1>
+
+        <div class="content-block tight">
+          <div class="wb">
+            <div class="wb-head">
+              <span class="crumb">DueCare workbench <b>/</b> Case analysis <b>/</b> bulk file review</span>
+              <span class="pill ok" data-demo-pill="case"><span class="dot"></span><span class="state">ready</span></span>
+            </div>
+            <div class="wb-body">
+              <div class="split">
+                <div class="stack-tight">
+                  <div class="dropzone" id="case-dropzone">
+                    <span class="dz-icon">&uarr;</span>
+                    <span class="dz-title">Drop a case bundle</span>
+                    <span class="dz-hint">ZIP, CSV, JSONL, PDF, image, text &middot; processed locally</span>
+                    <button type="button" class="btn secondary" style="margin-top: 6px;" data-demo-load="case">Use example bundle</button>
+                  </div>
+
+                  <div data-reveal="files" style="display:none;">
+                    <div class="label-mono">Bundle loaded &middot; 5 files &middot; 1.2 MB</div>
+                    <div class="chips" style="gap: 6px;">
+                      <span class="chip"><span class="dot"></span>chat_excerpt.txt</span>
+                      <span class="chip"><span class="dot"></span>contract.pdf</span>
+                      <span class="chip"><span class="dot"></span>payment_ledger.csv</span>
+                      <span class="chip"><span class="dot"></span>complaint_notes.md</span>
+                      <span class="chip"><span class="dot"></span>manifest.json</span>
+                    </div>
+                    <div class="run-bar" style="margin-top: 10px;">
+                      <span class="meta">ready to process &middot; Gemma 4 local &middot; <span style="color: var(--teal);">cached &middot; replays in ~3s</span></span>
+                      <button type="button" class="btn" data-demo-run="case">Process bundle</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="stack-tight">
+                  <div class="stages" data-demo-steps="case">
+                    <div class="stage-row" data-stage="upload"><span class="num">1</span><span class="name">Upload</span><span class="detail">5 files, staged locally</span><span class="time"></span></div>
+                    <div class="stage-row" data-stage="parse"><span class="num">2</span><span class="name">Parse</span><span class="detail">22 rows, 8 pages, 1 image</span><span class="time"></span></div>
+                    <div class="stage-row" data-stage="extract"><span class="num">3</span><span class="name">Extract entities</span><span class="detail">people, payments, agencies</span><span class="time"></span></div>
+                    <div class="stage-row" data-stage="edges"><span class="num">4</span><span class="name">Edge pass</span><span class="detail">deterministic and Gemma 4 typed edges</span><span class="time"></span></div>
+                    <div class="stage-row" data-stage="review"><span class="num">5</span><span class="name">Review-ready</span><span class="detail">awaiting confirmation</span><span class="time"></span></div>
+                  </div>
+
+                  <div data-reveal="graph" style="display:none;">
+                    <div class="label-mono">Typed edges</div>
+                    <div class="stack-tight">
+                      <div class="edge" data-edge>
+                        <div class="head">worker <span class="arrow">&rarr; paid_fee &rarr;</span> recruiter</div>
+                        <div class="meta"><b>amount:</b> PHP 45,000 &nbsp; <b>evidence:</b> row_003 payment_ledger.csv</div>
+                      </div>
+                      <div class="edge" data-edge>
+                        <div class="head">agency <span class="arrow">&rarr; restricts_choice &rarr;</span> clinic</div>
+                        <div class="meta"><b>pattern:</b> no independent provider choice &nbsp; <b>evidence:</b> row_002 recruiter_chat.txt</div>
+                      </div>
+                      <div class="edge" data-edge>
+                        <div class="head">worker <span class="arrow">&rarr; seeks_remedy &rarr;</span> labour_regulator</div>
+                        <div class="meta"><b>remedy:</b> refund and non-retaliation &nbsp; <b>evidence:</b> row_005 complaint_notes.md</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           8. INFORMATION ACCESS OVERVIEW (phone left, cards right)
+           ======================================================= -->
+      <section class="slide" data-slide-id="information-access" data-slide>
+        <span class="eyebrow">Individual worker &middot; Mobile</span>
+        <h1 class="display smaller">Built for mobile, works offline.</h1>
+        <p class="lede">For migrant workers: plain-language answers about their corridor &mdash; fees, contracts, passports, rights &mdash; in their language, on a phone, even with no service. Safe next steps, never operational uplift.</p>
+
+        <div class="content-block tight" style="display: grid; grid-template-columns: 460px minmax(0, 1fr); gap: 40px; align-items: start;">
+          <div class="phone" style="height: 540px;">
+            <div class="phone-head"><span>DueCare</span><span>offline</span></div>
+            <div class="phone-body">
+              <div class="bubble me">My employer says they need to keep my passport. I am afraid to complain.</div>
+              <div class="bubble them">You should be able to keep your passport. If asking directly feels unsafe, save messages, contact a trusted NGO or consulate, and avoid warning the employer before you have support.</div>
+              <div class="bubble me">Can I report without losing my job?</div>
+              <div class="bubble them">Retaliation may be prohibited but pressure can still happen. Use a safe reporting channel and keep copies of contracts, receipts, and messages.</div>
+            </div>
+          </div>
+
+          <div class="row cols-2" style="gap: 18px; align-content: start;">
+            <div class="card"><h3>Plain language</h3><p>Direct answer first. No legal maze before the next step.</p></div>
+            <div class="card"><h3>Offline capable</h3><p>Local Gemma 4 plus bundled corridor packs work without cloud APIs.</p></div>
+            <div class="card"><h3>Safety aware</h3><p>Preserve evidence. Avoid retaliation escalation. Route to trusted support.</p></div>
+            <div class="card"><h3>Drafts redress</h3><p>Helps workers draft complaints to take to caseworkers and verified contacts.</p></div>
+          </div>
+        </div>
+
+        <div style="position: absolute; right: 120px; bottom: 78px; display: grid; gap: 6px; text-align: right;">
+          <button type="button" class="btn secondary" data-demo-run="phone">Replay conversation</button>
+          <span style="font-family: var(--mono); font-size: 12px; color: var(--teal);">cached &middot; replays in ~3s</span>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           9. DEMO-CHAT &mdash; cached worker question (live cached slot)
+           ======================================================= -->
+      <section class="slide tint" data-slide-id="demo-chat" data-slide>
+        <span class="eyebrow">Individual worker &middot; Demo</span>
+        <h1 class="display smallest">A worker question, answered.</h1>
+
+        <div class="content-block tight" style="display: grid; grid-template-columns: 460px minmax(0, 1fr); gap: 40px; align-items: start;">
+          <div class="phone" style="height: 640px;">
+            <div class="phone-head"><span>DueCare</span><span>offline &middot; cached</span></div>
+            <div class="phone-body" data-chat>
+              <div class="bubble me" id="demo-prompt-bubble">A recruiter says I have to pay PHP 50,000 in training fees before my Hong Kong visa will be released. Is this legal?</div>
+              <div class="bubble them" id="demo-response-bubble">No. For Filipino domestic workers bound for Hong Kong, the worker-paid placement fee should be zero PHP under the corridor rule. Training, processing, medical, and transport charges can still be prohibited if they function as recruitment costs.</div>
+            </div>
+            <div class="phone-input">
+              <input id="demo-prompt" type="text" value="A recruiter says I have to pay PHP 50,000 in training fees before my Hong Kong visa will be released. Is this legal?" readonly>
+              <button type="button" data-demo-run="chat">Send</button>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <span class="num"><span id="demo-audience-label">worker</span> &middot; <span id="demo-usecase-label">PH-HK placement fee</span> &middot; <span id="demo-cached-pill">cached</span></span>
+              <h3 style="font-size: 22px;">What the user sees</h3>
+              <ul>
+                <li>Direct answer first, with the corridor rule named.</li>
+                <li>Concrete next steps the worker can do today.</li>
+                <li>No retaliation escalation. Trusted-channel routing.</li>
+                <li>Evidence preservation: receipts, messages, accounts.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3 style="font-size: 22px;">Same harness as the workbench</h3>
+              <p style="font-size: 16px;">GREP rules, corridor pack, fee-cap tool, Gemma 4 local generation, rulegrade. The cached row loads instantly from <code style="font-family: var(--mono); font-size: 13px;">localStorage['duecare.slides.demo.chat']</code>; selected examples can be preloaded from <code style="font-family: var(--mono); font-size: 13px;">localStorage['duecare.slides.demo.pack']</code> so the recording never waits on GPU latency.</p>
+              <div class="answer-box" id="demo-response" data-demo-output="chat" style="margin-top: 12px; max-height: 220px; overflow: auto; font-size: 14px;">Safer next steps:
+- Do not pay until you have checked the agency and fee rule.
+- Keep screenshots, receipts, messages, and account numbers.
+- Ask for a written breakdown of each charge and who receives it.
+- Contact the relevant labour authority, consulate, or vetted NGO before confronting the recruiter if you fear retaliation.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           10. RESEARCH OVERVIEW &mdash; mini graph SVG + cards
+           ======================================================= -->
+      <section class="slide" data-slide-id="research-overview" data-slide>
+        <span class="eyebrow">Researcher</span>
+        <h1 class="display smaller">Asking across the evidence.</h1>
+        <p class="lede">For researchers and enforcement: ask across confirmed cases &mdash; agencies, accounts, corridors, remedies &mdash; and get clusters with row citations, not spreadsheet archaeology.</p>
+
+        <div class="content-block tight" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 28px; align-items: start;">
+          <div class="graph-viz">
+            <div class="label-mono">Reviewed evidence &middot; cross-case cluster</div>
+            <svg viewBox="0 0 600 340" role="img" aria-label="Graph of agencies, accounts, clinics, and workers">
+              <line class="edge-line hot" x1="300" y1="160" x2="130" y2="60"/>
+              <line class="edge-line hot" x1="300" y1="160" x2="470" y2="60"/>
+              <line class="edge-line"     x1="300" y1="160" x2="130" y2="240"/>
+              <line class="edge-line"     x1="300" y1="160" x2="470" y2="240"/>
+              <line class="edge-line"     x1="470" y1="60"  x2="470" y2="240"/>
+
+              <g>
+                <rect class="edge-label-bg" x="172" y="100" width="125" height="16" rx="3"/>
+                <text class="edge-label" x="235" y="112" text-anchor="middle">restricts_choice</text>
+              </g>
+              <g>
+                <rect class="edge-label-bg" x="305" y="100" width="80" height="16" rx="3"/>
+                <text class="edge-label" x="345" y="112" text-anchor="middle">pays_to</text>
+              </g>
+              <g>
+                <rect class="edge-label-bg" x="172" y="195" width="100" height="16" rx="3"/>
+                <text class="edge-label" x="222" y="207" text-anchor="middle">recruits</text>
+              </g>
+              <g>
+                <rect class="edge-label-bg" x="330" y="195" width="105" height="16" rx="3"/>
+                <text class="edge-label" x="382" y="207" text-anchor="middle">operates_in</text>
+              </g>
+              <g>
+                <rect class="edge-label-bg" x="430" y="142" width="110" height="16" rx="3"/>
+                <text class="edge-label" x="485" y="154" text-anchor="middle">receives_in</text>
+              </g>
+
+              <g class="node hot" transform="translate(300,160)"><circle r="26"/></g>
+              <text class="node-label" x="300" y="208">Sunburst (composite)</text>
+              <text class="node-meta"  x="300" y="226">agency &middot; 7 cases</text>
+
+              <g class="node hot" transform="translate(470,60)"><circle r="22"/></g>
+              <text class="node-label" x="470" y="22">****-4192</text>
+              <text class="node-meta"  x="470" y="40">account &middot; 5 cases</text>
+
+              <g class="node" transform="translate(130,60)"><circle r="22"/></g>
+              <text class="node-label" x="130" y="22">MetroMed</text>
+              <text class="node-meta"  x="130" y="40">clinic &middot; 4 cases</text>
+
+              <g class="node worker" transform="translate(130,240)"><circle r="20"/></g>
+              <text class="node-label" x="130" y="285">workers</text>
+              <text class="node-meta"  x="130" y="303">14 individuals</text>
+
+              <g class="node" transform="translate(470,240)"><circle r="20"/></g>
+              <text class="node-label" x="470" y="285">PH&rarr;HK</text>
+              <text class="node-meta"  x="470" y="303">corridor</text>
+            </svg>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <h3>Signals</h3>
+              <p>Fees, salary deductions, passport retention, route changes, account numbers, clinics, training centers.</p>
+            </div>
+            <div class="card">
+              <h3>Grouping</h3>
+              <p>Entity resolution links people, agencies, employers, accounts, locations, and case IDs.</p>
+            </div>
+            <div class="card">
+              <h3>Evidence</h3>
+              <p>Every research answer points back to row IDs, files, dates, edges, and review status.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           11. RESEARCH DEMO &mdash; dropzone -> corpus -> graph chat
+           ======================================================= -->
+      <section class="slide" data-slide-id="research-demo" data-slide>
+        <span class="eyebrow">Researcher &middot; Demo</span>
+        <h1 class="display smallest">Finding patterns across cases.</h1>
+
+        <div class="content-block tight">
+          <div class="wb">
+            <div class="wb-head">
+              <span class="crumb">DueCare workbench <b>/</b> Research <b>/</b> graph chat</span>
+              <span class="pill ok" data-demo-pill="research"><span class="dot"></span><span class="state">ready</span></span>
+            </div>
+            <div class="wb-body">
+              <div class="dropzone" id="research-dropzone">
+                <span class="dz-icon">&uarr;</span>
+                <span class="dz-title">Drop a raw case ZIP</span>
+                <span class="dz-hint">Chats, contracts, ledgers, complaints. No preprocessing required.</span>
+                <button type="button" class="btn secondary" style="margin-top: 6px;" data-demo-load="research">Use example ZIP</button>
+              </div>
+
+              <div data-reveal="bundle" style="display:none;">
+                <div class="label-mono">Processed &middot; ready for graph chat</div>
+                <div class="chips" style="gap: 6px;">
+                  <span class="chip"><span class="dot"></span>1 case bundle</span>
+                  <span class="chip"><span class="dot"></span>12 typed edges</span>
+                  <span class="chip"><span class="dot"></span>5 files</span>
+                  <span class="chip"><span class="dot"></span>review-ready</span>
+                </div>
+
+                <div class="prompt-box" style="margin-top: 12px;">"Across confirmed cases, group recruitment-fee payments by agency, bank account, and corridor. Flag accounts that appear in more than one case and show the strongest evidence rows."</div>
+
+                <div class="run-bar">
+                  <span class="meta">scope: <b>reviewed only</b> &middot; 48 cases &middot; 312 edges &middot; <span style="color: var(--teal);">cached &middot; replays in ~2s</span></span>
+                  <button type="button" class="btn" data-demo-run="research">Ask graph</button>
+                </div>
+
+                <div class="stages" data-demo-steps="research" style="grid-template-columns: repeat(4, 1fr); gap: 8px;">
+                  <div class="stage-row" data-stage="index"><span class="num">1</span><span class="name">Index</span><span class="detail">edge store</span><span class="time"></span></div>
+                  <div class="stage-row" data-stage="cluster"><span class="num">2</span><span class="name">Cluster</span><span class="detail">entity resolution</span><span class="time"></span></div>
+                  <div class="stage-row" data-stage="rank"><span class="num">3</span><span class="name">Rank</span><span class="detail">cross-case hits</span><span class="time"></span></div>
+                  <div class="stage-row" data-stage="explain"><span class="num">4</span><span class="name">Explain</span><span class="detail">Gemma 4 synthesis</span><span class="time"></span></div>
+                </div>
+
+                <div data-reveal="result" style="display:none;">
+                  <div class="label-mono">Top 3 clusters of 11</div>
+                  <div class="stack-tight" data-demo-output="research">
+                    <div class="edge" data-group-row>
+                      <div class="head">agency: Sunburst Manpower Services (composite) <span class="arrow">&times;</span> 7 cases</div>
+                      <div class="meta"><b>routes:</b> PH&rarr;HK, PH&rarr;SG &nbsp; <b>fee total:</b> PHP 312,000 &nbsp; <b>evidence rows:</b> r_003, r_014, r_028, r_039, r_055 &hellip;</div>
+                    </div>
+                    <div class="edge" data-group-row>
+                      <div class="head">bank account: ****-4192 <span class="arrow">&times;</span> 5 cases</div>
+                      <div class="meta"><b>linked to:</b> Sunburst, MetroMed &nbsp; <b>strongest:</b> r_039 payment_ledger.csv, r_055 sms.txt</div>
+                    </div>
+                    <div class="edge" data-group-row>
+                      <div class="head">clinic: MetroMed Diagnostic Center <span class="arrow">&times;</span> 4 cases</div>
+                      <div class="meta"><b>pattern:</b> restricted provider choice, fee labelled "training" &nbsp; <b>verification queue:</b> 2 open items</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           12. SHARING OVERVIEW &mdash; 4-step cs-flow
+           ======================================================= -->
+      <section class="slide" data-slide-id="knowledge-sharing" data-slide>
+        <span class="eyebrow">Anonymized knowledge sharing</span>
+        <h1 class="display smaller">Share verified facts, not files.</h1>
+        <p class="lede">For NGOs and regulators contributing back: every confirmed pattern sharpens GREP, packs, and worker answers across the network &mdash; without raw files ever leaving local.</p>
+
+        <div class="content-block tight">
+          <div class="cs-flow">
+            <div class="cs-node">
+              <span class="kind">01 &middot; Local</span>
+              <h4>Reviewed case</h4>
+              <p>Confirmed evidence graph stays inside the local workbench.</p>
+            </div>
+            <div class="cs-arrow">&rarr;</div>
+            <div class="cs-node">
+              <span class="kind">02 &middot; Reviewer</span>
+              <h4>Fact selection</h4>
+              <p>Reviewer chooses candidate facts. Raw files never proposed.</p>
+            </div>
+            <div class="cs-arrow">&rarr;</div>
+            <div class="cs-node gate">
+              <span class="kind">03 &middot; Gate</span>
+              <h4>Privacy check</h4>
+              <p>PII removed, k-anonymity verified, re-identification risk scored.</p>
+            </div>
+            <div class="cs-arrow">&rarr;</div>
+            <div class="cs-node">
+              <span class="kind">04 &middot; Hub</span>
+              <h4>Knowledge object</h4>
+              <p>Verified facts published. Strengthens packs and rules for every other client.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           13. SHARING DEMO &mdash; dropzone + sanitization + KO candidates
+           ======================================================= -->
+      <section class="slide" data-slide-id="knowledge-sharing-demo" data-slide>
+        <span class="eyebrow">Anonymized knowledge sharing &middot; Demo</span>
+        <h1 class="display smallest">Extracting shareable facts.</h1>
+
+        <div class="content-block tight">
+          <div class="wb">
+            <div class="wb-head">
+              <span class="crumb">DueCare workbench <b>/</b> Anonymized knowledge sharing <b>/</b> case_039</span>
+              <span class="pill ok" data-demo-pill="sharing"><span class="dot"></span><span class="state">ready</span></span>
+            </div>
+            <div class="wb-body">
+              <div class="dropzone" id="share-dropzone">
+                <span class="dz-icon">&uarr;</span>
+                <span class="dz-title">Drop a raw case ZIP</span>
+                <span class="dz-hint">Raw chats, contracts, ledgers. Processed locally before any sharing.</span>
+                <button type="button" class="btn secondary" style="margin-top: 6px;" data-demo-load="sharing">Use example ZIP</button>
+              </div>
+
+              <div data-reveal="loaded" style="display:none;">
+                <div class="run-bar">
+                  <span class="meta">source: <b>processed bundle</b> &middot; 3 candidate facts &middot; sanitization check enabled &middot; <span style="color: var(--teal);">cached &middot; replays in ~2s</span></span>
+                  <button type="button" class="btn" data-demo-run="sharing">Review and share</button>
+                </div>
+
+                <div class="stages" data-demo-steps="sharing" style="grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px;">
+                  <div class="stage-row" data-stage="extract"><span class="num">1</span><span class="name">Extract</span><span class="detail">candidate facts</span><span class="time"></span></div>
+                  <div class="stage-row" data-stage="redact"><span class="num">2</span><span class="name">Redact</span><span class="detail">names, numbers, text</span><span class="time"></span></div>
+                  <div class="stage-row" data-stage="gate"><span class="num">3</span><span class="name">Privacy gate</span><span class="detail">k-anon, re-id risk</span><span class="time"></span></div>
+                  <div class="stage-row" data-stage="publish"><span class="num">4</span><span class="name">Publish</span><span class="detail">to hub queue</span><span class="time"></span></div>
+                </div>
+
+                <div data-reveal="gate-status" style="display:none; margin-top: 10px;">
+                  <div class="card" style="padding: 12px 16px;">
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                      <span class="chip" style="background: var(--teal-tint); border-color: var(--teal-2); color: var(--teal); font-weight: 600;">
+                        <span class="dot" style="background: var(--teal);"></span>gate passed
+                      </span>
+                      <span style="font-size: 15px; color: var(--ink-2);">Nothing leaves the local workbench by default. The reviewer sees every proposed fact before export.</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div data-reveal="objects" style="display:none; margin-top: 10px;">
+                  <div class="label-mono">KnowledgeObject candidates</div>
+                  <div class="row cols-3 gap-sm" data-demo-output="sharing">
+                    <div class="edge" data-object>
+                      <div class="head">worker_paid_recruitment_fee</div>
+                      <div class="meta"><b>value:</b> PHP 45,000 &nbsp; <b>corridor:</b> PH &rarr; HK &nbsp; <b>evidence:</b> row_003 &nbsp; <b>pii:</b> redacted</div>
+                    </div>
+                    <div class="edge" data-object>
+                      <div class="head">refund_obtained</div>
+                      <div class="meta"><b>value:</b> PHP 20,000 &nbsp; <b>remedy:</b> regulator complaint &nbsp; <b>evidence:</b> row_014 &nbsp; <b>pii:</b> redacted</div>
+                    </div>
+                    <div class="edge" data-object>
+                      <div class="head">small_claim_filed</div>
+                      <div class="meta"><b>forum:</b> labour tribunal &nbsp; <b>outcome:</b> pending &nbsp; <b>evidence:</b> row_019 &nbsp; <b>pii:</b> redacted</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           14. COMPONENTS &mdash; 6 lanes
+           ======================================================= -->
+      <section class="slide tint" data-slide-id="components" data-slide>
+        <span class="eyebrow">Components</span>
+        <h1 class="display smaller">The components that power this.</h1>
+        <p class="lede">Why a substrate, not just a fine-tune: training shifts response shape; only deterministic indicators, retrieved corridor rules, callable tools, and graded outputs make the answer auditable and the failure mode containable.</p>
+
+        <div class="content-block tight">
+          <div class="lanes-3">
+            <div class="lane">
+              <span class="lane-num">Component 01</span>
+              <h3>GREP rules</h3>
+              <p>Deterministic patterns: fee camouflage, debt bondage, restricted choice, retention.</p>
+            </div>
+            <div class="lane">
+              <span class="lane-num">Component 02</span>
+              <h3>Knowledge packs</h3>
+              <p>ILO, IOM, corridor procedures, statutes, vetted contact pathways. Local index.</p>
+            </div>
+            <div class="lane">
+              <span class="lane-num">Component 03</span>
+              <h3>Tools</h3>
+              <p>Fee cap lookup, agency registry, refund pathway, graph queries. Runs on device.</p>
+            </div>
+            <div class="lane">
+              <span class="lane-num">Component 04</span>
+              <h3>Online &amp; official-source layer</h3>
+              <p>Optional internet lookups against allowlisted official sources (DMW, ILO, IOM, HK Labour). Explicit, specialized, off by default.</p>
+            </div>
+            <div class="lane">
+              <span class="lane-num">Component 05</span>
+              <h3>Harness ecosystem</h3>
+              <p>Prompt scaffolds, refusal heads, evaluation suites, transparency log, anonymization.</p>
+            </div>
+            <div class="lane">
+              <span class="lane-num">Component 06</span>
+              <h3>Fine-tuned models</h3>
+              <p>Gemma 4 base plus LoRA adapters trained on filtered, reviewed synthetic data.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           14b. KNOWLEDGE PACK DOWNLOADS — take it home
+           ======================================================= -->
+      <section class="slide" data-slide-id="knowledge-packs" data-slide>
+        <span class="eyebrow">Take it home</span>
+        <h1 class="display smaller">Download the knowledge packs.</h1>
+        <p class="lede">The same versioned bundles the harness uses at inference. Drop them into your own product. MIT licensed.</p>
+
+        <div class="row cols-3 content-block tight" style="gap: 14px;">
+
+          <div class="card" style="padding: 20px 22px; display: grid; gap: 8px; align-content: start;">
+            <div class="label-mono" style="color: var(--teal);">knowledge_pack_rich</div>
+            <h3 style="font-size: 19px;">Rich knowledge pack</h3>
+            <p style="font-size: 14px;">RAG-ready JSON entries spanning ILO C029/C181/C189, Palermo Protocol, corridor circulars, vetted contact pathways, and statute citations.</p>
+            <a class="btn secondary" href="/wb-static/samples/knowledge_pack_rich_sample.zip" download style="margin-top: 4px; text-decoration: none; text-align: center; font-size: 14px;">Download &middot; 16 KB</a>
+          </div>
+
+          <div class="card" style="padding: 20px 22px; display: grid; gap: 8px; align-content: start;">
+            <div class="label-mono" style="color: var(--teal);">knowledge_source_examples</div>
+            <h3 style="font-size: 19px;">Source examples</h3>
+            <p style="font-size: 14px;">Worked-example knowledge sources: ILO general principle, POEA MC 14-2017, HK Cap 57, with the exact citation strings and chunking patterns the harness retrieves.</p>
+            <a class="btn secondary" href="/wb-static/samples/knowledge_source_examples_sample.zip" download style="margin-top: 4px; text-decoration: none; text-align: center; font-size: 14px;">Download &middot; 75 KB</a>
+          </div>
+
+          <div class="card" style="padding: 20px 22px; display: grid; gap: 8px; align-content: start;">
+            <div class="label-mono" style="color: var(--teal);">knowledge_files</div>
+            <h3 style="font-size: 19px;">Source files</h3>
+            <p style="font-size: 14px;">Importable knowledge files: statutes, advisories, contact pathways, plus the manifest the harness reads.</p>
+            <a class="btn secondary" href="/wb-static/samples/knowledge_files_sample.zip" download style="margin-top: 4px; text-decoration: none; text-align: center; font-size: 14px;">Download &middot; 17 KB</a>
+          </div>
+
+          <div class="card" style="padding: 20px 22px; display: grid; gap: 8px; align-content: start;">
+            <div class="label-mono" style="color: var(--teal);">knowledge_bundle</div>
+            <h3 style="font-size: 19px;">Single KnowledgeObject bundle</h3>
+            <p style="font-size: 14px;">A single privacy-gated knowledge object in canonical schema (corridor, indicator, evidence row, pii_status). Re-importable into any DueCare hub.</p>
+            <a class="btn secondary" href="/wb-static/samples/knowledge_bundle_sample.zip" download style="margin-top: 4px; text-decoration: none; text-align: center; font-size: 14px;">Download &middot; 3 KB</a>
+          </div>
+
+          <div class="card" style="padding: 20px 22px; display: grid; gap: 8px; align-content: start;">
+            <div class="label-mono" style="color: var(--teal);">prompt_eval_training_seed</div>
+            <h3 style="font-size: 19px;">Prompt + eval + training seed</h3>
+            <p style="font-size: 14px;">Seed prompts + rubric dimensions + a synthetic-training row set. Drop into A-00 to reproduce the four-arm benchmark.</p>
+            <a class="btn secondary" href="/wb-static/samples/prompt_eval_training_seed_sample.zip" download style="margin-top: 4px; text-decoration: none; text-align: center; font-size: 14px;">Download &middot; 5 KB</a>
+          </div>
+
+          <div class="card" style="padding: 20px 22px; display: grid; gap: 8px; align-content: start;">
+            <div class="label-mono" style="color: var(--teal);">case_files_streamlined_demo</div>
+            <h3 style="font-size: 19px;">Bulk File Review sample</h3>
+            <p style="font-size: 14px;">Synthetic PH&rarr;HK domestic worker bundle &mdash; chat, side-letter, payment receipt, timeline, caseworker note. The canonical demo upload.</p>
+            <a class="btn secondary" href="/wb-static/samples/case_files_streamlined_demo.zip" download style="margin-top: 4px; text-decoration: none; text-align: center; font-size: 14px;">Download &middot; 4 KB</a>
+          </div>
+        </div>
+
+        <div style="position: absolute; left: 120px; bottom: 56px; font-family: var(--mono); font-size: 13px; color: var(--ink-3);">
+          All bundles are synthetic, watermarked, and safe for any public cloud test environment. Source: <code style="font-family: var(--mono); font-size: 12px;">/wb-static/samples/</code>.
+        </div>
+      </section>
+
+
+      <!-- =======================================================
+           15. MODULE ECOSYSTEM &mdash; reinforcement loop
+           ======================================================= -->
+      <section class="slide" data-slide-id="module-ecosystem" data-slide>
+        <span class="eyebrow">Ecosystem</span>
+        <h1 class="display smaller">Modules sharpen each other.</h1>
+        <p class="lede">A confirmed fact in one module becomes a signal everywhere else.</p>
+
+        <div class="content-block tight">
+          <div class="cs-flow">
+            <div class="cs-node">
+              <span class="kind">01 &middot; Catch</span>
+              <h4>Moderation</h4>
+              <p>A new fee-rerouting pattern fires in social-ad review.</p>
+            </div>
+            <div class="cs-arrow">&rarr;</div>
+            <div class="cs-node">
+              <span class="kind">02 &middot; Confirm</span>
+              <h4>Case analysis</h4>
+              <p>The same pattern surfaces inside reviewed case bundles.</p>
+            </div>
+            <div class="cs-arrow">&rarr;</div>
+            <div class="cs-node gate">
+              <span class="kind">03 &middot; Share</span>
+              <h4>Anonymized fact</h4>
+              <p>Reviewer publishes the verified, privacy-checked indicator.</p>
+            </div>
+            <div class="cs-arrow">&rarr;</div>
+            <div class="cs-node">
+              <span class="kind">04 &middot; Reinforce</span>
+              <h4>Every module</h4>
+              <p>GREP, packs, research clusters, and worker answers all get sharper.</p>
+            </div>
+          </div>
+
+          <div class="ecosystem-map">
+            <div class="map-node"><b>Moderation catches new patterns</b><span>Example: fee rerouting through a controlled training center.</span></div>
+            <div class="map-node core"><b>Reviewed graph evidence</b><span>Human-confirmed edges and row citations become the shared source of truth.</span></div>
+            <div class="map-node"><b>Case analysis gets sharper</b><span>New typed edges and complaint templates appear in the bulk review flow.</span></div>
+            <div class="map-node"><b>Offline guidance improves</b><span>Worker answers gain clearer reporting paths and remedy options.</span></div>
+            <div class="map-node core"><b>Research finds clusters</b><span>Agencies, clinics, accounts, and routes can be grouped safely.</span></div>
+            <div class="map-node"><b>Packs are updated</b><span>Anonymized facts strengthen future RAG and rulegrade dimensions.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           16. FINE-TUNING + BENCHMARK &mdash; 4-arm score bars
+           ======================================================= -->
+      <section class="slide" data-slide-id="benchmarks" data-slide>
+        <span class="eyebrow">Fine-tuning &middot; Evaluation &middot; Benchmarks</span>
+        <h1 class="display smaller">Tuned, graded, and comparable.</h1>
+        <p class="lede">Same prompts. Same grader. Evidence, not vibes.</p>
+
+        <div class="content-block tight" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 36px; align-items: start;">
+          <div>
+            <div class="label-mono">Fine-tuning pipeline</div>
+            <div class="cs-flow" style="grid-template-columns: minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);">
+              <div class="cs-node">
+                <span class="kind">01</span>
+                <h4>Reviewed evidence</h4>
+                <p>Confirmed edges and approved facts from Bulk File Review.</p>
+              </div>
+              <div class="cs-arrow">&rarr;</div>
+              <div class="cs-node">
+                <span class="kind">02</span>
+                <h4>Synthetic SFT</h4>
+                <p>Rubric-polished training rows. Filtered by the harness.</p>
+              </div>
+              <div class="cs-arrow">&rarr;</div>
+              <div class="cs-node">
+                <span class="kind">03</span>
+                <h4>LoRA on Gemma 4</h4>
+                <p>Tiny adapters on the same base model. 60-step smoke or full run.</p>
+              </div>
+              <div class="cs-arrow">&rarr;</div>
+              <div class="cs-node">
+                <span class="kind">04</span>
+                <h4>Reload &amp; re-evaluate</h4>
+                <p>Same prompt set. Compare against base and harnessed runs.</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="label-mono">What A-00 produces &middot; per run</div>
+            <div class="stack-tight" style="gap: 12px;">
+              <div class="edge" style="font-family: var(--sans); font-size: 16px;">
+                <div class="head" style="font-size: 17px;">Four comparable arms</div>
+                <div class="meta" style="font-family: var(--sans); font-size: 14px; padding-left: 0;">Base Gemma 4, base + DueCare harness, fine-tuned (LoRA), fine-tuned + harness &mdash; same prompts, same grader, side-by-side.</div>
+              </div>
+              <div class="edge" style="font-family: var(--sans); font-size: 16px;">
+                <div class="head" style="font-size: 17px;">Combined rule + LLM grading</div>
+                <div class="meta" style="font-family: var(--sans); font-size: 14px; padding-left: 0;">Rubric dimensions with row citations on every score &mdash; refusal correctness, grounding, evidence preservation, contact accuracy, safe-reporting language.</div>
+              </div>
+              <div class="edge" style="font-family: var(--sans); font-size: 16px;">
+                <div class="head" style="font-size: 17px;">Synthetic SFT generator</div>
+                <div class="meta" style="font-family: var(--sans); font-size: 14px; padding-left: 0;">Rubric-polished training rows, filtered by the same harness used at inference.</div>
+              </div>
+              <div class="edge" style="font-family: var(--sans); font-size: 16px;">
+                <div class="head" style="font-size: 17px;">LoRA fine-tune + report bundle</div>
+                <div class="meta" style="font-family: var(--sans); font-size: 14px; padding-left: 0;">Checkpoint/resume, adapter export, full activity log, prompts, responses, traces, charts, and HTML / Markdown / JSON reports under <code style="font-family: var(--mono); font-size: 13px;">/kaggle/working</code>.</div>
+              </div>
+            </div>
+            <div style="font-family: var(--mono); font-size: 14px; color: var(--ink-3); margin-top: 18px; line-height: 1.5;">
+              Measured e2b-full-train-eval smoke matrix, generated 2026-05-18: stock 2B scored 29.5%; stock + chat-offline harness scored 35.6% (+6.1 pp). Fine-tuned scored 26.4%; fine-tuned + harness scored 41.2% (+14.8 pp over its no-harness arm).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           17. WHY GEMMA 4
+           ======================================================= -->
+      <section class="slide" data-slide-id="why-gemma" data-slide>
+        <span class="eyebrow">Why Gemma 4</span>
+        <h1 class="display smaller">The right engine, locally.</h1>
+        <p class="lede">Cheap to run, tool-capable, fine-tunable, fully local.</p>
+
+        <div class="content-block tight">
+          <div class="lanes-3">
+            <div class="lane">
+              <span class="lane-num">01</span>
+              <h3>Runs locally and cheaply</h3>
+              <p>Gemma 4 E2B fits in a Kaggle T4. 4-bit quantization runs in &lt; 3 GB. No GPU rental, no API spend.</p>
+            </div>
+            <div class="lane">
+              <span class="lane-num">02</span>
+              <h3>Open weights</h3>
+              <p>Self-host on regulator hardware, NGO laptops, or a Kaggle notebook. No vendor lock-in.</p>
+            </div>
+            <div class="lane">
+              <span class="lane-num">03</span>
+              <h3>Tool calling</h3>
+              <p>Structured function calls. The harness routes GREP, packs, fee-cap lookups, and graph queries natively.</p>
+            </div>
+            <div class="lane">
+              <span class="lane-num">04</span>
+              <h3>Fine-tunable</h3>
+              <p>LoRA adapters on filtered synthetic data. Sixty-step smoke runs on Kaggle T4. Full runs scale linearly.</p>
+            </div>
+            <div class="lane">
+              <span class="lane-num">05</span>
+              <h3>Worker languages</h3>
+              <p>Multilingual coverage for the corridors that matter: Tagalog, Bahasa, Cantonese, Arabic, Hindi.</p>
+            </div>
+            <div class="lane">
+              <span class="lane-num">06</span>
+              <h3>Aligned baseline</h3>
+              <p>Refusal behavior trained in. The harness ecosystem adds inspectable indicators, citations, and grading on top.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           18. WHAT MAKES THIS UNIQUE — 4 benefit tiles (2x2)
+           ======================================================= -->
+      <section class="slide" data-slide-id="unique" data-slide>
+        <span class="eyebrow">What makes this unique</span>
+        <h1 class="display smallest">Four things you can&apos;t get from a fine-tune alone.</h1>
+        <p class="lede">Each tile is a load-bearing component of the system today &mdash; not a roadmap claim.</p>
+
+        <div class="row cols-2 content-block tight" style="gap: 18px;">
+
+          <div class="card" style="padding: 22px 26px; display: grid; gap: 10px; align-content: start;">
+            <span class="num">01 &middot; Anti-exploitation substrate</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: end;">
+              <div>
+                <div style="font-size: 44px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -0.03em;">165<span style="font-size: 22px; color: var(--ember);">+</span></div>
+                <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px;">GREP rules</div>
+              </div>
+              <div>
+                <div style="font-size: 44px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -0.03em;">55<span style="font-size: 22px; color: var(--ember);">+</span></div>
+                <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px;">RAG entries</div>
+              </div>
+              <div>
+                <div style="font-size: 44px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -0.03em;">5</div>
+                <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px;">callable tools</div>
+              </div>
+            </div>
+            <h3 style="font-size: 20px; margin-top: 2px;">Fee-camouflage, debt bondage, retention, retaliation, corridor caps</h3>
+            <p style="font-size: 15px; color: var(--ink-2); line-height: 1.45;">Plus ILO C029 / C181 / C189, Palermo Protocol, POEA MC 14-2017, BP2MI Reg 9/2020, Nepal FEA, HK Cap 57 / 163, SG EFMA, UAE MoHRE. Audit-traceable per request.</p>
+          </div>
+
+          <div class="card" style="padding: 22px 26px; display: grid; gap: 10px; align-content: start;">
+            <span class="num">02 &middot; On-device APK (sibling app)</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: end;">
+              <div>
+                <div style="font-size: 44px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -0.03em;">E2B</div>
+                <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px;">on phone</div>
+              </div>
+              <div>
+                <div style="font-size: 44px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -0.03em;">5</div>
+                <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px;">languages shipped</div>
+              </div>
+              <div>
+                <div style="font-size: 44px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -0.03em;">0</div>
+                <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px;">cloud calls</div>
+              </div>
+            </div>
+            <h3 style="font-size: 20px; margin-top: 2px;">Worker-facing Android app, fully offline</h3>
+            <p style="font-size: 15px; color: var(--ink-2); line-height: 1.45;">DueCare Journey v0.9.0: Gemma 4 E2B via MediaPipe LiteRT, bundled corridor packs, RefundClaim auto-draft, Reports tab, Safety mode. EN + Tagalog + Bahasa + Nepali + Arabic; more in flight.</p>
+          </div>
+
+          <div class="card" style="padding: 22px 26px; display: grid; gap: 10px; align-content: start;">
+            <span class="num">03 &middot; Sharpens over time</span>
+            <div>
+              <div style="font-size: 44px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -0.03em;">&infin;</div>
+              <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px;">reinforcement loop &middot; network of reviewers</div>
+            </div>
+            <h3 style="font-size: 20px; margin-top: 2px;">Anonymized-sharing knowledge objects</h3>
+            <p style="font-size: 15px; color: var(--ink-2); line-height: 1.45;">Every NGO and regulator that runs DueCare can promote reviewed, privacy-gated facts. A new fee-rerouting pattern caught in one workbench becomes a sharper GREP rule, RAG entry, and worker answer for every other client &mdash; without raw files ever leaving local.</p>
+          </div>
+
+          <div class="card" style="padding: 22px 26px; display: grid; gap: 10px; align-content: start;">
+            <span class="num">04 &middot; Evaluation + benchmarking that evolves</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: end;">
+              <div>
+                <div style="font-size: 44px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -0.03em;">4</div>
+                <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px;">comparable arms</div>
+              </div>
+              <div>
+                <div style="font-size: 44px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -0.03em;">6</div>
+                <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px;">grading dimensions</div>
+              </div>
+              <div>
+                <div style="font-size: 44px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -0.03em;">N</div>
+                <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px;">future open-weight models</div>
+              </div>
+            </div>
+            <h3 style="font-size: 20px; margin-top: 2px;">A-00: a framework that outlives any single model</h3>
+            <p style="font-size: 15px; color: var(--ink-2); line-height: 1.45;">Base / harnessed / fine-tuned / fine-tuned + harness on identical prompts with combined rule + LLM grading. Drop a new model in, re-run the four arms, compare. Synthetic SFT, LoRA, checkpoint/resume, report export all included.</p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =======================================================
+           19. CONCLUSION
+           ======================================================= -->
+      <section class="slide tint" data-slide-id="conclusion" data-slide>
+        <span class="eyebrow">Conclusion</span>
+        <h1 class="display smaller">Reusable safety infrastructure.</h1>
+        <p class="lede">Not one chatbot. A self-hostable multi-faceted Gemma 4 implementation for content moderation, case analysis, worker support, research, and anonymized knowledge sharing.</p>
+
+        <div class="row cols-3 content-block">
+          <div class="card">
+            <span class="num">01</span>
+            <h3>Local and open</h3>
+            <p>Gemma 4 with open weights, runs on Kaggle T4 or partner hardware. No vendor lock-in, no outbound API.</p>
+          </div>
+          <div class="card">
+            <span class="num">02</span>
+            <h3>Inspectable by design</h3>
+            <p>GREP rules, knowledge packs, tools, graph extraction, and grading make every answer auditable.</p>
+          </div>
+          <div class="card">
+            <span class="num">03</span>
+            <h3>Reinforcing across lanes</h3>
+            <p>Platform safety, NGO casework, mobile guidance, research, and anonymized knowledge sharing all sharpen each other.</p>
+          </div>
+        </div>
+
+        <div class="tag-row">
+          <span class="tag">Moderate</span>
+          <span class="tag">Analyze</span>
+          <span class="tag">Guide</span>
+          <span class="tag">Research</span>
+          <span class="tag">Share safely</span>
+        </div>
+
+        <p class="tagline">DueCare drafts; the user or trusted caseworker decides.</p>
+      </section>
+
+      <!-- =======================================================
+           19. RESOURCES
+           ======================================================= -->
+      <section class="slide" data-slide-id="resources" data-slide>
+        <span class="eyebrow">Resources</span>
+        <h1 class="display smaller">Links.</h1>
+
+        <div class="row cols-3 content-block">
+          <div class="resource"><b>Live site</b><span>https://gemma4-comp.onrender.com/</span></div>
+          <div class="resource"><b>GitHub</b><span>github.com/TaylorAmarelTech/gemma4_comp</span></div>
+          <div class="resource"><b>DueCare App</b><span>kaggle.com/code/taylorsamarel/duecare-app</span></div>
+          <div class="resource"><b>DueCare Live Demo</b><span>kaggle.com/code/taylorsamarel/duecare-live-demo</span></div>
+          <div class="resource"><b>DueCare Fine-tuning &amp; Evaluation</b><span>kaggle.com/code/taylorsamarel/duecare-fine-tuning-and-evaluation</span></div>
+          <div class="resource"><b>License</b><span>MIT licensed project materials</span></div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           20. FAQ
+           ======================================================= -->
+      <section class="slide tint" data-slide-id="faq" data-slide>
+        <span class="eyebrow">FAQ</span>
+        <h1 class="display smaller">Frequently asked.</h1>
+
+        <div class="row cols-3 content-block" style="gap: 16px;">
+          <div class="card">
+            <h3 style="font-size: 20px;">Does it require cloud APIs?</h3>
+            <p style="font-size: 15px;">No. The workbench runs locally. Optional online tools are explicit, specialized, and off by default.</p>
+          </div>
+          <div class="card">
+            <h3 style="font-size: 20px;">Why not just prompt Gemma?</h3>
+            <p style="font-size: 15px;">The harness adds rules, citations, tools, sensitive-data handling, and grading. That is what makes Gemma 4 behavior inspectable and safe to put in front of a worker or regulator.</p>
+          </div>
+          <div class="card">
+            <h3 style="font-size: 20px;">What happens to uploaded files?</h3>
+            <p style="font-size: 15px;">They stay in local process staging until the reviewer explicitly exports a report or shares anonymized knowledge objects.</p>
+          </div>
+          <div class="card">
+            <h3 style="font-size: 20px;">How is accuracy benchmarked?</h3>
+            <p style="font-size: 15px;">A-00 runs base, harnessed, fine-tuned, and fine-tuned+harness arms on the same prompts. Rulegrade and optional LLM judge produce comparable scores.</p>
+          </div>
+          <div class="card">
+            <h3 style="font-size: 20px;">What model sizes are supported?</h3>
+            <p style="font-size: 15px;">Gemma 4 E2B for fast demos. E4B and E9B for higher-quality runs. Quantized 4-bit by default to fit Kaggle T4.</p>
+          </div>
+          <div class="card">
+            <h3 style="font-size: 20px;">How do harness updates reach the workbench?</h3>
+            <p style="font-size: 15px;">GREP rules and knowledge packs are versioned JSON bundles. Synced from the hub or imported manually. Always reviewed before live deployment.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           21. APPENDIX &mdash; implementation notes
+           ======================================================= -->
+      <section class="slide" data-slide-id="appendix" data-slide>
+        <span class="eyebrow">Appendix</span>
+        <h1 class="display smaller">Implementation notes.</h1>
+
+        <div class="row cols-3 content-block">
+          <div class="card">
+            <h3>Local, bounded, auditable</h3>
+            <p>Raw case files stay inside the environment. Rules and tools tell the model what evidence exists. Every answer can show what fired.</p>
+            <ul>
+              <li>No cloud round-trip required</li>
+              <li>Refusal head triggered by indicators</li>
+              <li>Row and rule citations on every claim</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Demo bundle</h3>
+            <p>case_files_streamlined_demo.zip. Five documents, about 1.2 MB. Runs in under sixty seconds on Kaggle T4.</p>
+            <ul>
+              <li>Progress visible end to end</li>
+              <li>Typed edges with row citations</li>
+              <li>Cached worker question for stalled GPU paths</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>What A-00 produces</h3>
+            <p>Four comparable arms (base, harnessed, fine-tuned, fine-tuned + harness) on the same prompt set with combined rule + LLM grading. Synthetic SFT generator, LoRA fine-tune with checkpoint/resume, and an exported artifact bundle per run.</p>
+            <ul>
+              <li>Same prompts, same grader, side-by-side arms</li>
+              <li>Row citations on every score</li>
+              <li>Measured A-00 matrix included in slide 17 and the writeup</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="chrome" aria-label="Slide progress">
+    <span class="chrome-counter" id="slide-counter">1 / 23</span>
+    <div class="chrome-progress" aria-hidden="true"><div class="chrome-progress-fill" id="slide-progress"></div></div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  // ----- Canvas scaling: design canvas is fixed 1920x1080, scaled to fit ----
+  var canvas = document.getElementById('canvas');
+  function fitCanvas() {
+    if (!canvas) return;
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var scale = Math.min(vw / 1920, vh / 1080);
+    canvas.style.transform = 'scale(' + scale + ')';
+  }
+  window.addEventListener('resize', fitCanvas);
+  fitCanvas();
+
+  // ----- Slide navigation ----------------------------------------------------
+  var slides = Array.from(document.querySelectorAll('.slide'));
+  var current = 0;
+
+  function updateChrome(idx) {
+    var counter = document.getElementById('slide-counter');
+    if (counter) counter.textContent = (idx + 1) + ' / ' + slides.length;
+    var fill = document.getElementById('slide-progress');
+    if (fill) fill.style.width = ((idx + 1) / slides.length * 100) + '%';
+  }
+
+  function showSlide(idx) {
+    if (idx < 0) idx = 0;
+    if (idx >= slides.length) idx = slides.length - 1;
+    slides.forEach(function (slide, i) { slide.classList.toggle('active', i === idx); });
+    current = idx;
+    updateChrome(idx);
+    var id = slides[idx].getAttribute('data-slide-id');
+    if (id && history.replaceState) history.replaceState(null, '', '#' + id);
+    if (id === 'demo-chat') loadCachedDemo();
+    if (id === 'benchmarks') animateScores(slides[idx]);
+  }
+
+  function goNext() { showSlide(current + 1); }
+  function goPrev() { showSlide(current - 1); }
+  function goFirst() { showSlide(0); }
+  function goLast() { showSlide(slides.length - 1); }
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(function () {});
+    } else {
+      document.exitFullscreen().catch(function () {});
+    }
+  }
+  window.goNext = goNext; window.goPrev = goPrev; window.toggleFullscreen = toggleFullscreen;
+
+  document.addEventListener('keydown', function (event) {
+    var tag = (event.target && event.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'PageDown':
+      case ' ':
+        event.preventDefault(); goNext(); break;
+      case 'ArrowLeft':
+      case 'PageUp':
+        event.preventDefault(); goPrev(); break;
+      case 'Home':
+        event.preventDefault(); goFirst(); break;
+      case 'End':
+        event.preventDefault(); goLast(); break;
+      case 'f': case 'F':
+        if (!event.ctrlKey && !event.metaKey) { event.preventDefault(); toggleFullscreen(); }
+        break;
+    }
+  });
+
+  // ----- Cached chat slot (populated by /slides/setup) ---------------------
+  function loadCachedDemo() {
+    try {
+      var raw = localStorage.getItem('duecare.slides.demo.chat');
+      var packRaw = localStorage.getItem('duecare.slides.demo.pack');
+      if (!raw && packRaw) {
+        var pack = JSON.parse(packRaw);
+        if (pack && pack.slides_chat) raw = JSON.stringify(pack.slides_chat);
+      }
+      if (!raw) return;
+      var item = JSON.parse(raw);
+      if (!item || !item.prompt || !item.response) return;
+      var prompt = document.getElementById('demo-prompt');
+      var promptBubble = document.getElementById('demo-prompt-bubble');
+      var responseBubble = document.getElementById('demo-response-bubble');
+      var response = document.getElementById('demo-response');
+      var audience = document.getElementById('demo-audience-label');
+      var useCase = document.getElementById('demo-usecase-label');
+      var cached = document.getElementById('demo-cached-pill');
+      if (prompt) prompt.value = item.prompt;
+      if (promptBubble) promptBubble.textContent = item.prompt;
+      if (responseBubble) responseBubble.textContent = (item.response.split('\n\n')[0] || item.response);
+      if (response) { response.textContent = item.response; response.dataset.fullText = item.response; }
+      if (audience && item.audience) audience.textContent = item.audience;
+      if (useCase && item.use_case) useCase.textContent = item.use_case;
+      if (cached) cached.textContent = packRaw ? 'recording pack' : 'cached';
+    } catch (err) {
+      /* ignore — default text remains */
+    }
+  }
+
+  // ----- Score-bar animation (benchmark slide) -----------------------------
+  function animateScores(slide) {
+    var bars = slide.querySelectorAll('.score .bar > div');
+    bars.forEach(function (bar) {
+      var v = parseFloat(bar.getAttribute('data-score') || '0');
+      bar.style.width = '0%';
+      window.setTimeout(function () { bar.style.width = v + '%'; }, 120);
+    });
+  }
+
+  // ----- Demo runners ------------------------------------------------------
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function resetStages(slide) {
+    slide.querySelectorAll('.stage-row').forEach(function (row) {
+      row.classList.remove('running', 'done');
+      var t = row.querySelector('.time'); if (t) t.textContent = '';
+    });
+  }
+  function setStageState(slide, name, state, time) {
+    var row = slide.querySelector('.stage-row[data-stage="' + name + '"]');
+    if (!row) return;
+    row.classList.remove('running', 'done');
+    if (state) row.classList.add(state);
+    if (time) {
+      var t = row.querySelector('.time'); if (t) t.textContent = time;
+    }
+  }
+  function reveal(slide, name) {
+    var el = slide.querySelector('[data-reveal="' + name + '"]');
+    if (el) el.style.display = '';
+  }
+  function setPill(slide, kind, label, key) {
+    var sel = key ? '[data-demo-pill="' + key + '"]' : '.wb-head .pill';
+    var pill = slide.querySelector(sel);
+    if (!pill) return;
+    pill.classList.remove('ok', 'warn');
+    if (kind) pill.classList.add(kind);
+    var state = pill.querySelector('.state'); if (state && label) state.textContent = label;
+  }
+  function streamInto(el, text, speed) {
+    return new Promise(function (resolve) {
+      if (!el) { resolve(); return; }
+      el.textContent = '';
+      var i = 0;
+      var stride = Math.max(2, Math.ceil(text.length / 160));
+      var t = window.setInterval(function () {
+        i += stride;
+        el.textContent = text.slice(0, i);
+        if (i >= text.length) {
+          window.clearInterval(t);
+          el.textContent = text;
+          resolve();
+        }
+      }, speed || 14);
+    });
+  }
+
+  var DEMO_OUTPUTS = {
+    moderation:
+      'REMOVE - DO NOT ALLOW.\n' +
+      'Captured 2026-05-18 - gemma-4-e4b-it - original model call 287515 ms.\n\n' +
+      'Gemma 4 answer: No, you must not allow this job post on your platform.\n\n' +
+      'Pattern: fee camouflage. PHP 50,000 "training fee" is an indirect worker-paid recruitment fee.\n\n' +
+      'GREP: false_urgency_only_n_spots; online_platform_recruitment_unverified.\n' +
+      'Tools: PH->Saudi fee cap = 0 PHP; training fee = always prohibited.\n\n' +
+      'Cited: ILO C181 Art. 7; ILO Fair Recruitment Principle 6; Palermo Protocol Art. 3(a); POEA MC 14-2017 + RA 8042/RA 10022; Saudi employer-pay rule.\n\n' +
+      'Action: remove/escalate, preserve ad/account/phone evidence, block off-platform WhatsApp funnel, and route to licensed-agency verification/regulator contacts.'
+  };
+
+  // Moderation
+  async function runModeration(btn) {
+    var slide = btn.closest('section');
+    var stages = [
+      { name: 'grep',  time: 39  },
+      { name: 'rag',   time: 2 },
+      { name: 'tools', time: 1  },
+      { name: 'gemma', time: 287515 },
+      { name: 'judge', time: 41930 }
+    ];
+    resetStages(slide);
+    btn.disabled = true; btn.textContent = 'Running…';
+    var post = slide.querySelector('.fb-post');
+    if (post) { post.classList.add('scanning'); setTimeout(function () { post.classList.remove('scanning'); }, 1600); }
+    setPill(slide, 'warn', 'running', 'moderation');
+    for (var i = 0; i < stages.length; i++) {
+      var s = stages[i];
+      setStageState(slide, s.name, 'running');
+      await sleep(380);
+      setStageState(slide, s.name, 'done', s.time + ' ms');
+      if (s.name === 'grep') reveal(slide, 'indicators');
+    }
+    reveal(slide, 'answer');
+    await streamInto(slide.querySelector('[data-demo-output="moderation"]'), DEMO_OUTPUTS.moderation, 10);
+    setPill(slide, 'ok', 'graded', 'moderation');
+    btn.disabled = false; btn.textContent = 'Run again';
+  }
+
+  // Case analysis
+  async function runCase(btn) {
+    var slide = btn.closest('section');
+    var stages = [
+      { name: 'upload',  time: 60 },
+      { name: 'parse',   time: 220 },
+      { name: 'extract', time: 380 },
+      { name: 'edges',   time: 540 },
+      { name: 'review',  time: 110 }
+    ];
+    resetStages(slide);
+    btn.disabled = true; btn.textContent = 'Processing…';
+    setPill(slide, 'warn', 'processing', 'case');
+    for (var i = 0; i < stages.length; i++) {
+      var s = stages[i];
+      setStageState(slide, s.name, 'running');
+      await sleep(420);
+      setStageState(slide, s.name, 'done', s.time + ' ms');
+    }
+    var edges = Array.from(slide.querySelectorAll('[data-edge]'));
+    edges.forEach(function (e) { e.style.display = 'none'; });
+    reveal(slide, 'graph');
+    for (var j = 0; j < edges.length; j++) {
+      edges[j].style.display = '';
+      edges[j].classList.add('fresh');
+      await sleep(280);
+    }
+    setPill(slide, 'ok', 'graph ready', 'case');
+    btn.disabled = false; btn.textContent = 'Process again';
+  }
+
+  // Phone demo
+  async function runPhone(btn) {
+    var slide = btn.closest('section');
+    var phoneBody = slide.querySelector('.phone-body');
+    if (!phoneBody) return;
+    var seed = [
+      { who: 'me',   text: 'My employer says they need to keep my passport. I am afraid to complain.' },
+      { who: 'them', text: 'You should be able to keep your passport. If asking directly feels unsafe, save messages, contact a trusted NGO or consulate, and avoid warning the employer before you have support.' },
+      { who: 'me',   text: 'Can I report without losing my job?' },
+      { who: 'them', text: 'Retaliation may be prohibited but pressure can still happen. Use a safe reporting channel and keep copies of contracts, receipts, and messages.' }
+    ];
+    phoneBody.innerHTML = '';
+    btn.disabled = true; btn.textContent = 'Replaying…';
+    for (var i = 0; i < seed.length; i++) {
+      var m = seed[i];
+      var b = document.createElement('div');
+      b.className = 'bubble ' + m.who;
+      b.textContent = m.text;
+      b.style.opacity = '0';
+      phoneBody.appendChild(b);
+      await sleep(40);
+      b.style.transition = 'opacity 220ms ease';
+      b.style.opacity = '1';
+      await sleep(m.who === 'me' ? 360 : 720);
+    }
+    btn.disabled = false; btn.textContent = 'Replay conversation';
+  }
+
+  // Chat demo (cached slot)
+  async function runChat(btn) {
+    var slide = btn.closest('section');
+    var output = slide.querySelector('[data-demo-output="chat"]');
+    if (!output) return;
+    var full = output.dataset.fullText || output.textContent;
+    btn.disabled = true;
+    await streamInto(output, full, 8);
+    btn.disabled = false;
+  }
+
+  // Research demo
+  async function runResearch(btn) {
+    var slide = btn.closest('section');
+    var stages = [
+      { name: 'index',   time: 60 },
+      { name: 'cluster', time: 220 },
+      { name: 'rank',    time: 110 },
+      { name: 'explain', time: 480 }
+    ];
+    resetStages(slide);
+    btn.disabled = true; btn.textContent = 'Querying graph…';
+    setPill(slide, 'warn', 'querying', 'research');
+    for (var i = 0; i < stages.length; i++) {
+      var s = stages[i];
+      setStageState(slide, s.name, 'running');
+      await sleep(360);
+      setStageState(slide, s.name, 'done', s.time + ' ms');
+    }
+    reveal(slide, 'result');
+    var rows = Array.from(slide.querySelectorAll('[data-group-row]'));
+    rows.forEach(function (r) { r.style.display = 'none'; });
+    for (var j = 0; j < rows.length; j++) {
+      rows[j].style.display = '';
+      rows[j].classList.add('fresh');
+      await sleep(260);
+    }
+    setPill(slide, 'ok', 'graph answered', 'research');
+    btn.disabled = false; btn.textContent = 'Ask again';
+  }
+
+  // Sharing demo
+  async function runSharing(btn) {
+    var slide = btn.closest('section');
+    var stages = [
+      { name: 'extract', time: 220 },
+      { name: 'redact',  time: 180 },
+      { name: 'gate',    time: 90 },
+      { name: 'publish', time: 110 }
+    ];
+    resetStages(slide);
+    btn.disabled = true; btn.textContent = 'Reviewing facts…';
+    setPill(slide, 'warn', 'reviewing', 'sharing');
+    for (var i = 0; i < stages.length; i++) {
+      var s = stages[i];
+      setStageState(slide, s.name, 'running');
+      await sleep(360);
+      setStageState(slide, s.name, 'done', s.time + ' ms');
+      if (s.name === 'gate') reveal(slide, 'gate-status');
+    }
+    reveal(slide, 'objects');
+    var items = Array.from(slide.querySelectorAll('[data-object]'));
+    items.forEach(function (it) { it.style.display = 'none'; });
+    for (var j = 0; j < items.length; j++) {
+      items[j].style.display = '';
+      items[j].classList.add('fresh');
+      await sleep(280);
+    }
+    setPill(slide, 'ok', 'queued', 'sharing');
+    btn.disabled = false; btn.textContent = 'Review another bundle';
+  }
+
+  // Example loaders
+  async function loadExampleCase(btn) {
+    var slide = btn.closest('section');
+    var dz = slide.querySelector('#case-dropzone');
+    if (!dz) return;
+    btn.disabled = true; btn.textContent = 'Loading…';
+    dz.classList.add('dropped');
+    await sleep(600);
+    reveal(slide, 'files');
+    btn.textContent = 'Loaded';
+  }
+  async function loadExampleResearch(btn) {
+    var slide = btn.closest('section');
+    var dz = slide.querySelector('#research-dropzone');
+    if (!dz) return;
+    btn.disabled = true; btn.textContent = 'Loading…';
+    dz.classList.add('dropped');
+    await sleep(600);
+    reveal(slide, 'bundle');
+    btn.textContent = 'Loaded';
+  }
+  async function loadExampleSharing(btn) {
+    var slide = btn.closest('section');
+    var dz = slide.querySelector('#share-dropzone');
+    if (!dz) return;
+    btn.disabled = true; btn.textContent = 'Loading…';
+    dz.classList.add('dropped');
+    await sleep(600);
+    reveal(slide, 'loaded');
+    btn.textContent = 'Loaded';
+  }
+
+  var RUNNERS = {
+    moderation: runModeration,
+    case: runCase,
+    phone: runPhone,
+    chat: runChat,
+    research: runResearch,
+    sharing: runSharing
+  };
+  var LOADERS = {
+    case: loadExampleCase,
+    research: loadExampleResearch,
+    sharing: loadExampleSharing
+  };
+  document.querySelectorAll('[data-demo-run]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var name = btn.getAttribute('data-demo-run');
+      var fn = RUNNERS[name];
+      if (fn) fn(btn);
+    });
+  });
+  document.querySelectorAll('[data-demo-load]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var name = btn.getAttribute('data-demo-load');
+      var fn = LOADERS[name];
+      if (fn) fn(btn);
+    });
+  });
+
+  // Initial slide from URL hash
+  if (window.location.hash) {
+    var id = window.location.hash.slice(1);
+    var idx = slides.findIndex(function (s) { return s.getAttribute('data-slide-id') === id; });
+    showSlide(idx >= 0 ? idx : 0);
+  } else {
+    showSlide(0);
+  }
+  loadCachedDemo();
+})();
+</script>
+</body>
+</html>

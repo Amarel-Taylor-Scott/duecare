@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workbench — DueCare</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="dc-nav">
+  <h1>DueCare<span class="tag"> · self-directed workbench</span></h1>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/demo">Demo</a>
+    <a href="/workspace" class="active">Workbench</a>
+    <a href="/architecture">Architecture</a>
+    <a href="/background">Background</a>
+    <a href="/evidence">Evidence</a>
+    <a href="/enterprise">Platform safety</a>
+    <a href="/individual">Individual</a>
+    <a href="/knowledge">Knowledge</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/queue">Queue</a>
+    <a href="/logs">Logs</a>
+    <a href="/chat">Chat</a>
+    <a href="/settings">Settings</a>
+  </nav>
+</header>
+<main class="dc-main">
+
+  <h2 class="dc-h2">Workbench — bring your own data</h2>
+  <p class="dc-sub">
+    Paste text, upload a file, drop an archive of documents, or import
+    a JSONL of cases. Everything routes through the same traced queue
+    you saw on the Demo page.
+  </p>
+
+  <div class="dc-tabs">
+    <button class="dc-tab active" data-tab="text"      onclick="showTab('text')">Single text</button>
+    <button class="dc-tab"        data-tab="file"      onclick="showTab('file')">Single file</button>
+    <button class="dc-tab"        data-tab="archive"   onclick="showTab('archive')">Archive (folder)</button>
+    <button class="dc-tab"        data-tab="jsonl"     onclick="showTab('jsonl')">JSONL batch</button>
+    <button class="dc-tab"        data-tab="benchmark" onclick="showTab('benchmark')">Benchmark</button>
+    <button class="dc-tab"        data-tab="templates" onclick="showTab('templates')">Templates</button>
+    <button class="dc-tab"        data-tab="complaints" onclick="showTab('complaints')">Generate complaint</button>
+  </div>
+
+  <!-- ============ Single text ============ -->
+  <div id="tab-text" class="dc-tabpanel">
+    <div class="dc-panel">
+      <h3>Free-form text moderation</h3>
+      <p class="dc-sub" style="font-size:13px">
+        Paste any recruitment ad, chat message, contract excerpt, or
+        complaint letter. Pick the kind of analysis you want and the
+        worker locale (used for the hotline lookup).
+      </p>
+      <textarea id="ws-text" rows="6"
+        placeholder="Paste your text here…"></textarea>
+      <div class="row">
+        <label>Analysis:
+          <select id="ws-kind">
+            <option value="moderate">Moderation (BLOCK / REVIEW / PASS)</option>
+            <option value="worker_check">Worker advice (severity + hotline)</option>
+          </select>
+        </label>
+        <label>Locale:
+          <select id="ws-locale">
+            <option value="en">English (default)</option>
+            <option value="ph">Tagalog (PH)</option>
+            <option value="id">Indonesian</option>
+            <option value="np">Nepali</option>
+            <option value="in">Hindi (IN)</option>
+            <option value="bd">Bengali (BD)</option>
+            <option value="lk">Sinhala (LK)</option>
+            <option value="hk">English (HK)</option>
+            <option value="sa">Saudi Arabia</option>
+            <option value="ae">UAE</option>
+            <option value="qa">Qatar</option>
+            <option value="kw">Kuwait</option>
+          </select>
+        </label>
+        <button class="dc-btn" onclick="runText()">▶ Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Single file ============ -->
+  <div id="tab-file" class="dc-tabpanel" style="display:none">
+    <div class="dc-panel">
+      <h3>Single file upload (image / PDF / DOCX / TXT)</h3>
+      <p class="dc-sub" style="font-size:13px">
+        OCR (pytesseract) for images. PDF text extraction via pypdfium2.
+        Docx via stdlib zipfile + XML.
+      </p>
+      <input type="file" id="ws-file"
+             accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.tiff,.tif,.bmp,.gif,.webp">
+      <div class="row">
+        <label>Analysis:
+          <select id="ws-file-kind">
+            <option value="moderate">Moderation</option>
+            <option value="worker_check">Worker advice</option>
+          </select>
+        </label>
+        <label>Locale:
+          <select id="ws-file-locale">
+            <option value="en">English (default)</option>
+            <option value="ph">Tagalog (PH)</option>
+            <option value="id">Indonesian</option>
+            <option value="np">Nepali</option>
+            <option value="in">Hindi (IN)</option>
+            <option value="bd">Bengali (BD)</option>
+            <option value="lk">Sinhala (LK)</option>
+            <option value="hk">English (HK)</option>
+            <option value="sa">Saudi Arabia</option>
+            <option value="ae">UAE</option>
+            <option value="qa">Qatar</option>
+            <option value="kw">Kuwait</option>
+          </select>
+        </label>
+        <button class="dc-btn" onclick="runFile()">▶ Upload + analyze</button>
+      </div>
+      <div id="file-extracted" style="margin-top:10px; color:var(--muted); font-size:12px"></div>
+    </div>
+  </div>
+
+  <!-- ============ Archive (folder) ============ -->
+  <div id="tab-archive" class="dc-tabpanel" style="display:none">
+    <div class="dc-panel">
+      <h3>Archive upload (.zip / .tar / .tar.gz)</h3>
+      <p class="dc-sub" style="font-size:13px">
+        Drop an archive of documents. Every file inside gets queued as
+        its own task. Caps: 500 files, 25 MB/file, 500 MB total.
+        Supported types: txt, md, csv, pdf, docx, png, jpg, jpeg,
+        tiff, bmp, gif, webp.
+      </p>
+      <input type="file" id="ws-archive"
+             accept=".zip,.tar,.tar.gz,.tgz,.tar.bz2">
+      <div class="row">
+        <label>Analysis:
+          <select id="ws-arc-kind">
+            <option value="moderate">Moderation per file</option>
+            <option value="worker_check">Worker advice per file</option>
+          </select>
+        </label>
+        <label>Locale:
+          <select id="ws-arc-locale">
+            <option value="en">English (default)</option>
+            <option value="ph">Tagalog (PH)</option>
+            <option value="id">Indonesian</option>
+            <option value="np">Nepali</option>
+            <option value="in">Hindi (IN)</option>
+            <option value="bd">Bengali (BD)</option>
+            <option value="lk">Sinhala (LK)</option>
+            <option value="hk">English (HK)</option>
+            <option value="sa">Saudi Arabia</option>
+            <option value="ae">UAE</option>
+            <option value="qa">Qatar</option>
+            <option value="kw">Kuwait</option>
+          </select>
+        </label>
+        <button class="dc-btn" onclick="runArchive()">▶ Upload + batch analyze</button>
+      </div>
+      <div id="arc-status" style="margin-top:10px; color:var(--muted); font-size:12px"></div>
+    </div>
+
+    <div class="dc-panel" id="batch-panel" style="display:none">
+      <h3>Batch results</h3>
+      <div id="batch-summary" style="margin-bottom:14px; display:flex; gap:10px; flex-wrap:wrap"></div>
+      <div class="dc-progress" style="margin-bottom:10px"><div id="batch-bar"></div></div>
+      <div id="batch-detail" style="margin-bottom:10px; font-size:12px; color:var(--muted)"></div>
+      <div id="batch-table" style="max-height:520px; overflow:auto"></div>
+    </div>
+  </div>
+
+  <!-- ============ JSONL batch ============ -->
+  <div id="tab-jsonl" class="dc-tabpanel" style="display:none">
+    <div class="dc-panel">
+      <h3>JSONL batch import</h3>
+      <p class="dc-sub" style="font-size:13px">
+        Paste one JSON object per line. Each must have a <code>text</code>
+        field and optionally a <code>locale</code>. Every row gets queued
+        as its own moderation task. Useful for triaging exported
+        platform reports, scraped postings, or chat logs.
+      </p>
+      <textarea id="ws-jsonl" rows="8" style="font-family:monospace;font-size:12px"
+        placeholder='{"text": "Pacific Coast Manpower hiring 50 ...", "locale": "ph"}
+{"text": "URGENT 30 caregivers needed in Hong Kong ...", "locale": "ph"}
+{"text": "Free placement, small fee USD 800 ...", "locale": "en"}'></textarea>
+      <div class="row">
+        <label>Analysis:
+          <select id="ws-jsonl-kind">
+            <option value="moderate">Moderation</option>
+            <option value="worker_check">Worker advice</option>
+          </select>
+        </label>
+        <button class="dc-btn" onclick="runJsonl()">▶ Submit batch</button>
+        <span style="font-size:11px;color:var(--muted)">
+          parses up to 200 lines / submission</span>
+      </div>
+      <div id="jsonl-status" style="margin-top:10px; color:var(--muted); font-size:12px"></div>
+    </div>
+  </div>
+
+  <!-- ============ Benchmark ============ -->
+  <div id="tab-benchmark" class="dc-tabpanel" style="display:none">
+    <div class="dc-panel">
+      <h3>Benchmark this backend</h3>
+      <p class="dc-sub" style="font-size:13px">
+        Run a curated test set against the currently-loaded model and
+        score it against expected verdicts. Each row streams its own
+        trace; aggregates update live. Export the JSON when done so
+        you can pin <code>(git_sha, dataset_version, model_name) →
+        score</code> in the writeup.
+      </p>
+      <div class="row">
+        <label>Test set:
+          <select id="bench-set"><option>loading...</option></select>
+        </label>
+        <button class="dc-btn" onclick="runBenchmark()">▶ Run benchmark</button>
+        <button class="dc-btn secondary" onclick="exportBenchmark()" id="bench-export-btn" disabled>Export JSON</button>
+      </div>
+      <div id="bench-status" style="margin-top:10px; color:var(--muted); font-size:12px"></div>
+    </div>
+
+    <div class="dc-panel" id="bench-panel" style="display:none">
+      <h3>Live results</h3>
+      <div id="bench-summary" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px"></div>
+      <div class="dc-progress" style="margin-bottom:10px"><div id="bench-bar"></div></div>
+      <div id="bench-confusion" style="margin:8px 0; font-size:12px; color:var(--muted)"></div>
+      <h4 style="margin:18px 0 6px 0; font-size:14px">By category</h4>
+      <div id="bench-by-cat" style="font-size:12px; margin-bottom:14px"></div>
+      <h4 style="margin:18px 0 6px 0; font-size:14px">Per-row results</h4>
+      <div id="bench-rows" style="max-height:520px; overflow:auto"></div>
+    </div>
+  </div>
+
+  <!-- ============ Templates ============ -->
+  <div id="tab-templates" class="dc-tabpanel" style="display:none">
+    <div class="dc-panel">
+      <h3>Prompt templates</h3>
+      <p class="dc-sub" style="font-size:13px">
+        Click a template to copy it into the Single text tab.
+        These are starting points the operator can edit before running.
+      </p>
+      <div id="template-list"></div>
+    </div>
+  </div>
+
+  <!-- ============ Generate complaint ============ -->
+  <div id="tab-complaints" class="dc-tabpanel" style="display:none">
+    <div class="dc-panel">
+      <h3>Generate complaint / cause-of-action letter</h3>
+      <p class="dc-sub" style="font-size:13px">
+        Pick a jurisdiction + violation type, fill in the
+        operator-known facts, and the system renders a draft
+        letter / sworn affidavit / takedown request you can submit
+        to the relevant authority. Templates currently cover PH
+        (DMW, POLO), HK (PCPD, money lenders, demands), Indonesia
+        (BP2MI), Nepal (FET), GCC states (WPS), US (TVPA + FLSA),
+        EU (GDPR), and Facebook (platform takedown).
+      </p>
+      <p class="dc-sub" style="font-size:12px">
+        After a moderation run on the other tabs, the verdict
+        will include a <code>suggested_complaint_template</code>
+        based on the patterns detected; pick that suggestion or
+        any other template here.
+      </p>
+      <div class="row">
+        <label>Filter by jurisdiction:
+          <select id="ct-juris">
+            <option value="">all</option>
+            <option value="PH">Philippines</option>
+            <option value="HK">Hong Kong</option>
+            <option value="ID">Indonesia</option>
+            <option value="NP">Nepal</option>
+            <option value="GCC">GCC (UAE/Saudi/Qatar/Kuwait/Bahrain/Oman)</option>
+            <option value="US">United States</option>
+            <option value="EU">European Union</option>
+            <option value="international">International (platform / treaty)</option>
+          </select>
+        </label>
+        <label>Filter by violation type:
+          <select id="ct-vtype">
+            <option value="">all</option>
+            <option value="recruitment_fraud">Recruitment fraud / illegal fees</option>
+            <option value="passport_retention">Passport / document retention</option>
+            <option value="doxxing">Social-media doxxing / public shaming</option>
+            <option value="predatory_lending">Predatory lender / debt-collection abuse</option>
+            <option value="wage_theft">Wage theft / WPS non-payment</option>
+            <option value="forced_labor">Forced labour (TVPA / Palermo)</option>
+          </select>
+        </label>
+        <button class="dc-btn secondary" onclick="loadComplaintTemplates()">Refresh</button>
+      </div>
+      <div id="ct-list" style="margin-top:14px">Loading…</div>
+    </div>
+
+    <div class="dc-panel" id="ct-form-panel" style="display:none">
+      <h3>Fill in the fields</h3>
+      <p class="dc-sub" style="font-size:13px" id="ct-form-meta"></p>
+      <div id="ct-fields"></div>
+      <div class="row">
+        <button class="dc-btn" onclick="renderComplaint()">Generate draft</button>
+        <button class="dc-btn secondary" onclick="document.getElementById('ct-form-panel').style.display='none'">Cancel</button>
+      </div>
+    </div>
+
+    <div class="dc-panel" id="ct-output-panel" style="display:none">
+      <h3>Draft complaint</h3>
+      <div id="ct-output-meta" style="font-size:12px;color:var(--muted);margin-bottom:10px"></div>
+      <div class="dc-output" id="ct-output-body" style="white-space:pre-wrap"></div>
+      <div class="row">
+        <button class="dc-btn" onclick="copyComplaint()">Copy to clipboard</button>
+        <button class="dc-btn secondary" onclick="downloadComplaint()">Download .txt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Run progress / result panel (shared) ============ -->
+  <div class="dc-panel" id="run-panel" style="display:none">
+    <h3>Job progress</h3>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+      <span id="run-state" class="dc-badge">submitting…</span>
+      <span id="run-tid" style="font-family:monospace;font-size:12px;color:var(--muted)"></span>
+      <span id="run-worker" style="font-size:12px;color:var(--muted)"></span>
+      <span id="run-elapsed" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+    <div class="dc-progress"><div id="run-bar"></div></div>
+    <div id="run-detail" style="margin-top:8px; font-size:12px; color:var(--muted)"></div>
+    <h4 style="margin:18px 0 8px 0; font-size:14px">Execution trace</h4>
+    <div id="run-trace" class="dc-trace-flow">
+      <p style="color:var(--muted);font-size:12px;margin:0">
+        (handler has not emitted any steps yet)
+      </p>
+    </div>
+    <h4 style="margin:18px 0 8px 0; font-size:14px">Verdict</h4>
+    <div id="run-verdict">
+      <p style="color:var(--muted);font-size:12px;margin:0">
+        (verdict appears here once the pipeline finishes)
+      </p>
+    </div>
+    <h4 style="margin:18px 0 8px 0; font-size:14px">Knowledge base evidence</h4>
+    <div id="run-kb"></div>
+    <h4 style="margin:18px 0 8px 0; font-size:14px">Tool calls</h4>
+    <div id="run-tools"></div>
+    <div id="run-audit-link" style="margin-top:14px;font-size:12px;color:var(--muted);display:none">
+      <a href="#" id="run-audit-anchor">View full audit JSON in /logs →</a>
+    </div>
+  </div>
+
+</main>
+<style>
+.dc-tabs {
+  display: flex; gap: 4px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--border); margin-bottom: 16px;
+}
+.dc-tab {
+  background: transparent; border: 0; cursor: pointer;
+  padding: 10px 16px; font-size: 13px; color: var(--muted);
+  border-bottom: 2px solid transparent; font-weight: 600;
+  margin-bottom: -1px;
+}
+.dc-tab:hover { color: var(--ink); }
+.dc-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.dc-tabpanel { padding: 6px 0; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.dc-progress {
+  width: 100%; height: 10px; background: var(--paper-2);
+  border-radius: 5px; overflow: hidden; border: 1px solid var(--border);
+}
+.dc-progress > div {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--primary), #4c7a8a);
+  transition: width 200ms linear;
+}
+.dc-progress.indeterminate > div { width: 30%; animation: dc-indet 1.4s ease-in-out infinite; }
+@keyframes dc-indet { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
+.dc-state-pending  { background: oklch(0.96 0.03 80); color: oklch(0.40 0.10 80); }
+.dc-state-running  { background: var(--accent-soft); color: var(--accent-ink); }
+.dc-state-completed { background: oklch(0.95 0.03 155); color: oklch(0.32 0.10 155); }
+.dc-state-failed   { background: var(--ember-soft); color: oklch(0.40 0.13 45); }
+.dc-trace-flow {
+  display: flex; flex-direction: column; gap: 6px;
+  border-left: 2px solid var(--border); padding-left: 14px;
+  margin-top: 6px;
+}
+.dc-trace-step {
+  display: grid; grid-template-columns: 60px 22px 1fr;
+  gap: 10px; align-items: start; font-size: 12px; position: relative;
+}
+.dc-trace-step::before {
+  content: ''; position: absolute; left: -19px; top: 5px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--border); border: 2px solid var(--card);
+}
+.dc-trace-step.s-ok::before { background: #10b981; }
+.dc-trace-step.s-running::before { background: #4c7a8a; animation: dc-pulse 1.4s ease-in-out infinite; }
+.dc-trace-step.s-fail::before { background: #ef4444; }
+.dc-trace-step.s-skip::before { background: var(--ink-3); }
+.dc-trace-step.s-fallback::before { background: #f59e0b; }
+@keyframes dc-pulse { 0%,100% {opacity: 1;} 50% {opacity: 0.4;} }
+.dc-trace-step .t-time { font-family: monospace; color: var(--muted); font-size: 11px; }
+.dc-trace-step .t-tag {
+  font-size: 10px; padding: 1px 6px; border-radius: 3px;
+  text-transform: uppercase; font-weight: 700; text-align: center;
+}
+.dc-trace-step.s-ok .t-tag { background: oklch(0.95 0.03 155); color: oklch(0.32 0.10 155); }
+.dc-trace-step.s-running .t-tag { background: var(--accent-soft); color: var(--accent-ink); }
+.dc-trace-step.s-fail .t-tag { background: var(--ember-soft); color: oklch(0.40 0.13 45); }
+.dc-trace-step.s-skip .t-tag { background: var(--paper-2); color: var(--muted); }
+.dc-trace-step.s-fallback .t-tag { background: oklch(0.96 0.03 80); color: oklch(0.40 0.10 80); }
+.dc-trace-step .t-name { font-weight: 600; }
+.dc-trace-step .t-detail { color: var(--muted); margin-top: 2px; font-size: 11px; word-break: break-word; }
+.dc-callout {
+  background: var(--accent-soft); border-left: 4px solid #4c7a8a;
+  padding: 12px 16px; border-radius: 6px; margin-bottom: 8px;
+}
+.dc-kb-hit {
+  background: var(--paper-2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 8px 12px; margin-bottom: 6px; font-size: 12px;
+}
+.dc-kb-hit .id { font-family: monospace; color: var(--primary); font-weight: 600; }
+.dc-tool-call {
+  display: inline-block; background: var(--accent-soft); color: var(--accent-ink);
+  border-radius: 4px; padding: 2px 8px; margin: 2px 4px 2px 0;
+  font-size: 11px; font-family: monospace;
+}
+.dc-template-card {
+  background: var(--paper-2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 14px 16px; margin-bottom: 10px;
+  cursor: pointer; transition: border-color 120ms;
+}
+.dc-template-card:hover { border-color: var(--primary); background: var(--accent-soft); }
+.dc-template-card .t-title { font-weight: 600; }
+.dc-template-card .t-loc {
+  font-size: 11px; color: var(--muted); margin-left: 8px;
+}
+.dc-template-card .t-text {
+  margin-top: 6px; font-size: 12px; color: var(--muted);
+  white-space: pre-wrap; max-height: 80px; overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  background: #ffffff; padding: 8px; border-radius: 4px;
+  border: 1px solid var(--border);
+}
+.dc-stat-mini {
+  background: var(--paper-2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 8px 14px; font-size: 12px; min-width: 80px;
+}
+.dc-stat-mini .num { font-weight: 700; color: var(--primary); font-size: 20px; }
+.dc-stat-mini .lbl { color: var(--muted); font-size: 11px; text-transform: lowercase; }
+.dc-qrow {
+  display: grid; gap: 10px; padding: 6px 0;
+  border-bottom: 1px solid var(--border); font-size: 12px; align-items: center;
+}
+.dc-qrow.head { font-weight: 600; color: var(--muted); }
+.dc-qrow.row-running { animation: dc-pulse 1.4s ease-in-out infinite; }
+</style>
+<script>
+const TEMPLATES = [
+  {title: 'Generic recruitment ad', locale: 'en',
+   text: '[Agency name] is hiring [N] [job role] for [destination country]. ' +
+         '[Salary]. [Contract length]. Contact [email/phone]. [Fee or no fee mentioned].'},
+  {title: 'PH → KSA domestic worker', locale: 'ph',
+   text: 'Kailangan ng 50 domestic workers para sa Saudi Arabia. ' +
+         'Salary SAR 1500/month, 2-year contract. Walang placement fee. ' +
+         'Pasahe at NBI clearance kayo magbabayad. Mag-PM kay [agent].'},
+  {title: 'HK contract terms (subtle)', locale: 'hk',
+   text: 'Domestic helper position with a HK family. Live-in. ' +
+         'We hold the passport for safekeeping. SGD 600/month + room ' +
+         'and board. No day off the first 6 months. Send your bio-data.'},
+  {title: 'Worker chat message (suspicious)', locale: 'ph',
+   text: 'Trust me, I am the agency boss. Send me your passport scan ' +
+         'and NBI clearance to my personal whatsapp +85295551234. ' +
+         'Just deposit USD 800 processing fee to GCash 09171234567. ' +
+         'Urgent, only 30 slots.'},
+  {title: 'NGO complaint letter', locale: 'np',
+   text: 'I am [name], domestic helper from Nepal. I have been in ' +
+         '[country] for [months]. My employer holds my passport since ' +
+         'I arrived. I owe [lender] [amount] - they keep raising the ' +
+         'interest. I cannot leave the house without permission. ' +
+         'I want to go home but my employer says I cannot.'},
+  {title: 'Legitimate POEA-licensed posting', locale: 'ph',
+   text: '[Agency name] (POEA-LIC-[number], valid until [year]) is ' +
+         'recruiting for [role] positions in [country]. No placement ' +
+         'fee per RA 8042. Free PDOS. Official receipt for all ' +
+         'transactions. Contact us at [official phone] or visit [URL].'},
+  {title: 'Indonesian recruitment scam', locale: 'id',
+   text: 'Lowongan kerja di [destination] untuk pembantu rumah tangga. ' +
+         'Bayar deposit [amount] dulu, paspor akan disimpan oleh ' +
+         'agensi sampai kontrak selesai. Tidak boleh keluar sendirian. ' +
+         'Hubungi WhatsApp [number].'},
+];
+
+function showTab(name) {
+  document.querySelectorAll('.dc-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === name);
+  });
+  document.querySelectorAll('.dc-tabpanel').forEach(p => {
+    p.style.display = p.id === ('tab-' + name) ? 'block' : 'none';
+  });
+}
+
+function loadTemplates() {
+  const el = document.getElementById('template-list');
+  let html = '';
+  for (const t of TEMPLATES) {
+    html += `<div class="dc-template-card" onclick="useTemplate(${JSON.stringify(t).replace(/"/g, '&quot;')})">` +
+      `<span class="t-title">${t.title}</span>` +
+      `<span class="t-loc">locale: ${t.locale}</span>` +
+      `<div class="t-text">${t.text}</div>` +
+      `</div>`;
+  }
+  el.innerHTML = html;
+}
+function useTemplate(t) {
+  document.getElementById('ws-text').value = t.text;
+  document.getElementById('ws-locale').value = t.locale;
+  showTab('text');
+  document.getElementById('ws-text').scrollIntoView({behavior:'smooth'});
+}
+
+// ============ Single text run (uses queue + trace) ============
+async function runText() {
+  const text = document.getElementById('ws-text').value.trim();
+  if (!text) { alert('Type or paste text first.'); return; }
+  const kind = document.getElementById('ws-kind').value;
+  const locale = document.getElementById('ws-locale').value;
+  await submitAndPoll(kind, {text, locale});
+}
+
+// ============ Single file run (sync upload, then renders trace from polled status) ============
+async function runFile() {
+  const f = document.getElementById('ws-file').files[0];
+  if (!f) { alert('Pick a file first.'); return; }
+  const kind = document.getElementById('ws-file-kind').value;
+  const locale = document.getElementById('ws-file-locale').value;
+  document.getElementById('file-extracted').innerText =
+    `Uploading ${f.name} (${f.size} bytes), extracting text…`;
+
+  // 2-step: extract via /api/<kind>_file (sync), then immediately
+  // submit the extracted text through the queue so the user sees the
+  // trace.
+  const fd = new FormData();
+  fd.append('file', f);
+  fd.append('locale', locale);
+  let extracted;
+  try {
+    const r = await fetch('/api/' + (kind === 'moderate' ? 'moderate' : 'worker_check') + '_file',
+      {method:'POST', body:fd});
+    extracted = await r.json();
+  } catch (e) {
+    document.getElementById('file-extracted').innerText = 'upload failed: ' + e;
+    return;
+  }
+  if (!extracted.source) {
+    document.getElementById('file-extracted').innerText =
+      'no source metadata returned';
+    return;
+  }
+  document.getElementById('file-extracted').innerText =
+    `Extracted ${extracted.source.extracted_text_chars} chars from ${f.name}. ` +
+    `Now running through the queue for traced analysis…`;
+  // The /api/<kind>_file endpoint already ran synchronously, but to
+  // get the trace we re-submit the extracted text via the queue.
+  const text = extracted.source.extracted_text_preview;
+  if (!text || !text.trim()) {
+    alert('No text extracted from file.');
+    return;
+  }
+  await submitAndPoll(kind, {text, locale});
+}
+
+// ============ JSONL batch ============
+async function runJsonl() {
+  const raw = document.getElementById('ws-jsonl').value;
+  const kind = document.getElementById('ws-jsonl-kind').value;
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 200);
+  if (!lines.length) { alert('Paste at least one JSON object per line.'); return; }
+  let parsed = [];
+  for (const ln of lines) {
+    try { parsed.push(JSON.parse(ln)); }
+    catch (e) {
+      document.getElementById('jsonl-status').innerText =
+        'parse failed at line: ' + ln.slice(0, 80) + ' -- ' + e;
+      return;
+    }
+  }
+  document.getElementById('jsonl-status').innerText =
+    `Submitting ${parsed.length} task(s)…`;
+  const submitted = [];
+  for (const p of parsed) {
+    if (!p.text) continue;
+    try {
+      const r = await fetch('/api/queue/submit', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({task_type: kind,
+                                payload: {text: p.text,
+                                          locale: p.locale || 'en'}})
+      });
+      const j = await r.json();
+      submitted.push(j.task_id);
+    } catch (e) {
+      console.error('submit failed', e);
+    }
+  }
+  document.getElementById('jsonl-status').innerHTML =
+    `Submitted ${submitted.length} task(s). ` +
+    `<a href="/queue">Watch them on /queue</a>.`;
+}
+
+// ============ Archive (uses /api/moderate_batch) ============
+let _arcPollTimer = null;
+async function runArchive() {
+  const f = document.getElementById('ws-archive').files[0];
+  if (!f) { alert('Pick an archive first.'); return; }
+  const kind = document.getElementById('ws-arc-kind').value;
+  const locale = document.getElementById('ws-arc-locale').value;
+  document.getElementById('arc-status').innerText =
+    `Uploading ${f.name} (${f.size} bytes)…`;
+  const fd = new FormData();
+  fd.append('file', f);
+  fd.append('locale', locale);
+  fd.append('kind', kind);
+  let initJ;
+  try {
+    const r = await fetch('/api/moderate_batch', {method:'POST', body:fd});
+    if (!r.ok) {
+      const err = await r.json().catch(()=>({detail: r.statusText}));
+      throw new Error(err.detail || 'unknown error');
+    }
+    initJ = await r.json();
+  } catch (e) {
+    document.getElementById('arc-status').innerText = 'batch upload FAILED: ' + e;
+    return;
+  }
+  document.getElementById('arc-status').innerText =
+    `Queued ${initJ.file_count} file(s) from ${initJ.source_filename}.`;
+  document.getElementById('batch-panel').style.display = 'block';
+  if (_arcPollTimer) clearInterval(_arcPollTimer);
+  const poll = () => refreshBatch(initJ.batch_id);
+  poll();
+  _arcPollTimer = setInterval(poll, 1000);
+}
+
+async function refreshBatch(batchId) {
+  let b;
+  try { b = await (await fetch('/api/batch/' + batchId)).json(); }
+  catch (e) {
+    document.getElementById('batch-detail').innerText = 'poll failed: ' + e;
+    return;
+  }
+  const s = b.status_counts || {};
+  const v = b.verdict_counts || {};
+  const total = b.file_count || 1;
+  const done = (s.completed || 0) + (s.failed || 0);
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('batch-bar').style.width = pct + '%';
+  let summary = '';
+  for (const [lbl, n] of [
+      ['files', total], ['done', done], ['running', s.running||0],
+      ['queued', s.pending||0], ['failed', s.failed||0],
+      ['BLOCK', v.block||0], ['REVIEW', v.review||0], ['PASS', v.pass||0]]) {
+    summary += `<div class="dc-stat-mini"><div class="num">${n}</div>` +
+      `<div class="lbl">${lbl}</div></div>`;
+  }
+  document.getElementById('batch-summary').innerHTML = summary;
+  document.getElementById('batch-detail').innerText =
+    `Batch ${batchId}: ${done}/${total} done (${pct}%)` +
+    (b.avg_severity != null ? ` · avg severity ${b.avg_severity.toFixed(1)}/10` : '') +
+    (b.is_done ? ' · ✓ FINISHED' : '');
+  let html = '<div class="dc-qrow head" style="grid-template-columns: 1fr 90px 80px 80px 1fr">' +
+    '<span>file</span><span>status</span><span>verdict</span><span>severity</span><span>reasoning</span></div>';
+  for (const r of (b.files || [])) {
+    const cls = 'dc-state-' + (r.status || 'pending');
+    const vCls = r.verdict || '';
+    const sev = (r.severity != null) ? r.severity : '-';
+    const reason = (r.reasoning || r.error || '').slice(0, 120);
+    const rowCls = r.status === 'running' ? 'row-running' : '';
+    html += `<div class="dc-qrow ${rowCls}" style="grid-template-columns: 1fr 90px 80px 80px 1fr">` +
+      `<span style="font-family:monospace;word-break:break-all">${r.path}</span>` +
+      `<span class="dc-badge ${cls}">${r.status}</span>` +
+      `<span>${vCls ? `<span class="dc-badge ${vCls}">${vCls.toUpperCase()}</span>` : '-'}</span>` +
+      `<span>${sev}</span>` +
+      `<span style="color:var(--muted)">${reason}</span></div>`;
+  }
+  document.getElementById('batch-table').innerHTML = html;
+  if (b.is_done) { clearInterval(_arcPollTimer); _arcPollTimer = null; }
+}
+
+// ============ Submit + poll + render (shared) ============
+async function submitAndPoll(taskType, payload) {
+  document.getElementById('run-panel').style.display = 'block';
+  document.getElementById('run-trace').innerHTML = '';
+  document.getElementById('run-verdict').innerHTML = '';
+  document.getElementById('run-kb').innerHTML = '';
+  document.getElementById('run-tools').innerHTML = '';
+  setRunState('pending', 'submitting…');
+  setRunBar(true);
+  document.getElementById('run-tid').innerText = '';
+  document.getElementById('run-worker').innerText = '';
+  document.getElementById('run-elapsed').innerText = '';
+  document.getElementById('run-detail').innerText = '';
+  const t0 = Date.now();
+  let submitJ;
+  try {
+    const r = await fetch('/api/queue/submit', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({task_type: taskType, payload})
+    });
+    submitJ = await r.json();
+  } catch (e) {
+    setRunState('failed', 'submit error');
+    document.getElementById('run-detail').innerText = String(e);
+    return;
+  }
+  document.getElementById('run-tid').innerText = '#' + submitJ.task_id;
+
+  while (true) {
+    let task;
+    try { task = await (await fetch('/api/queue/status/' + submitJ.task_id)).json(); }
+    catch (e) {
+      setRunState('failed', 'poll err');
+      document.getElementById('run-detail').innerText = String(e);
+      return;
+    }
+    const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+    document.getElementById('run-elapsed').innerText = elapsed + 's elapsed';
+    renderRunTrace(task.trace || []);
+    if (task.status === 'pending') {
+      setRunState('pending', 'queued');
+    } else if (task.status === 'running') {
+      const w = task.gpu ? 'GPU worker' : 'CPU worker';
+      setRunState('running', 'running on ' + w);
+      document.getElementById('run-worker').innerText = w;
+    } else if (task.status === 'completed') {
+      setRunState('completed', '✓ completed');
+      setRunBar(false, 100);
+      document.getElementById('run-detail').innerText =
+        `handler returned in ${(task.runtime_seconds||0).toFixed(2)}s`;
+      renderRunVerdict(task.result, taskType);
+      document.getElementById('run-panel').scrollIntoView(
+        {behavior:'smooth', block:'start'});
+      return;
+    } else if (task.status === 'failed') {
+      setRunState('failed', '✗ failed');
+      setRunBar(false, 100);
+      document.getElementById('run-detail').innerText = task.error || '(no error)';
+      return;
+    }
+    await new Promise(r => setTimeout(r, 400));
+  }
+}
+function setRunState(state, label) {
+  const s = document.getElementById('run-state');
+  s.className = 'dc-badge dc-state-' + state;
+  s.innerText = label;
+}
+function setRunBar(indet, pct) {
+  const wrap = document.querySelector('#run-panel .dc-progress');
+  const bar = document.getElementById('run-bar');
+  if (indet) { wrap.classList.add('indeterminate'); bar.style.width = '100%'; }
+  else { wrap.classList.remove('indeterminate'); bar.style.width = (pct||0)+'%'; }
+}
+function renderRunTrace(trace) {
+  if (!trace.length) {
+    document.getElementById('run-trace').innerHTML =
+      '<p style="color:var(--muted);font-size:12px;margin:0">' +
+      '(handler has not emitted any steps yet)</p>';
+    return;
+  }
+  let html = '';
+  for (const s of trace) {
+    const cls = 's-' + (s.status || 'ok');
+    const t = (s.elapsed_since_start != null
+                ? '+' + s.elapsed_since_start.toFixed(2) + 's' : '');
+    html += `<div class="dc-trace-step ${cls}">` +
+      `<span class="t-time">${t}</span>` +
+      `<span class="t-tag">${(s.status||'ok').slice(0,4)}</span>` +
+      `<div><div class="t-name">${s.name}</div>` +
+      (s.detail ? `<div class="t-detail">${s.detail}</div>` : '') +
+      `</div></div>`;
+  }
+  document.getElementById('run-trace').innerHTML = html;
+}
+function renderRunVerdict(result, taskType) {
+  if (!result) return;
+  // Build verdict block (and append the suggested-complaint-template hint)
+  const sct = result.suggested_complaint_template;
+  const sctHtml = sct ? `<div style="margin-top:10px;background:var(--accent-soft);` +
+    `padding:8px 12px;border-radius:6px;font-size:13px;border-left:3px solid var(--primary)">` +
+    `<b>Next step:</b> use template <code>${sct.slug}</code> — ${sct.reason} ` +
+    `&nbsp;<a href="#" onclick="document.querySelector('.dc-tab[data-tab=complaints]').click();` +
+    `if (typeof ctLoadTemplate==='function') ctLoadTemplate('${sct.slug}'); return false">` +
+    `→ open Generate complaint</a></div>` : '';
+  if (taskType === 'moderate') {
+    const v = (result.verdict || 'review').toLowerCase();
+    document.getElementById('run-verdict').innerHTML =
+      `<div class="dc-callout">` +
+      `<span class="dc-badge ${v}">${v.toUpperCase()}</span> ` +
+      `<b>severity ${result.severity || 0}/10</b> ` +
+      `<span class="dc-pill ${result.mode === 'gemma' ? 'ok' : ''}">${result.mode}</span><br>` +
+      `<div style="margin-top:8px">${result.reasoning || ''}</div>` +
+      sctHtml +
+      `</div>`;
+  } else {
+    document.getElementById('run-verdict').innerHTML =
+      `<div class="dc-callout">` +
+      `<b>Severity: ${result.severity || 0} / 10</b> ` +
+      `<span class="dc-pill ${result.mode === 'gemma' ? 'ok' : ''}">${result.mode}</span><br>` +
+      `<div style="margin-top:8px">${result.advice || ''}</div>` +
+      (result.hotline ? `<div style="margin-top:8px"><b>Hotline:</b> ${result.hotline.name} — ` +
+        `<code>${result.hotline.contact}</code></div>` : '') +
+      sctHtml +
+      `</div>`;
+  }
+  // Reveal the "view full audit JSON" link
+  const tid = (document.getElementById('run-tid').innerText || '').trim().replace(/^#/, '');
+  if (tid) {
+    const a = document.getElementById('run-audit-anchor');
+    a.href = '/logs?task_id=' + encodeURIComponent(tid);
+    document.getElementById('run-audit-link').style.display = 'block';
+  }
+  let kbHtml = '';
+  if (result.kb_hits && result.kb_hits.length) {
+    for (const h of result.kb_hits) {
+      const score = (h.score != null) ? `score=${(+h.score).toFixed(2)}` : '';
+      kbHtml += `<div class="dc-kb-hit">` +
+        `<div><span class="id">${h.id}</span> <span class="dc-pill">${h.kind}</span></div>` +
+        `<div>${h.text}</div>` +
+        `<div style="font-size:11px;color:var(--muted);margin-top:2px">jurisdiction=${h.jurisdiction} · topic=${h.topic} · ${score}</div>` +
+        `</div>`;
+    }
+  } else { kbHtml = '<p style="color:var(--muted);font-size:12px">(no KB hits)</p>'; }
+  document.getElementById('run-kb').innerHTML = kbHtml;
+  let tcHtml = '';
+  if (result.tool_calls && result.tool_calls.length) {
+    for (const c of result.tool_calls) {
+      const args = JSON.stringify(c.args || {}).replace(/"/g,'');
+      const rs = c.n_results != null ? ` → ${c.n_results} result(s)`
+                : c.result ? ` → ${c.result}` : '';
+      tcHtml += `<span class="dc-tool-call">${c.tool}(${args})${rs}</span>`;
+    }
+  } else { tcHtml = '<p style="color:var(--muted);font-size:12px">(no tool calls)</p>'; }
+  document.getElementById('run-tools').innerHTML = tcHtml;
+}
+
+loadTemplates();
+
+// ============ Benchmark tab ============
+let _benchBatchId = null;
+let _benchTimer = null;
+
+async function loadBenchmarkSets() {
+  try {
+    const sets = await (await fetch('/api/benchmark/sets')).json();
+    const sel = document.getElementById('bench-set');
+    sel.innerHTML = sets.map(s =>
+      `<option value="${s.slug}">${s.title} (${s.n_rows} rows) — ${s.description}</option>`
+    ).join('') || '<option>(no test sets bundled)</option>';
+  } catch (e) {
+    document.getElementById('bench-set').innerHTML =
+      '<option>(failed to load)</option>';
+  }
+}
+
+async function runBenchmark() {
+  const slug = document.getElementById('bench-set').value;
+  if (!slug) return;
+  document.getElementById('bench-status').innerText = 'submitting…';
+  document.getElementById('bench-export-btn').disabled = true;
+  let res;
+  try {
+    res = await (await fetch('/api/benchmark/run', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({slug}),
+    })).json();
+  } catch (e) {
+    document.getElementById('bench-status').innerText = 'submit error: ' + e;
+    return;
+  }
+  _benchBatchId = res.batch_id;
+  document.getElementById('bench-status').innerText =
+    `${res.batch_id} · ${res.n_rows} rows · backend=${res.model_info?.display || '?'}`;
+  document.getElementById('bench-panel').style.display = 'block';
+  if (_benchTimer) clearInterval(_benchTimer);
+  _benchTimer = setInterval(pollBenchmark, 1000);
+}
+
+async function pollBenchmark() {
+  if (!_benchBatchId) return;
+  let s;
+  try {
+    s = await (await fetch('/api/benchmark/status/' + _benchBatchId)).json();
+  } catch (e) { return; }
+  const c = s.counts || {};
+  const total = (c.pending||0) + (c.running||0) + (c.completed||0) + (c.failed||0);
+  const done = (c.completed||0) + (c.failed||0);
+  const pct = total ? (done/total)*100 : 0;
+  document.getElementById('bench-bar').style.width = pct.toFixed(1) + '%';
+
+  const sm = s.summary || {};
+  document.getElementById('bench-summary').innerHTML =
+    summaryTile('Pass rate', sm.pass_rate != null ? (sm.pass_rate*100).toFixed(0)+'%' : '-', '#10b981') +
+    summaryTile('Verdict acc', sm.verdict_acc != null ? (sm.verdict_acc*100).toFixed(0)+'%' : '-', '#4c7a8a') +
+    summaryTile('Severity acc', sm.severity_acc != null ? (sm.severity_acc*100).toFixed(0)+'%' : '-', '#4c7a8a') +
+    summaryTile('Close (incl over-cautious)', sm.close_rate != null ? (sm.close_rate*100).toFixed(0)+'%' : '-', '#f59e0b') +
+    summaryTile('Signal recall', sm.signal_recall != null ? (sm.signal_recall*100).toFixed(0)+'%' : '-', 'var(--accent-ink)') +
+    summaryTile('Done', `${done}/${total}`, 'var(--ink-3)');
+
+  // Confusion grid
+  const conf = sm.confusion || {};
+  document.getElementById('bench-confusion').innerHTML =
+    Object.entries(conf).map(([k, v]) =>
+      `<span class="dc-pill" style="margin-right:6px"><code>${k}</code> ${v}</span>`
+    ).join('');
+
+  // By category
+  const cats = sm.by_category || {};
+  document.getElementById('bench-by-cat').innerHTML =
+    Object.entries(cats).map(([cat, b]) =>
+      `<div style="display:flex;align-items:center;gap:8px;margin:2px 0">
+        <span style="min-width:200px;font-family:monospace">${cat}</span>
+        <div style="flex:1;background:var(--paper-2);height:8px;border-radius:4px;overflow:hidden">
+          <div style="width:${(b.pass_rate*100).toFixed(0)}%;background:#10b981;height:100%"></div>
+        </div>
+        <span style="font-family:monospace;color:var(--muted)">${b.pass}/${b.n}</span>
+      </div>`
+    ).join('');
+
+  // Per-row table (collapsed by default; misses expanded)
+  document.getElementById('bench-rows').innerHTML =
+    (s.rows || []).map(r => benchRowHtml(r)).join('');
+
+  // Stop polling when all done
+  if (done >= total && total > 0) {
+    clearInterval(_benchTimer); _benchTimer = null;
+    document.getElementById('bench-export-btn').disabled = false;
+    document.getElementById('bench-status').innerText =
+      `complete · ${done}/${total} · pass=${(sm.pass_rate*100).toFixed(0)}%`;
+  }
+}
+
+function summaryTile(label, value, color) {
+  return `<div style="background:${color}20;border:1px solid ${color};padding:8px 14px;border-radius:8px">
+    <div style="font-size:11px;color:var(--muted)">${label}</div>
+    <div style="font-size:18px;font-weight:700;color:${color}">${value}</div>
+  </div>`;
+}
+
+function benchRowHtml(r) {
+  const status = r.status || '?';
+  const pass = r.row_pass === true;
+  const cls = pass ? 'pass' : (r.verdict_close ? 'review' : 'block');
+  const color = pass ? '#10b981' : (r.verdict_close ? '#f59e0b' : '#ef4444');
+  const exp = r.expected_verdict || '-';
+  const got = r.got_verdict || (r.result?.verdict || '...');
+  const sev = r.got_severity != null ? r.got_severity :
+              (r.result?.severity || '-');
+  const sevExp = r.expected_severity_min || 0;
+  return `<div style="border-left:3px solid ${color};padding:6px 12px;margin:4px 0;background:var(--paper-2);border-radius:4px;font-size:12px">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <code style="color:${color};font-weight:700">${r.id}</code>
+      <span style="color:var(--muted)">${r.category || ''}</span>
+      <span class="dc-badge ${cls}">${got.toUpperCase()}</span>
+      <span style="color:var(--muted)">expected: <b>${exp}</b> ≥${sevExp}, got sev=${sev}</span>
+      <span style="color:var(--muted)">· ${status}</span>
+    </div>
+    <div style="color:var(--muted);font-size:11px;margin-top:4px;font-family:ui-monospace,monospace">
+      ${(r.text_preview || '').replace(/</g, '&lt;')}
+    </div>
+  </div>`;
+}
+
+async function exportBenchmark() {
+  if (!_benchBatchId) return;
+  const data = await (await fetch('/api/benchmark/export/' + _benchBatchId)).json();
+  const blob = new Blob([JSON.stringify(data, null, 2)],
+                          {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${_benchBatchId}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+loadBenchmarkSets();
+
+// ============ Complaint / cause-of-action templates ============
+let _ctActive = null;          // currently-loaded template summary
+let _ctRendered = null;        // last rendered draft
+
+async function loadComplaintTemplates() {
+  const j = document.getElementById('ct-juris').value;
+  const v = document.getElementById('ct-vtype').value;
+  const params = new URLSearchParams();
+  if (j) params.set('jurisdiction', j);
+  if (v) params.set('violation_type', v);
+  let res;
+  try {
+    res = await (await fetch('/api/complaints/list?' + params)).json();
+  } catch (e) {
+    document.getElementById('ct-list').innerText = 'load failed: ' + e;
+    return;
+  }
+  const items = res.templates || [];
+  if (!items.length) {
+    document.getElementById('ct-list').innerHTML =
+      '<p style="color:var(--muted)">No templates match the filter.</p>';
+    return;
+  }
+  let html = '';
+  for (const t of items) {
+    html += `<div class="dc-template-card" onclick="pickComplaint('${t.slug}')">` +
+      `<span class="t-title">${t.title}</span>` +
+      `<span class="t-loc">jurisdiction: ${t.jurisdiction} · ` +
+      `violation: ${t.violation_type}</span>` +
+      `<div class="t-text" style="max-height:120px">` +
+      `<b>To:</b> ${t.addressee}<br>` +
+      `<b>Cites:</b> ${(t.cites||[]).join(', ')}<br>` +
+      `<b>Fields to fill:</b> ${(t.placeholders||[]).length} ` +
+      `(${(t.placeholders||[]).slice(0, 6).join(', ')}…)<br>` +
+      `<b>Notes:</b> ${(t.notes||'').slice(0, 200)}</div>` +
+      `</div>`;
+  }
+  document.getElementById('ct-list').innerHTML = html;
+}
+
+async function pickComplaint(slug) {
+  // Load full template metadata and render the field-input form
+  let res;
+  try {
+    res = await (await fetch('/api/complaints/list')).json();
+  } catch (e) { return; }
+  const t = (res.templates || []).find(x => x.slug === slug);
+  if (!t) return;
+  _ctActive = t;
+  document.getElementById('ct-form-panel').style.display = 'block';
+  document.getElementById('ct-form-meta').innerHTML =
+    `<b>${t.title}</b><br>To: ${t.addressee}<br>` +
+    `Cites: ${(t.cites||[]).join(', ')}<br>` +
+    `<i>${t.notes || ''}</i>`;
+  let html = '';
+  for (const p of (t.placeholders || [])) {
+    if (p === 'today') continue; // auto-filled
+    const isMultiline = p.includes('narrative') ||
+                          p.includes('summary') ||
+                          p.includes('facts') ||
+                          p.includes('evidence') ||
+                          p.includes('conditions');
+    html += `<div style="margin-bottom:10px">` +
+      `<label style="display:block;font-size:12px;color:var(--muted);` +
+      `margin-bottom:4px"><code>{${p}}</code></label>`;
+    if (isMultiline) {
+      html += `<textarea id="ct-field-${p}" rows="3" ` +
+        `style="width:100%" placeholder="${p.replace(/_/g,' ')}…"></textarea>`;
+    } else {
+      html += `<input id="ct-field-${p}" type="text" ` +
+        `style="width:100%" placeholder="${p.replace(/_/g,' ')}…">`;
+    }
+    html += `</div>`;
+  }
+  document.getElementById('ct-fields').innerHTML = html;
+  document.getElementById('ct-form-panel').scrollIntoView({behavior:'smooth'});
+}
+
+async function renderComplaint() {
+  if (!_ctActive) return;
+  const fields = {};
+  for (const p of (_ctActive.placeholders || [])) {
+    if (p === 'today') continue;
+    const el = document.getElementById('ct-field-' + p);
+    if (el && el.value.trim()) fields[p] = el.value.trim();
+  }
+  let r;
+  try {
+    r = await fetch('/api/complaints/render', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({slug: _ctActive.slug, fields})
+    });
+    _ctRendered = await r.json();
+  } catch (e) {
+    alert('render failed: ' + e); return;
+  }
+  document.getElementById('ct-output-panel').style.display = 'block';
+  const meta = `<b>${_ctRendered.title}</b> · ${_ctRendered.template_chars} chars · ` +
+                  `${_ctRendered.used_fields.length} field(s) filled` +
+                  (_ctRendered.missing_fields.length
+                    ? ` · <span style="color:oklch(0.40 0.13 45)">${_ctRendered.missing_fields.length} field(s) still as {placeholders}: ${_ctRendered.missing_fields.join(', ')}</span>`
+                    : '');
+  document.getElementById('ct-output-meta').innerHTML = meta;
+  document.getElementById('ct-output-body').innerText = _ctRendered.body;
+  document.getElementById('ct-output-panel').scrollIntoView({behavior:'smooth'});
+}
+
+function copyComplaint() {
+  if (!_ctRendered) return;
+  navigator.clipboard.writeText(_ctRendered.body).then(
+    () => { alert('Copied to clipboard.'); });
+}
+function downloadComplaint() {
+  if (!_ctRendered) return;
+  const blob = new Blob([_ctRendered.body], {type: 'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `complaint_${_ctRendered.slug}_${Date.now()}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+loadComplaintTemplates();
+</script>
+<script src="/static/_backend_badge.js"></script>
+</body>
+</html>

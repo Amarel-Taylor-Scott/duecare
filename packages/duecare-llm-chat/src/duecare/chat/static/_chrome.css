@@ -1,0 +1,1571 @@
+/* =============================================================
+   DueCare chat — shared chrome (LIGHT civic-tech theme)
+
+   Source of truth: apps/duecare-ai.com/app/static/styles.css
+
+   Visual system: civic-tech research lab
+   - Warm paper backgrounds (#F7F6F1)
+   - Dark ink text (#0E1116)
+   - Inter (UI) + JetBrains Mono (labels)
+   - Civic teal accent (oklch 0.52 0.08 195) used sparingly
+   - Ember (oklch 0.58 0.14 45) ONLY for privacy boundary
+   ============================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* ---------- Color palette ---------- */
+  /* Paper (backgrounds) */
+  --paper:        #F7F6F1;
+  --paper-2:      #EFEDE4;
+  --paper-3:      #E4E1D7;
+
+  /* Ink (text) */
+  --ink:          #0E1116;
+  --ink-2:        #2A2D34;
+  --ink-3:        #5B5F68;
+  --ink-4:        #8A8E97;
+
+  /* Lines */
+  --line:         #DDD8C9;
+  --line-soft:    #E8E4D7;
+
+  /* Accent (civic teal) */
+  --accent:       oklch(0.52 0.08 195);
+  --accent-soft:  oklch(0.92 0.03 195);
+  --accent-ink:   oklch(0.32 0.07 195);
+
+  /* Ember (privacy boundary ONLY) */
+  --ember:        oklch(0.58 0.14 45);
+  --ember-soft:   oklch(0.94 0.04 45);
+
+  /* Semantic */
+  --good:         oklch(0.55 0.10 155);
+  --warn:         oklch(0.65 0.10 80);
+
+  /* Legacy aliases for compatibility with operator pages still
+     referencing the old --bg/--panel/--border tokens. Map them onto
+     the light paper palette so dark theme leakage stays bounded. */
+  --bg:           var(--paper);
+  --bg-2:         var(--paper-2);
+  --panel:        var(--paper);
+  --panel-2:      var(--paper-2);
+  --border:       var(--line);
+  --border-soft:  var(--line-soft);
+  --muted:        var(--ink-3);
+  --muted-2:      var(--ink-4);
+  --highlight:    oklch(0.65 0.10 80);
+
+  /* Site-prefixed aliases (kept for templates that reference them) */
+  --site-paper:        var(--paper);
+  --site-paper-2:      var(--paper-2);
+  --site-paper-3:      var(--paper-3);
+  --site-ink:          var(--ink);
+  --site-ink-2:        var(--ink-2);
+  --site-ink-3:        var(--ink-3);
+  --site-line:         var(--line);
+  --site-line-soft:    var(--line-soft);
+  --site-accent:       var(--accent);
+  --site-accent-soft:  var(--accent-soft);
+  --site-accent-ink:   var(--accent-ink);
+  --site-ember:        var(--ember);
+  --site-ember-soft:   var(--ember-soft);
+
+  /* Layer accent palette — kept for badge differentiation, but
+     muted toward the civic-tech aesthetic. Privacy = ember,
+     verification = teal/ink variations. */
+  --accent-persona: var(--ember);
+  --accent-imports: oklch(0.62 0.12 45);
+  --accent-grep:    oklch(0.52 0.08 195);
+  --accent-rag:     oklch(0.45 0.06 220);
+  --accent-tools:   oklch(0.55 0.10 155);
+  --accent-online:  oklch(0.52 0.08 220);
+
+  /* Status colors (use sparingly) */
+  --green: var(--good);
+  --red:   var(--ember);
+  --blue:  var(--accent);
+  --amber: var(--warn);
+
+  /* Typography */
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing scale */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px;
+  --s6: 24px; --s7: 32px; --s8: 48px; --s9: 64px;
+
+  /* Radii */
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-xl: 14px;
+
+  /* Shadow (very subtle, matches duecare-ai.com) */
+  --shadow-1: 0 1px 0 rgba(14,17,22,0.04), 0 1px 2px rgba(14,17,22,0.04);
+  --shadow-2: 0 1px 0 rgba(14,17,22,0.04), 0 8px 24px -12px rgba(14,17,22,0.10);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: var(--ink); text-decoration: none; }
+a:hover { color: var(--accent-ink); }
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+code, .mono {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: var(--paper-2);
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--line-soft);
+  color: var(--ink-2);
+}
+
+/* ---------- Shared header ---------- */
+.dc-chrome-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-soft);
+}
+.dc-chrome-header .brand {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--sans); font-weight: 600; font-size: 15px;
+  color: var(--ink); text-decoration: none; letter-spacing: -0.005em;
+}
+.dc-chrome-header .brand-mark {
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  background: var(--ink); color: var(--paper);
+  border-radius: 4px;
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+}
+.dc-chrome-header .brand-tag {
+  font-family: var(--mono); font-size: 10.5px; font-weight: 500;
+  color: var(--ink-3); padding: 3px 8px; border: 1px solid var(--line);
+  border-radius: 3px; margin-left: 4px; text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.dc-chrome-header h1 {
+  margin: 0; font-size: 16px; font-weight: 600;
+  color: var(--ink); letter-spacing: -0.01em;
+}
+.dc-chrome-header h1 .accent { color: var(--accent-ink); }
+.dc-chrome-header .sub {
+  font-size: 12px; color: var(--ink-3); margin-top: 2px;
+}
+
+/* ---------- Brand utilities ---------- */
+.dc-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+.dc-brand-mark {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.dc-product-kicker {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ---------- Buttons ---------- */
+.dc-toolbar-button,
+.dc-primary-button,
+.dc-secondary-button {
+  font-family: var(--sans);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  font-weight: 500;
+  transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.12s;
+}
+.dc-toolbar-button {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.dc-toolbar-button:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+  background: var(--paper-2);
+  text-decoration: none;
+}
+.dc-primary-button {
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  color: var(--paper);
+  padding: 8px 16px;
+  font-size: 14px;
+}
+.dc-primary-button:hover {
+  background: #1a1d24;
+  color: var(--paper);
+}
+.dc-secondary-button {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 8px 16px;
+  font-size: 14px;
+}
+.dc-secondary-button:hover {
+  border-color: var(--ink-3);
+  background: var(--paper-2);
+}
+
+/* ---------- Operator note (privacy boundary) ---------- */
+.dc-operator-note {
+  border-left: 3px solid var(--ember);
+  background: var(--ember-soft);
+  color: oklch(0.32 0.10 45);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  padding: 10px 12px;
+}
+
+/* ---------- Cross-page nav row ---------- */
+.dc-chrome-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 24px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line-soft);
+  font-family: var(--sans);
+  font-size: 13px;
+}
+.dc-chrome-nav a {
+  color: var(--ink-2);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.dc-chrome-nav a:hover {
+  color: var(--ink);
+  background: var(--paper-2);
+  text-decoration: none;
+}
+.dc-chrome-nav a.on {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+.dc-chrome-nav .sep {
+  color: var(--ink-4);
+  padding: 5px 0;
+}
+
+/* ---------- Container ---------- */
+.dc-chrome-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+}
+.dc-chrome-container > h2 {
+  font-size: 28px; font-weight: 600;
+  margin: 0 0 12px; letter-spacing: -0.022em;
+  color: var(--ink);
+}
+.dc-chrome-container > .lede {
+  font-size: 17px; color: var(--ink-2); margin: 0 0 32px;
+  max-width: 64ch; line-height: 1.55;
+}
+
+/* ---------- Card grid pattern ---------- */
+.dc-chrome-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.dc-chrome-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  text-decoration: none;
+  color: var(--ink);
+  display: block;
+}
+.dc-chrome-card:hover {
+  border-color: var(--ink-3);
+  box-shadow: var(--shadow-2);
+  text-decoration: none;
+}
+.dc-chrome-card h3 {
+  margin: 10px 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+.dc-chrome-card .count {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 6px 0;
+  line-height: 1;
+}
+.dc-chrome-card .desc {
+  font-size: 13.5px;
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+.dc-chrome-card .open {
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  margin-top: 12px;
+  display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Layer-color badge utility ---------- */
+.dc-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink-3);
+}
+/* Privacy-bearing layers: ember */
+.dc-badge.persona { background: var(--ember-soft); color: oklch(0.40 0.12 45); border-color: oklch(0.85 0.06 45); }
+.dc-badge.imports { background: var(--ember-soft); color: oklch(0.40 0.12 45); border-color: oklch(0.85 0.06 45); }
+/* Verification-bearing layers: civic teal */
+.dc-badge.grep    { background: var(--accent-soft); color: var(--accent-ink); border-color: oklch(0.85 0.05 195); }
+.dc-badge.rag     { background: var(--accent-soft); color: var(--accent-ink); border-color: oklch(0.85 0.05 195); }
+.dc-badge.tools   { background: oklch(0.95 0.03 155); color: oklch(0.32 0.10 155); border-color: oklch(0.85 0.06 155); }
+.dc-badge.online  { background: var(--accent-soft); color: var(--accent-ink); border-color: oklch(0.85 0.05 195); }
+
+/* ---------- Help / footer ---------- */
+.dc-chrome-help {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-soft);
+  line-height: 1.6;
+}
+.dc-chrome-help h4 {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--ink-3); margin: 0 0 8px;
+}
+.dc-chrome-help ul {
+  list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 6px;
+}
+
+/* ---------- Errors (use ember for warnings, not red) ---------- */
+.dc-chrome-err {
+  color: oklch(0.32 0.13 45);
+  padding: 14px 18px;
+  background: var(--ember-soft);
+  border: 1px dashed oklch(0.78 0.06 45);
+  border-radius: var(--r-md);
+  font-size: 13.5px;
+}
+
+/* ---------- Status pills (matches duecare-ai.com) ---------- */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  padding: 3px 8px; border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink-3); background: var(--paper);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+.pill.live { color: var(--accent-ink); border-color: oklch(0.85 0.05 195); background: var(--accent-soft); }
+.pill.live .dot { background: var(--accent); }
+.pill.privacy { color: oklch(0.40 0.12 45); border-color: oklch(0.85 0.06 45); background: var(--ember-soft); }
+
+/* =============================================================
+   Workbench top chrome (.dc-wb-shell)
+
+   Three layers, top to bottom:
+     1. Status strip — model / version / GPU / shutdown (informational)
+     2. Nav bar — brand + 5 audience tabs + Tools utility (single row,
+        mirrors apps/duecare-ai.com/app/templates/_nav.html pattern)
+     3. (Page content renders below.)
+
+   Loaded by /static/_nav.js into every workbench viewer page.
+   ============================================================= */
+.dc-wb-shell {
+  position: sticky; top: 0; z-index: 60;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: saturate(140%) blur(10px);
+  backdrop-filter: saturate(140%) blur(10px);
+}
+
+/* ----- Status strip (informational, thin, top) ----- */
+.dc-wb-status {
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--line-soft);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.dc-wb-status-inner {
+  display: flex; align-items: center;
+  gap: 8px; flex-wrap: wrap;
+  max-width: 1400px; margin: 0 auto;
+  padding: 6px 24px;
+}
+.dc-wb-status-item {
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.dc-wb-model-open {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.dc-wb-model-open:hover,
+.dc-wb-model-open[aria-expanded="true"] {
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+.dc-wb-status-label {
+  text-transform: uppercase; letter-spacing: 0;
+  color: var(--ink-3); font-weight: 600;
+}
+.dc-wb-status-value { color: var(--ink-2); font-weight: 500; }
+.dc-wb-status-sep { color: var(--ink-4); }
+.dc-wb-status-dot {
+  display: inline-block; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--ink-4);
+  flex-shrink: 0;
+}
+.dc-wb-status-dot-loaded { background: var(--good); }
+.dc-wb-status-dot-loaded { animation: dc-wb-pulse 2s ease-in-out infinite; }
+.dc-wb-status-dot-idle   { background: var(--warn); }
+.dc-wb-status-dot-error  { background: var(--ember); }
+.dc-wb-status-dot-loading {
+  background: var(--warn);
+  animation: dc-wb-pulse 1s ease-in-out infinite;
+}
+@keyframes dc-wb-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+.dc-wb-model-layer[hidden] { display: none; }
+.dc-wb-model-popover {
+  position: fixed;
+  top: 52px;
+  left: 24px;
+  width: min(520px, calc(100vw - 48px));
+  max-height: calc(100vh - 72px);
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  z-index: 190;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow-2);
+  padding: 12px;
+  font-family: var(--sans);
+}
+.dc-wb-model-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  background: rgba(14, 17, 22, 0.48);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.dc-wb-model-overlay[hidden] { display: none; }
+.dc-wb-model-popover[hidden] { display: none; }
+.dc-wb-model-required { overflow: hidden; }
+.dc-wb-model-required .dc-wb-model-popover {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: auto;
+  transform: translateX(-50%);
+  z-index: 190;
+  width: min(760px, calc(100vw - 32px));
+  max-height: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 24px;
+  border-radius: 14px;
+  box-shadow: 0 34px 90px rgba(14, 17, 22, 0.42);
+  display: grid;
+  gap: 16px;
+}
+.dc-wb-model-required .dc-wb-model-popover-title::after {
+  content: "Required";
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  color: oklch(0.40 0.11 78);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+.dc-wb-model-required .dc-wb-model-popover-close {
+  display: none;
+}
+.dc-wb-model-popover-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.dc-wb-model-required .dc-wb-model-popover-head {
+  margin-bottom: 0;
+}
+.dc-wb-model-popover-head > div {
+  min-width: 0;
+}
+.dc-wb-model-popover-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+}
+.dc-wb-model-required .dc-wb-model-popover-title {
+  font-size: 22px;
+  line-height: 1.15;
+}
+.dc-wb-model-popover-sub,
+.dc-wb-model-popover-note {
+  font-size: 12px;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+.dc-wb-model-required .dc-wb-model-popover-sub {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.dc-wb-model-popover-note {
+  margin-top: 8px;
+  line-height: 1.45;
+}
+.dc-wb-model-required .dc-wb-model-popover-note {
+  margin-top: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: #FAF9F4;
+}
+.dc-wb-model-detail {
+  margin-top: 9px;
+  padding: 9px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: #FAF9F4;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.dc-wb-model-required .dc-wb-model-detail {
+  margin-top: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.dc-wb-model-detail b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.dc-wb-model-progress {
+  position: relative;
+  height: 10px;
+  margin-top: 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--paper-2) 85%, white);
+}
+.dc-wb-model-progress span {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--warn) 55%, var(--accent)));
+  transition: width 240ms ease;
+}
+.dc-wb-model-progress[data-state="loading"] span {
+  animation: dc-wb-progress-shimmer 1.4s ease-in-out infinite;
+}
+.dc-wb-model-progress-meta {
+  margin-top: 6px;
+  color: var(--ink-3);
+  font: 11px var(--mono);
+  overflow-wrap: anywhere;
+}
+.dc-wb-model-required .dc-wb-model-progress {
+  height: 12px;
+  margin-top: 0;
+}
+.dc-wb-model-required .dc-wb-model-progress-meta {
+  margin-top: -8px;
+  font-size: 12px;
+}
+@keyframes dc-wb-progress-shimmer {
+  0%, 100% { filter: saturate(1); opacity: 0.88; }
+  50% { filter: saturate(1.35); opacity: 1; }
+}
+.dc-wb-model-popover-controls {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+}
+.dc-wb-model-required .dc-wb-model-popover-controls {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+}
+.dc-wb-model-popover-controls select,
+.dc-wb-model-popover-controls button,
+.dc-wb-model-popover-close {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font: 500 12px var(--sans);
+}
+.dc-wb-model-popover-controls select {
+  min-width: 0;
+}
+.dc-wb-model-required .dc-wb-model-popover-controls select,
+.dc-wb-model-required .dc-wb-model-popover-controls button {
+  min-height: 42px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.dc-wb-model-required #dc-wb-model-load {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.dc-wb-model-required #dc-wb-model-load:hover {
+  background: color-mix(in srgb, var(--ink) 88%, white);
+  border-color: color-mix(in srgb, var(--ink) 88%, white);
+}
+.dc-wb-model-popover-controls button,
+.dc-wb-model-popover-close {
+  cursor: pointer;
+}
+.dc-wb-model-popover-controls button:hover,
+.dc-wb-model-popover-close:hover {
+  background: var(--paper-2);
+  border-color: var(--ink-3);
+}
+.dc-wb-model-log {
+  display: none;
+  margin: 10px 0 0;
+  max-height: 140px;
+  overflow: auto;
+  white-space: pre-wrap;
+  background: #FAF9F4;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--ink-2);
+  font: 11px var(--mono);
+}
+.dc-wb-model-required .dc-wb-model-log {
+  margin-top: 0;
+  max-height: 190px;
+  border-radius: 10px;
+}
+.dc-wb-model-log.show { display: block; }
+.dc-wb-status-shutdown {
+  margin-left: auto;
+  background: transparent; color: var(--ink-3);
+  border: 1px solid var(--line); border-radius: 4px;
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  padding: 3px 9px; cursor: pointer;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.dc-wb-status-replay {
+  background: transparent; color: var(--ink-3);
+  border: 1px solid var(--line); border-radius: 4px;
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  padding: 3px 9px; cursor: pointer;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.dc-wb-status-replay:hover {
+  border-color: oklch(0.52 0.08 195);
+  color: oklch(0.32 0.07 195);
+  background: oklch(0.97 0.02 195);
+}
+.dc-wb-status-shutdown:hover {
+  border-color: var(--ember); color: oklch(0.40 0.13 45);
+  background: var(--ember-soft);
+}
+
+/* ----- Nav bar (single row, mirrors duecare-ai.com) ----- */
+.dc-wb-nav { background: transparent; }
+.dc-wb-nav-inner {
+  display: flex; align-items: center; gap: 24px;
+  max-width: 1400px; margin: 0 auto;
+  padding: 14px 24px;
+}
+.dc-wb-brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--sans); color: var(--ink);
+  text-decoration: none; letter-spacing: -0.005em; font-size: 15px;
+  flex-shrink: 0;
+}
+.dc-wb-brand-mark {
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  background: var(--ink); color: var(--paper);
+  border-radius: 5px;
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+}
+.dc-wb-brand-text { display: inline-flex; align-items: baseline; gap: 6px; }
+.dc-wb-brand-name { font-weight: 600; }
+.dc-wb-brand-tag {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: var(--ink-3); padding: 2px 7px;
+  border: 1px solid var(--line); border-radius: 3px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.dc-wb-nav-links {
+  display: flex; align-items: center; gap: 4px;
+  flex: 1; flex-wrap: wrap;
+}
+.dc-wb-nav-group {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.dc-wb-nav-group summary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 6px;
+  font-family: var(--sans); font-size: 14px; font-weight: 450;
+  color: var(--ink-2); border: 1px solid transparent;
+  cursor: pointer; list-style: none; user-select: none;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.dc-wb-nav-group summary::-webkit-details-marker { display: none; }
+.dc-wb-nav-group summary::after {
+  content: "";
+  width: 6px; height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  opacity: 0.65;
+}
+.dc-wb-nav-group summary:hover {
+  background: var(--paper-2); color: var(--ink);
+}
+.dc-wb-nav-group.on summary,
+.dc-wb-nav-group summary.on {
+  background: var(--paper-2); color: var(--ink); font-weight: 600;
+}
+.dc-wb-nav-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px); left: 0; z-index: 80;
+  min-width: 220px; padding: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 18px 40px -22px rgba(14,17,22,0.28);
+}
+.dc-wb-nav-group[open] .dc-wb-nav-menu { display: grid; gap: 2px; }
+.dc-wb-nav-menu a { width: 100%; white-space: nowrap; }
+.dc-wb-nav-links a {
+  display: inline-flex; align-items: center;
+  padding: 6px 12px; border-radius: 6px;
+  font-family: var(--sans); font-size: 14px; font-weight: 450;
+  color: var(--ink-2); text-decoration: none;
+  border: 1px solid transparent;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.dc-wb-nav-links a:hover { background: var(--paper-2); color: var(--ink); text-decoration: none; }
+.dc-wb-nav-links a.on,
+.dc-wb-nav-links a[aria-current="page"] {
+  background: var(--paper-2); color: var(--ink); font-weight: 600;
+}
+.dc-wb-nav-utility {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 6px;
+  font-family: var(--mono); font-size: 12.5px; font-weight: 500;
+  color: var(--ink-2); text-decoration: none;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+.dc-wb-nav-utility:hover {
+  background: var(--paper-2); border-color: var(--ink); color: var(--ink);
+  text-decoration: none;
+}
+.dc-wb-nav-utility.on,
+.dc-wb-nav-utility[aria-current="page"] {
+  background: var(--ink); color: var(--paper); border-color: var(--ink);
+}
+.dc-wb-nav-toggle {
+  display: none;
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 6px;
+  width: 36px; height: 36px;
+  font-size: 16px; cursor: pointer; flex-shrink: 0;
+  font-family: var(--sans);
+}
+.dc-wb-nav-toggle:hover { background: var(--paper-2); border-color: var(--ink-3); }
+
+/* Mobile: collapse audience links behind a hamburger toggle */
+@media (max-width: 820px) {
+  .dc-wb-nav-toggle { display: inline-flex; align-items: center; justify-content: center; }
+  .dc-wb-nav-links {
+    display: none;
+    position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; align-items: stretch;
+    gap: 0;
+    background: var(--paper);
+    border-top: 1px solid var(--line-soft);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 16px;
+    box-shadow: 0 8px 24px -12px rgba(14,17,22,0.10);
+  }
+  .dc-wb-nav-links a {
+    width: 100%; min-height: 44px;
+    border-radius: 6px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .dc-wb-nav-group {
+    width: 100%;
+    display: block;
+  }
+  .dc-wb-nav-group summary {
+    width: 100%; min-height: 44px;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .dc-wb-nav-menu {
+    position: static;
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 4px 0 4px 12px;
+    background: transparent;
+  }
+  .dc-wb-nav-menu a { white-space: normal; }
+  .dc-wb-nav-links a:last-child { border-bottom: 0; }
+  body.dc-wb-nav-open .dc-wb-nav-links { display: flex; }
+  .dc-wb-nav-utility { padding: 7px 10px; font-size: 11.5px; }
+  .dc-wb-nav-inner { position: relative; gap: 12px; padding: 10px 16px; }
+  .dc-wb-status-inner { padding: 5px 16px; font-size: 11px; gap: 6px; }
+  .dc-wb-model-popover {
+    left: 12px;
+    top: 52px;
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 68px);
+    max-height: calc(100dvh - 68px);
+  }
+  .dc-wb-model-required .dc-wb-model-popover {
+    top: max(12px, env(safe-area-inset-top));
+    left: 50%;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: calc(100vw - 24px);
+    max-height: none;
+    transform: translateX(-50%);
+    padding: 18px;
+    gap: 14px;
+  }
+  .dc-wb-model-popover-controls {
+    grid-template-columns: 1fr;
+  }
+  .dc-wb-model-required .dc-wb-model-popover-controls {
+    grid-template-columns: 1fr;
+  }
+  .dc-wb-model-required .dc-wb-model-popover-title {
+    font-size: 19px;
+  }
+  .dc-wb-status-shutdown { font-size: 10px; padding: 2px 7px; }
+}
+
+/* When the workbench shell is present, the page below it shouldn't
+   have its own sticky header competing for the same z-stack. */
+.dc-wb-has-nav header.bar { position: static; }
+.dc-wb-has-nav .shell { max-width: 1400px; margin: 0 auto; }
+.pill.privacy .dot { background: var(--ember); }
+
+/* =============================================================
+   Phase 15 -- Shared component library
+   ============================================================= */
+
+/* Toast notification queue (top-right) */
+.dc-toast-host {
+  position: fixed; top: 18px; right: 18px; z-index: 9999;
+  display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none; max-width: calc(100vw - 36px);
+}
+.dc-toast {
+  background: var(--ink); color: var(--paper);
+  padding: 10px 14px; border-radius: 8px;
+  font-size: 13px; line-height: 1.45;
+  box-shadow: 0 6px 24px rgba(14,17,22,0.18);
+  pointer-events: auto;
+  animation: dc-toast-in 200ms cubic-bezier(0.16,1,0.3,1) both;
+  max-width: 380px;
+}
+.dc-toast.dc-toast-success { background: oklch(0.32 0.10 155); }
+.dc-toast.dc-toast-warn    { background: oklch(0.38 0.12 80); }
+.dc-toast.dc-toast-error   { background: oklch(0.40 0.16 25); }
+@keyframes dc-toast-in {
+  from { transform: translateY(-8px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.dc-toast.dc-toast-out { animation: dc-toast-out 180ms ease-in both; }
+@keyframes dc-toast-out {
+  to { transform: translateY(-8px); opacity: 0; }
+}
+
+/* Loading skeleton */
+.dc-skeleton {
+  display: inline-block;
+  background: linear-gradient(90deg,
+    var(--paper-2) 0%, var(--paper-3) 50%, var(--paper-2) 100%);
+  background-size: 200% 100%;
+  animation: dc-skeleton-shimmer 1.4s ease-in-out infinite;
+  border-radius: 4px; min-height: 14px;
+}
+@keyframes dc-skeleton-shimmer {
+  0%   { background-position:  200% 0; }
+  100% { background-position: -200% 0; }
+}
+.dc-skeleton-line { display: block; height: 12px; margin: 6px 0; }
+.dc-skeleton-line:nth-child(2) { width: 80%; }
+.dc-skeleton-line:nth-child(3) { width: 60%; }
+
+/* Empty state */
+.dc-empty {
+  padding: 32px 20px; text-align: center;
+  color: var(--ink-3); font-size: 13px;
+  background: var(--paper-2); border-radius: 10px;
+  border: 1px dashed var(--line);
+}
+.dc-empty-icon { font-size: 28px; line-height: 1; margin-bottom: 8px; color: var(--ink-4); }
+.dc-empty-title { font-size: 14px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+.dc-empty-hint { font-size: 12px; color: var(--ink-3); }
+
+/* Error banner */
+.dc-error-banner {
+  padding: 10px 14px; border-radius: 8px;
+  background: oklch(0.94 0.04 25); color: oklch(0.32 0.10 25);
+  font-size: 12.5px; line-height: 1.5;
+  border-left: 3px solid oklch(0.55 0.18 25);
+  margin: 8px 0;
+}
+
+/* Standard button variants */
+.dc-btn { display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 6px; font-size: 13px;
+  font-weight: 500; cursor: pointer; border: 0; font-family: inherit;
+  transition: opacity 120ms, background 120ms;
+}
+.dc-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.dc-btn-primary  { background: var(--accent); color: var(--paper); }
+.dc-btn-primary:hover  { background: var(--accent-ink); }
+.dc-btn-secondary { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+.dc-btn-secondary:hover { background: var(--paper-2); }
+.dc-btn-danger   { background: oklch(0.55 0.18 25); color: var(--paper); }
+.dc-btn-ghost    { background: transparent; color: var(--accent); padding: 6px 10px; }
+
+/* Card grid utility */
+.dc-grid { display: grid; gap: 14px; }
+.dc-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.dc-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.dc-grid-auto { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+/* Accessibility */
+.dc-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0;
+  margin: -1px; overflow: hidden; clip: rect(0,0,0,0);
+  white-space: nowrap; border: 0;
+}
+*:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Cmd/Ctrl+K tab switcher overlay */
+.dc-cmdk-overlay {
+  position: fixed; inset: 0; z-index: 9998;
+  background: rgba(14,17,22,0.42);
+  display: none; align-items: flex-start; justify-content: center;
+  padding-top: 14vh;
+}
+.dc-cmdk-overlay.dc-show { display: flex; animation: dc-fade-in 140ms ease-out; }
+.dc-cmdk-panel {
+  background: var(--paper); border-radius: 14px;
+  width: min(560px, calc(100vw - 32px));
+  max-height: 60vh; overflow: auto;
+  box-shadow: 0 24px 64px rgba(14,17,22,0.32);
+  padding: 6px;
+}
+.dc-cmdk-input {
+  width: 100%; padding: 12px 16px; font-size: 14px;
+  border: 0; background: transparent; outline: 0;
+  border-bottom: 1px solid var(--line); font-family: inherit; color: var(--ink);
+}
+.dc-cmdk-list { list-style: none; margin: 0; padding: 6px; }
+.dc-cmdk-item {
+  padding: 10px 12px; border-radius: 8px; cursor: pointer;
+  font-size: 13px; color: var(--ink); display: flex;
+  align-items: center; justify-content: space-between;
+}
+.dc-cmdk-item:hover, .dc-cmdk-item.dc-cmdk-active { background: var(--paper-2); }
+.dc-cmdk-item .dc-cmdk-key { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+@keyframes dc-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Responsive breakpoints */
+@media (max-width: 768px) {
+  .dc-wb-nav-links { flex-wrap: wrap; gap: 4px; padding: 6px 12px; }
+  .dc-wb-nav-links a { font-size: 11.5px; padding: 4px 8px; }
+  .dc-wb-status-inner { flex-wrap: wrap; gap: 6px 10px; padding: 6px 12px; }
+  .dc-grid-2, .dc-grid-3 { grid-template-columns: 1fr; }
+  .wb-page { padding: 16px 12px !important; }
+  .wb-h1 { font-size: 22px !important; }
+}
+@media (max-width: 480px) {
+  .dc-wb-status-label { display: none; }
+  .dc-wb-status-item { font-size: 11px; }
+}
+
+/* =========================================================
+   Shared activity-log primitive (.dc-activity-log)
+
+   Used across compare / process / knowledge / search / sync to
+   show real-time API events and pipeline progress with the same
+   look and feel.
+
+   Markup:
+     <div class="dc-activity-log" id="...">
+       <div class="dc-log-event">...</div>   <!-- via JS -->
+     </div>
+
+   The JS helper lives in /static/_activity_log.js (window.dcActivityLog).
+   ========================================================= */
+.dc-activity-log {
+  background: #0E1116;
+  color: #E4E1D7;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  border-radius: 8px;
+  padding: 10px 12px;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid #2A2D34;
+}
+.dc-activity-log .dc-log-event { margin-bottom: 3px; }
+.dc-activity-log .dc-log-ts { color: #8A8E97; }
+.dc-activity-log .dc-log-tag-info { color: #E4E1D7; }
+.dc-activity-log .dc-log-tag-ok   { color: oklch(0.78 0.14 155); }
+.dc-activity-log .dc-log-tag-warn { color: oklch(0.80 0.14 80); }
+.dc-activity-log .dc-log-tag-err  { color: oklch(0.72 0.16 25); }
+.dc-activity-log .dc-log-tag-step { color: #E4E1D7; }
+.dc-activity-log .dc-log-tag-net  { color: oklch(0.78 0.12 195); }
+.dc-activity-log .dc-log-tag-anon { color: oklch(0.80 0.14 80); }
+.dc-activity-log .dc-log-detail {
+  margin-left: 26px;
+  color: #8A8E97;
+  font-size: 10.5px;
+  margin-top: 1px;
+}
+.dc-activity-log .dc-log-channel-A { color: oklch(0.78 0.12 195); }
+.dc-activity-log .dc-log-channel-B { color: oklch(0.80 0.14 80); }
+.dc-activity-log .dc-log-idle {
+  color: #8A8E97; font-style: italic; padding: 4px 0;
+}
+
+/* ===========================================================
+   Activity log toolbar — opt-in via data-toolbar="copy-json".
+   The toolbar sits as the host's first child and provides a
+   single "Copy JSON" affordance plus a quiet label. It is the
+   design contract's §2.3 "Copy JSON link in the panel header".
+   =========================================================== */
+.dc-activity-log .dc-activity-log-toolbar {
+  display: flex; align-items: center; gap: 8px;
+  position: sticky; top: -10px; z-index: 1;
+  margin: -10px -12px 8px;
+  padding: 6px 12px;
+  background: #0E1116;
+  border-bottom: 1px solid #2A2D34;
+}
+.dc-activity-log .dc-activity-log-toolbar-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8A8E97;
+}
+.dc-activity-log .dc-activity-log-toolbar-spacer { flex: 1; }
+.dc-activity-log .dc-activity-log-copy {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: #C7C2B0;
+  background: transparent;
+  border: 1px solid #2A2D34;
+  border-radius: 4px;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease,
+              background 120ms ease;
+}
+.dc-activity-log .dc-activity-log-copy:hover {
+  color: #E4E1D7;
+  border-color: #4A4D54;
+  background: #181A20;
+}
+.dc-activity-log .dc-activity-log-copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.dc-activity-log .dc-activity-log-copy.is-copied {
+  color: oklch(0.78 0.14 155);
+  border-color: oklch(0.50 0.12 155);
+}
+
+/* Fallback bottom log injected by _nav.js on pages that do not define
+   their own activity log. Page-specific logs win; this only covers older
+   catalog and utility pages so every workbench surface has the same
+   transparent endpoint trail. */
+.dc-wb-auto-log-card {
+  max-width: 1120px;
+  margin: 18px auto 60px;
+  padding: 16px 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  font-family: var(--sans);
+}
+main > .dc-wb-auto-log-card {
+  max-width: none;
+  margin: 18px 0 0;
+}
+.dc-wb-auto-log-card h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.dc-wb-auto-log-card h2 span {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Mini progress dots paired with an activity log. */
+.dc-progress-row {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  font-size: 11.5px; color: #5B5F68; margin: 6px 0 8px;
+}
+.dc-progress-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #DDD8C9; display: inline-block;
+  transition: background 200ms;
+}
+.dc-progress-dot.is-run  { background: oklch(0.68 0.18 80); animation: dc-progress-pulse 1s ease-in-out infinite; }
+.dc-progress-dot.is-done { background: oklch(0.55 0.10 155); }
+.dc-progress-dot.is-err  { background: oklch(0.55 0.18 25); }
+@keyframes dc-progress-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+/* =============================================================
+   Workbench step / status / Gemma marker primitives
+   (added 2026-05-18 from workbench redesign spec)
+
+   These are additive — they coexist with the older .wb-workflow-step
+   layout. Pages can opt in incrementally by adding the dc-* classes
+   to their step containers and headers.
+   ============================================================= */
+
+/* Compact trust pill row (replaces paragraph-style trust boundaries). */
+.dc-trust-row {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 10px 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  align-items: center;
+}
+.dc-trust-row.is-audit {
+  background: oklch(0.95 0.05 80);
+  border-color: var(--warn);
+}
+.dc-trust-row.is-private {
+  background: var(--ember-soft);
+  border-color: var(--ember);
+}
+.dc-trust-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.dc-trust-row.is-audit .dc-trust-pill { color: oklch(0.35 0.10 80); }
+.dc-trust-row.is-private .dc-trust-pill { color: oklch(0.32 0.12 45); }
+.dc-trust-pill .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-ink);
+}
+.dc-trust-row.is-audit .dc-trust-pill .dot { background: oklch(0.40 0.12 80); }
+.dc-trust-row.is-private .dc-trust-pill .dot { background: var(--ember); }
+.dc-trust-text {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--ink-2);
+  font-weight: 400;
+  margin-left: auto;
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+.dc-trust-text code {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  background: rgba(14,17,22,0.05);
+  padding: 1px 5px; border-radius: 3px;
+}
+
+/* Step CTA -- canonical "advance to the next step" button.
+
+   Every workbench page (chat / process / knowledge / share /
+   templates / search / sync) gates one critical action per step:
+   "Start processing", "Continue to draft", "Confirm intelligence",
+   "Save this draft", etc. The button that unblocks the next step
+   should look and sit the same way on every page so reviewers
+   always know where to click.
+
+   Convention: add `wb-step-cta` to the .wb-btn-primary that
+   advances the workflow state. The class adds a top margin so the
+   button anchors at the bottom of the step panel, a larger touch
+   target, and an accent focus ring. Plain .wb-btn-primary remains
+   the right class for secondary or inline actions; wb-step-cta is
+   reserved for the ONE button per step that the reviewer expects
+   to click next.
+*/
+.wb-step-cta {
+  margin-top: 14px;
+  min-height: 36px;
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.wb-step-cta:focus-visible {
+  outline: 2px solid var(--warn);
+  outline-offset: 2px;
+}
+
+/* Status pill — the canonical pill used inside .dc-step headers
+   and anywhere a step's lifecycle state should be visible. */
+.dc-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-weight: 600;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.dc-pill .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ink-4);
+}
+.dc-pill.is-ready    { background: var(--paper); color: var(--ink-2); border-color: var(--line); }
+.dc-pill.is-ready .dot { background: var(--ink-3); }
+.dc-pill.is-waiting  { background: var(--paper-2); color: var(--ink-4); }
+.dc-pill.is-waiting .dot { background: var(--ink-4); }
+.dc-pill.is-running  { background: oklch(0.95 0.05 80); color: oklch(0.34 0.12 80); border-color: var(--warn); }
+.dc-pill.is-running .dot { background: var(--warn); animation: dc-pillpulse 1.1s ease-in-out infinite; }
+.dc-pill.is-done     { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
+.dc-pill.is-done .dot { background: var(--accent-ink); }
+.dc-pill.is-warn     { background: oklch(0.95 0.05 80); color: oklch(0.34 0.12 80); border-color: var(--warn); }
+.dc-pill.is-warn .dot { background: var(--warn); }
+.dc-pill.is-failed   { background: oklch(0.55 0.18 25); color: var(--paper); border-color: oklch(0.55 0.18 25); }
+.dc-pill.is-failed .dot { background: var(--paper); }
+.dc-pill.is-deferred {
+  background: transparent; color: var(--ink-3);
+  border-style: dashed; border-color: var(--line-soft);
+}
+.dc-pill.is-deferred .dot { background: var(--ink-4); }
+@keyframes dc-pillpulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.55; transform: scale(1.25); }
+}
+
+/* Gemma marker — small inline pill that appears only at the action
+   site, never on the step header itself. Use this so the reviewer
+   never confuses "Gemma is loaded" with "Gemma inference ran". */
+.dc-gemma-mark {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.dc-gemma-mark.is-optional {
+  background: var(--paper); color: var(--accent-ink); border-color: var(--accent);
+}
+.dc-gemma-mark.is-active {
+  background: oklch(0.95 0.05 80); color: oklch(0.34 0.12 80); border-color: var(--warn);
+}
+.dc-gemma-mark.is-active::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--warn); animation: dc-pillpulse 1.1s ease-in-out infinite;
+}
+.dc-gemma-mark.is-done {
+  background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent);
+}
+.dc-gemma-mark.is-unavailable { background: var(--paper-2); color: var(--ink-3); border-style: dashed; }
+.dc-gemma-mark.is-skipped     { background: var(--paper-2); color: var(--ink-3); }
+
+/* Numbered step block — the chassis every workbench page shares.
+   Header layout: 32px number circle + title/subtitle + status pill. */
+.dc-step {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.dc-step + .dc-step { margin-top: 14px; }
+.dc-step-head {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+  padding: 16px 18px 14px;
+}
+.dc-step-num {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent); color: var(--paper);
+  display: grid; place-items: center;
+  font-family: var(--mono);
+  font-size: 12px; font-weight: 700;
+  margin-top: 1px;
+  letter-spacing: 0;
+}
+.dc-step[data-state="waiting"] .dc-step-num {
+  background: var(--paper-2); color: var(--ink-3);
+  border: 1px solid var(--line);
+}
+.dc-step[data-state="failed"] .dc-step-num {
+  background: oklch(0.55 0.18 25); color: var(--paper);
+}
+.dc-step-title {
+  display: grid; gap: 4px; min-width: 0;
+}
+.dc-step-title h2 {
+  font-size: 16px; font-weight: 600; letter-spacing: -0.005em;
+  margin: 0; line-height: 1.3;
+}
+.dc-step-title p {
+  font-size: 13px; color: var(--ink-3); line-height: 1.45; margin: 0;
+}
+.dc-step-body {
+  padding: 0 18px 18px;
+  display: grid; gap: 14px;
+}
+
+/* Sub-card inside a step body. Used for splitting "Deterministic
+   processing" from "Optional Gemma case-brief", OCR deferred queues,
+   review gates, etc. */
+.dc-substep {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.dc-substep.is-dashed { border-style: dashed; background: transparent; }
+.dc-substep.is-warn   { background: oklch(0.96 0.04 80); border-color: var(--warn); }
+.dc-substep.is-error  { background: oklch(0.96 0.04 25); border-color: oklch(0.55 0.18 25); }
+.dc-substep-head {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.dc-substep-head h3 {
+  font-size: 13px; font-weight: 600; margin: 0;
+}
+.dc-substep-head .spacer { flex: 1; }
+.dc-substep-body { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.dc-substep-note {
+  font-size: 12px; color: var(--ink-3); line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+/* Deferred placeholder — for OCR / multimodal queues that exist as
+   a contract surface even when nothing is queued. Always visible
+   so reviewers can never confuse "queued" with "done". */
+.dc-deferred-tile {
+  background: transparent;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  line-height: 1.5;
+  display: grid; gap: 6px;
+}
+.dc-deferred-tile .dc-deferred-head {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--ink-2); font-weight: 600;
+}
+
+/* =============================================================
+   Stratified depth — applies to the canonical step chassis.
+   Subtle resting shadow gives the multi-step page material
+   stratification; on hover the lift is slightly stronger.
+   Uses existing --shadow-1 / --shadow-2 tokens; no new palette.
+   Respects prefers-reduced-motion via the transition timing.
+   ============================================================= */
+.dc-step {
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+.dc-step:hover { box-shadow: var(--shadow-2); }
+.dc-step[data-state="waiting"]:hover { box-shadow: var(--shadow-1); }
+@media (prefers-reduced-motion: reduce) {
+  .dc-step { transition: none; }
+}
+
+/* =============================================================
+   [data-tip] — declarative hover tooltip.
+
+   Lightweight, on-brand alternative to native title="..."
+   attributes. Uses CSS pseudo-elements (no JS), positioned above
+   the host element by default. Two optional positions are
+   available: data-tip-pos="below" and data-tip-pos="right".
+
+   The tip is hidden until the host is hovered or keyboard-focused,
+   so it works for sighted mouse users and keyboard users alike.
+   Touch users do not see the tip — the host's terse label remains
+   the source of truth.
+   ============================================================= */
+[data-tip] { position: relative; }
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper-3);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 6px 10px;
+  border-radius: 5px;
+  white-space: normal;
+  width: max-content;
+  max-width: 240px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease, transform 120ms ease;
+  box-shadow: var(--shadow-2);
+  z-index: 9800;
+}
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after { opacity: 1; }
+[data-tip][data-tip-pos="below"]::after {
+  bottom: auto; top: calc(100% + 6px);
+}
+[data-tip][data-tip-pos="right"]::after {
+  bottom: auto; top: 50%;
+  left: calc(100% + 8px);
+  transform: translateY(-50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tip]::after { transition: none; }
+}
+@media (hover: none) {
+  /* Touch devices: skip the hover tooltip so the host's terse
+     label remains uncluttered. The host's own text is sufficient. */
+  [data-tip]::after { display: none; }
+}

@@ -1,0 +1,2697 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo · DueCare</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="dc-slideshow">
+
+  <!-- ============== Slideshow chrome (always visible) ============== -->
+  <div class="dc-slide-chrome">
+    <div class="dc-slide-chrome-left">
+      <a href="/" class="dc-chrome-btn" title="Exit demo (Esc)">✕ Exit</a>
+      <span class="dc-slide-counter"><span id="slide-num">1</span> / <span id="slide-total">13</span></span>
+    </div>
+    <div class="dc-slide-chrome-center">
+      <div class="dc-slide-progress">
+        <div id="slide-progress-bar"></div>
+      </div>
+    </div>
+    <div class="dc-slide-chrome-right">
+      <button class="dc-chrome-btn" onclick="prevSlide()" id="prev-btn" title="Previous (←)">← Prev</button>
+      <button class="dc-chrome-btn" onclick="toggleAuto()" id="auto-btn" title="Auto-advance">▶ Auto</button>
+      <button class="dc-chrome-btn primary" onclick="nextSlide()" id="next-btn" title="Next (→)">Next →</button>
+    </div>
+  </div>
+
+  <!-- ============== Slide stage ============== -->
+  <div class="dc-slide-stage" id="slide-stage">
+    <!-- slides injected by JS -->
+  </div>
+
+  <!-- ============== Slide picker (clickable dots) ============== -->
+  <div class="dc-slide-picker" id="slide-picker"></div>
+
+  <!-- ============== Lightbox (clickable evidence thumbnails) ============== -->
+  <div class="dc-lightbox" id="evidence-lightbox" onclick="closeLightbox(event)">
+    <div class="dc-lightbox-card" onclick="event.stopPropagation()" style="position:relative">
+      <button class="dc-lightbox-close" aria-label="Close" onclick="closeLightbox()">×</button>
+      <div class="dc-lightbox-img-wrap">
+        <img id="lb-img" src="" alt="">
+      </div>
+      <div class="dc-lightbox-meta">
+        <span class="lb-tag" id="lb-tag">Redacted evidence</span>
+        <h3 id="lb-title"></h3>
+        <p class="lb-section-h">What this is</p>
+        <p class="lb-caption" id="lb-caption"></p>
+        <p class="lb-section-h">Source</p>
+        <p class="lb-source" id="lb-source"></p>
+        <div class="lb-redaction" id="lb-redaction"></div>
+      </div>
+    </div>
+  </div>
+
+<style>
+/* ===== Slideshow shell ===== */
+body.dc-slideshow {
+  margin: 0; padding: 0;
+  background: linear-gradient(135deg, var(--paper-2) 0%, var(--accent-soft) 100%);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body.dc-slideshow header.dc-nav { display: none !important; }
+
+.dc-slide-chrome {
+  position: fixed; top: 0; left: 0; right: 0; height: 56px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 18px;
+  z-index: 100; gap: 14px;
+}
+.dc-slide-chrome-left, .dc-slide-chrome-right {
+  display: flex; align-items: center; gap: 10px;
+  flex: 0 0 auto;
+}
+.dc-slide-chrome-center {
+  flex: 1; display: flex; align-items: center;
+  padding: 0 12px;
+}
+.dc-chrome-btn {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--ink); padding: 7px 14px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  text-decoration: none; transition: background 120ms, border-color 120ms;
+}
+.dc-chrome-btn:hover { background: var(--paper-2); border-color: var(--primary); }
+.dc-chrome-btn.primary {
+  background: var(--primary); color: #fff; border-color: var(--primary);
+}
+.dc-chrome-btn.primary:hover { background: #3a5d83; border-color: #3a5d83; }
+.dc-chrome-btn.active {
+  background: oklch(0.96 0.03 80); border-color: #f59e0b; color: oklch(0.40 0.10 80);
+}
+.dc-chrome-btn:disabled {
+  opacity: 0.4; cursor: not-allowed;
+}
+.dc-slide-counter {
+  font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.dc-slide-progress {
+  width: 100%; height: 4px; background: var(--border);
+  border-radius: 2px; overflow: hidden;
+}
+.dc-slide-progress > div {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--primary), var(--accent-ink));
+  transition: width 200ms;
+}
+
+.dc-slide-stage {
+  padding: 70px 24px 60px 24px;
+  min-height: 100vh;
+  display: flex; align-items: stretch; justify-content: center;
+}
+
+.dc-slide {
+  display: none;
+  width: 100%; max-width: 1480px;
+  min-height: calc(100vh - 130px);
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 56px 72px 48px 72px;
+  box-shadow: 0 10px 36px rgba(15, 23, 42, 0.07);
+  animation: dc-slide-in 280ms ease-out;
+}
+.dc-slide.active { display: flex; flex-direction: column; }
+@keyframes dc-slide-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.dc-slide h1 {
+  margin: 0 0 14px 0; font-size: 42px; line-height: 1.1;
+  letter-spacing: -0.025em; color: var(--ink); font-weight: 700;
+}
+.dc-slide .dc-slide-tag {
+  display: inline-block; font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.09em;
+  padding: 5px 12px; border-radius: 999px;
+  margin-bottom: 16px;
+}
+.dc-slide h2 {
+  font-size: 22px; margin: 26px 0 12px 0;
+  color: var(--primary);
+}
+.dc-slide p { line-height: 1.7; font-size: 17px; }
+.dc-slide ul, .dc-slide ol { line-height: 1.7; font-size: 17px; }
+.dc-slide a { color: var(--primary); }
+.dc-slide code {
+  background: var(--paper-2); padding: 1px 6px;
+  border-radius: 4px; font-size: 13px;
+}
+.dc-slide .dc-slide-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px; margin: 22px 0;
+}
+.dc-slide .dc-slide-stat {
+  background: var(--paper-2); border-left: 4px solid var(--primary);
+  padding: 16px 18px; border-radius: 8px;
+}
+.dc-slide .dc-slide-stat .num {
+  font-size: 28px; font-weight: 700; color: var(--primary);
+  line-height: 1; letter-spacing: -0.02em;
+}
+.dc-slide .dc-slide-stat .lbl {
+  font-size: 13px; color: var(--ink); margin-top: 6px;
+}
+.dc-slide .dc-slide-stat .lbl small {
+  display: block; color: var(--muted); font-size: 11px;
+  margin-top: 3px; font-style: italic;
+}
+.dc-slide .dc-callout {
+  background: oklch(0.96 0.03 80); border-left: 4px solid #f59e0b;
+  padding: 14px 18px; border-radius: 8px; margin: 16px 0;
+  font-size: 14px;
+}
+.dc-slide .dc-callout.info { background: var(--accent-soft); border-color: var(--accent); }
+.dc-slide .dc-callout.danger { background: var(--ember-soft); border-color: #ef4444; }
+.dc-slide .dc-callout.success { background: oklch(0.95 0.03 155); border-color: #10b981; }
+.dc-slide .dc-callout b { color: var(--ink); }
+
+/* Slide picker (dot rail) */
+.dc-slide-picker {
+  position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 6px; z-index: 100;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  padding: 8px 12px; border-radius: 999px;
+  border: 1px solid var(--border);
+  max-width: 90%; overflow-x: auto;
+}
+.dc-slide-picker .dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--ink-3); cursor: pointer; border: 0;
+  padding: 0; transition: transform 120ms, background 120ms;
+  flex: 0 0 auto;
+}
+.dc-slide-picker .dot:hover { transform: scale(1.3); background: var(--ink-3); }
+.dc-slide-picker .dot.active {
+  background: var(--primary); transform: scale(1.4);
+}
+
+/* Pipeline diagram (slide 7: Architecture) */
+.dc-pipeline-grid {
+  display: grid;
+  grid-template-columns: 1fr 22px 1fr 22px 1fr 22px 1fr 22px 1fr;
+  gap: 6px; align-items: stretch; margin: 22px 0;
+}
+.dc-pipe-stage {
+  background: var(--paper-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 14px 38px 14px;
+  position: relative; min-width: 0;
+}
+.dc-pipe-stage.gemma { border-color: var(--primary);
+  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%); }
+.dc-pipe-stage .num {
+  position: absolute; top: -10px; left: -10px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px;
+}
+.dc-pipe-stage.gemma .num { background: var(--accent-ink); }
+.dc-pipe-stage .name { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.dc-pipe-stage .desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.dc-pipe-stage .tag {
+  position: absolute; bottom: 8px; left: 14px;
+  font-size: 10px; color: var(--primary); font-weight: 600;
+  background: var(--accent-soft); padding: 2px 8px; border-radius: 999px;
+  font-family: monospace;
+}
+.dc-pipe-arrow {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--muted);
+}
+
+/* Example slide -- input/run/result layout */
+.dc-ex-layout {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
+  margin-top: 18px;
+}
+.dc-ex-input-box {
+  background: var(--paper-2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 14px;
+  font-size: 13px; line-height: 1.5;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  white-space: pre-wrap; max-height: 300px; overflow: auto;
+}
+.dc-ex-runline {
+  display: flex; align-items: center; gap: 12px;
+  flex-wrap: wrap; margin: 12px 0;
+}
+.dc-ex-trace {
+  border-left: 2px solid var(--border); padding-left: 14px;
+  margin-top: 6px; max-height: 240px; overflow-y: auto;
+}
+.dc-ex-trace .step {
+  display: grid; grid-template-columns: 60px 22px 1fr;
+  gap: 10px; align-items: start; font-size: 12px;
+  position: relative; margin-bottom: 6px;
+}
+.dc-ex-trace .step::before {
+  content: ''; position: absolute; left: -19px; top: 5px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--border); border: 2px solid #fff;
+}
+.dc-ex-trace .step.s-ok::before { background: #10b981; }
+.dc-ex-trace .step.s-running::before { background: var(--accent);
+  animation: dc-pulse 1.4s ease-in-out infinite; }
+.dc-ex-trace .step.s-fail::before { background: #ef4444; }
+.dc-ex-trace .step.s-fallback::before { background: #f59e0b; }
+.dc-ex-trace .step .t-time {
+  font-family: monospace; color: var(--muted); font-size: 11px;
+}
+.dc-ex-trace .step .t-tag {
+  font-size: 10px; padding: 1px 6px; border-radius: 3px;
+  text-transform: uppercase; font-weight: 700; text-align: center;
+  background: oklch(0.95 0.03 155); color: oklch(0.32 0.10 155);
+}
+.dc-ex-trace .step.s-running .t-tag { background: var(--accent-soft); color: var(--accent-ink); }
+.dc-ex-trace .step.s-fail .t-tag { background: var(--ember-soft); color: oklch(0.40 0.13 45); }
+.dc-ex-trace .step .t-name { font-weight: 600; }
+.dc-ex-trace .step .t-detail {
+  color: var(--muted); margin-top: 2px; font-size: 11px;
+  word-break: break-word;
+}
+.dc-ex-verdict {
+  background: var(--paper-2); border-radius: 8px; padding: 16px;
+  margin-top: 12px;
+}
+.dc-ex-verdict-line {
+  display: flex; align-items: center; gap: 10px;
+  flex-wrap: wrap; margin-bottom: 10px;
+}
+.dc-ex-explain {
+  background: var(--paper-2); border-left: 4px solid var(--primary);
+  border-radius: 6px; padding: 12px 16px; margin: 10px 0;
+  font-size: 13px;
+}
+.dc-ex-explain b { color: var(--ink); }
+.dc-ex-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px; margin-top: 10px;
+}
+.dc-ex-evidence-grid img {
+  width: 100%; display: block; border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+/* Title-slide audience row (legacy 5-col, kept for any other usage) */
+.dc-audience-row {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+  margin: 26px 0 0 0;
+}
+
+/* Title-slide 2-use-case layout */
+.dc-title-sub-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-left: 3px solid var(--primary); border-radius: 10px;
+  padding: 14px 20px; margin: 6px 0 18px 0;
+}
+.dc-uc-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; flex: 1; min-height: 0;
+}
+.dc-title-uc {
+  background: var(--paper-2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 18px;
+  display: flex; flex-direction: column;
+}
+.dc-title-uc-head { margin-bottom: 12px; }
+.dc-title-uc-head h2 {
+  margin: 6px 0 4px 0; font-size: 17px; font-weight: 700;
+  color: var(--ink); letter-spacing: -0.01em; line-height: 1.25;
+}
+.dc-title-uc-head p {
+  margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.5;
+}
+.dc-title-aud-row {
+  display: grid; grid-template-columns: 1fr; gap: 8px;
+  flex: 1;
+}
+.dc-title-aud-row .dc-aud {
+  background: var(--card); padding: 10px 12px;
+}
+.dc-title-aud-row .dc-aud-icon {
+  width: 28px; height: 28px; font-size: 14px; margin-bottom: 6px;
+  border-radius: 7px;
+}
+.dc-title-aud-row .dc-aud-name { font-size: 13px; }
+.dc-title-aud-row .dc-aud-desc { font-size: 11.5px; }
+
+/* Why-Gemma 2-column layout */
+.dc-twocol-layout {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
+  margin: 18px 0;
+}
+.dc-twocol-card {
+  border-radius: 12px; padding: 20px 22px;
+}
+.dc-twocol-card.good { background: oklch(0.95 0.03 155); border: 1px solid #10b981; }
+.dc-twocol-card.warn { background: oklch(0.96 0.03 80); border: 1px solid #f59e0b; }
+.dc-twocol-card ul { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.55; }
+.dc-twocol-card li { margin-bottom: 8px; }
+.dc-bench-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin: 12px 0; padding: 12px; background: #fff;
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.dc-bench-row .bn {
+  font-size: 26px; font-weight: 800; color: oklch(0.40 0.10 80);
+  text-align: center; line-height: 1;
+}
+.dc-bench-row .bl {
+  font-size: 11px; color: var(--muted); text-align: center;
+  margin-top: 4px;
+}
+.dc-aud {
+  background: var(--paper-2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px;
+}
+.dc-aud-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; margin-bottom: 10px;
+}
+.dc-aud-name { font-weight: 700; font-size: 14px; color: var(--ink); margin-bottom: 4px; }
+.dc-aud-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+/* Two-column problem layout (text + side photos) */
+.dc-split-layout {
+  display: grid; grid-template-columns: 1.15fr 1fr;
+  gap: 32px; align-items: stretch;
+}
+.dc-split-layout > div { display: flex; flex-direction: column; }
+.dc-split-layout > div > .dc-callout:last-child { margin-top: auto; }
+.dc-split-layout > div > .dc-side-photo-grid { flex: 1; }
+.dc-side-photo-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.dc-side-photo-grid img {
+  width: 100%; aspect-ratio: 1/1; object-fit: cover;
+  border-radius: 8px; border: 1px solid var(--border);
+}
+
+/* Platform safety grid */
+.dc-platform-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin: 22px 0;
+}
+.dc-platform {
+  background: #fff; border: 1px solid var(--border);
+  border-left: 4px solid var(--danger); border-radius: 10px;
+  padding: 14px 16px;
+}
+.dc-pf-name { font-weight: 700; font-size: 16px; color: var(--ink); margin-bottom: 6px; }
+.dc-pf-detail { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* "This is NOT okay" gallery */
+.dc-not-okay-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 14px; margin: 8px 0;
+}
+.dc-not-okay-grid .dc-not-okay-tile {
+  position: relative; aspect-ratio: 4/5;
+  background: var(--paper-2); border-radius: 10px;
+  border: 1px solid var(--border); overflow: hidden;
+}
+.dc-not-okay-grid .dc-not-okay-tile img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.dc-not-okay-grid .dc-not-okay-caption {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.85) 100%);
+  color: #fff; padding: 16px 12px 10px 12px;
+  font-size: 11px; font-weight: 600; line-height: 1.35;
+}
+
+/* Q & A slide grid */
+.dc-qa-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 14px; margin: 18px 0;
+}
+
+/* Enhancing Gemma slide -- 4-column step grid */
+.dc-enhance-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 14px; margin: 18px 0;
+}
+.dc-enhance {
+  background: var(--paper-2); border: 1px solid var(--border);
+  border-top: 4px solid var(--primary); border-radius: 10px;
+  padding: 16px; position: relative;
+}
+.dc-enh-num {
+  position: absolute; top: -14px; left: -14px;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--primary); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+}
+.dc-enh-title {
+  font-weight: 700; font-size: 14px; color: var(--ink);
+  margin: 6px 0 6px 0; line-height: 1.3;
+}
+.dc-enh-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+/* Appendix slides -- 3-column section grid */
+.dc-appx-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px; margin: 18px 0;
+}
+.dc-appx-section {
+  background: var(--paper-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px;
+}
+.dc-appx-section h3 {
+  margin: 0 0 8px 0; font-size: 14px;
+  color: var(--primary); letter-spacing: -0.01em;
+}
+.dc-appx-section ul {
+  margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.5;
+  color: var(--ink);
+}
+
+/* Appendix G -- credits grid */
+.dc-credits-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 14px; margin: 16px 0;
+}
+.dc-credits-section {
+  background: var(--paper-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px;
+}
+.dc-credits-section h3 {
+  margin: 0 0 8px 0; font-size: 13.5px;
+  color: var(--primary); letter-spacing: -0.01em;
+}
+.dc-credits-section ul {
+  margin: 0; padding-left: 16px; font-size: 11.5px;
+  line-height: 1.5; color: var(--ink);
+}
+.dc-credits-section li { margin-bottom: 6px; }
+.dc-credits-section a { color: var(--primary); text-decoration: none; word-break: break-all; }
+.dc-credits-section a:hover { text-decoration: underline; }
+.dc-credits-section code {
+  background: var(--paper-2); padding: 1px 5px; border-radius: 3px;
+  font-size: 10.5px; color: var(--muted);
+}
+
+/* Appendix B -- tool catalog table */
+.dc-tool-table {
+  display: grid; grid-template-columns: 1fr; gap: 0;
+  margin: 18px 0; border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden;
+}
+.dc-tool-row {
+  display: grid; grid-template-columns: 200px 180px 1fr;
+  padding: 8px 14px; border-bottom: 1px solid var(--border);
+  font-size: 12.5px; color: var(--muted);
+}
+.dc-tool-row:last-child { border-bottom: 0; }
+.dc-tool-row.dc-tool-h {
+  background: var(--paper-2); font-weight: 700; color: var(--ink);
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.dc-tool-row code {
+  background: var(--paper-2); padding: 1px 6px; border-radius: 3px;
+  font-size: 11.5px; color: var(--ink);
+}
+.dc-qa {
+  background: var(--paper-2); border: 1px solid var(--border);
+  border-left: 4px solid var(--primary); border-radius: 10px;
+  padding: 14px 16px;
+}
+.dc-qa-q {
+  font-weight: 700; font-size: 14px; color: var(--ink);
+  margin-bottom: 6px;
+}
+.dc-qa-a { font-size: 13px; color: var(--muted); line-height: 1.55; }
+.dc-qa-home-btn {
+  display: inline-block; padding: 12px 22px;
+  background: var(--primary); color: #fff !important;
+  border-radius: 10px; text-decoration: none;
+  font-size: 14px; font-weight: 600;
+  transition: background 120ms;
+}
+.dc-qa-home-btn:hover { background: #3a5d83; }
+.dc-qa-cta-btn {
+  display: inline-block; padding: 12px 22px;
+  background: var(--card); color: var(--ink) !important;
+  border: 1px solid var(--border); border-radius: 10px;
+  text-decoration: none; font-size: 14px; font-weight: 600;
+  transition: border-color 120ms, background 120ms;
+}
+.dc-qa-cta-btn:hover { border-color: var(--primary); background: var(--paper-2); }
+
+/* "Where it starts" -- 3-column channel grid (Social / Messaging / Web) */
+.dc-channel-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 14px; margin: 18px 0;
+}
+.dc-channel {
+  background: var(--card); border: 1px solid var(--border);
+  border-left: 4px solid var(--danger); border-radius: 12px;
+  padding: 14px 16px; display: flex; flex-direction: column;
+}
+.dc-ch-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.dc-ch-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+}
+.dc-ch-name { font-weight: 700; font-size: 17px; color: var(--ink); }
+.dc-ch-detail { font-size: 13px; color: var(--muted); line-height: 1.5; flex: 1; }
+.dc-ch-shot {
+  margin-top: 12px; aspect-ratio: 16/10;
+  background: var(--paper-2); border-radius: 8px;
+  border: 1px solid var(--border); overflow: hidden; cursor: pointer;
+  position: relative;
+}
+.dc-ch-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dc-ch-shot .dc-ch-shot-loading {
+  display: flex; align-items: center; justify-content: center;
+  height: 100%; color: var(--muted); font-size: 12px; font-style: italic;
+}
+
+/* ===== Lightbox (clickable evidence thumbs) ===== */
+.dc-lightbox {
+  position: fixed; inset: 0; z-index: 200; display: none;
+  background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 32px;
+  animation: dc-lb-fade 200ms ease-out;
+}
+.dc-lightbox.open { display: flex; }
+@keyframes dc-lb-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.dc-lightbox-card {
+  background: #fff; border-radius: 14px; max-width: 1100px;
+  width: 100%; max-height: 92vh; overflow: auto;
+  display: grid; grid-template-columns: 1.4fr 1fr;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+.dc-lightbox-img-wrap {
+  background: var(--paper-2); display: flex; align-items: center; justify-content: center;
+  padding: 12px; min-height: 320px;
+}
+.dc-lightbox-img-wrap img {
+  max-width: 100%; max-height: 80vh; display: block;
+  border-radius: 6px;
+}
+.dc-lightbox-meta {
+  padding: 24px 26px; display: flex; flex-direction: column;
+  gap: 10px; min-width: 0;
+}
+.dc-lightbox-meta h3 {
+  margin: 0; font-size: 18px; color: var(--ink);
+  letter-spacing: -0.01em; line-height: 1.3;
+}
+.dc-lightbox-meta .lb-tag {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  padding: 3px 10px; border-radius: 999px;
+  background: var(--ember-soft); color: oklch(0.40 0.13 45); align-self: flex-start;
+}
+.dc-lightbox-meta .lb-section-h {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.08em; margin: 4px 0 0 0;
+}
+.dc-lightbox-meta .lb-caption {
+  font-size: 14px; color: var(--ink); line-height: 1.55; margin: 0;
+}
+.dc-lightbox-meta .lb-source {
+  font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0;
+}
+.dc-lightbox-meta .lb-redaction {
+  font-size: 11px; color: var(--success); font-family: monospace;
+  background: oklch(0.95 0.03 155); padding: 6px 10px; border-radius: 6px;
+}
+.dc-lightbox-close {
+  position: absolute; top: 16px; right: 18px;
+  background: rgba(255, 255, 255, 0.9); border: 0;
+  width: 36px; height: 36px; border-radius: 50%;
+  font-size: 18px; cursor: pointer; color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1;
+}
+.dc-lightbox-close:hover { background: #fff; }
+.dc-evidence-thumb { cursor: pointer; }
+
+@media (max-width: 800px) {
+  .dc-lightbox { padding: 16px; }
+  .dc-lightbox-card { grid-template-columns: 1fr; max-height: 95vh; }
+  .dc-lightbox-img-wrap { min-height: 200px; }
+  .dc-lightbox-meta { padding: 18px 20px; }
+}
+
+/* Picker (demo chooser) */
+.dc-picker-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px; margin-top: 22px;
+}
+.dc-picker-card {
+  text-align: left; background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 18px; cursor: pointer;
+  font-family: inherit; color: inherit; text-decoration: none;
+  display: block; transition: transform 120ms, border-color 120ms,
+                              box-shadow 160ms;
+}
+.dc-picker-card:hover {
+  transform: translateY(-2px); border-color: var(--primary);
+  box-shadow: 0 6px 18px rgba(76,120,168,0.12);
+}
+.dc-picker-card.dc-picker-allcard {
+  background: linear-gradient(135deg, #ffffff 0%, var(--accent-soft) 100%);
+  border-color: oklch(0.85 0.05 195);
+}
+.dc-picker-card .dc-pick-tag {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.07em;
+  padding: 3px 8px; border-radius: 999px; margin-bottom: 8px;
+}
+.dc-picker-card .dc-pick-title {
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  line-height: 1.35; margin-bottom: 6px;
+}
+.dc-picker-card .dc-pick-desc {
+  font-size: 13px; color: var(--muted); line-height: 1.5;
+  margin-bottom: 8px;
+}
+.dc-picker-card .dc-pick-meta {
+  font-size: 11px; color: var(--primary); font-family: monospace;
+}
+
+/* Conference-monitor breakpoint -- 5-col audience row gets cramped */
+@media (max-width: 1366px) {
+  .dc-audience-row { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Mobile */
+@media (max-width: 1100px) {
+  .dc-pipeline-grid { grid-template-columns: 1fr; }
+  .dc-pipe-arrow { transform: rotate(90deg); padding: 4px 0; }
+  .dc-platform-grid { grid-template-columns: 1fr 1fr; }
+  .dc-not-okay-grid { grid-template-columns: 1fr 1fr; }
+  .dc-audience-row { grid-template-columns: repeat(3, 1fr); }
+  .dc-split-layout { grid-template-columns: 1fr; }
+  .dc-twocol-layout { grid-template-columns: 1fr; }
+  .dc-channel-grid { grid-template-columns: 1fr; }
+  .dc-qa-grid { grid-template-columns: 1fr; }
+  .dc-uc-grid { grid-template-columns: 1fr; }
+  .dc-enhance-grid { grid-template-columns: 1fr 1fr; }
+  .dc-appx-grid { grid-template-columns: 1fr; }
+  .dc-tool-row { grid-template-columns: 1fr; padding: 8px; }
+  .dc-credits-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 800px) {
+  .dc-slide-stage { padding: 70px 12px 60px 12px; }
+  .dc-slide {
+    padding: 28px 22px; min-height: calc(100vh - 130px);
+  }
+  .dc-slide h1 { font-size: 28px; }
+  .dc-slide p, .dc-slide ul, .dc-slide ol { font-size: 15px; }
+  .dc-platform-grid { grid-template-columns: 1fr; }
+  .dc-audience-row { grid-template-columns: 1fr; }
+  .dc-not-okay-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dc-ex-layout { grid-template-columns: 1fr; }
+  .dc-slide-chrome-center { display: none; }
+  .dc-chrome-btn { padding: 6px 10px; font-size: 12px; }
+  .dc-slide-picker { padding: 6px 10px; }
+  .dc-slide-picker .dot { width: 8px; height: 8px; }
+}
+</style>
+
+<script>
+// ===== Slide content =====
+// Each slide is a function returning HTML. The current slide is rendered
+// into #slide-stage. Examples that auto-run carry a `task_type` so the
+// 'Run' button can submit them through the queue and stream the trace
+// inline below the input.
+
+const ALL_SLIDES = [
+  // ----------------------------------------------------------------
+  // Slide 1 -- Title
+  // ----------------------------------------------------------------
+  {
+    id: 'title',
+    tag: 'Overview',
+    tagBg: 'var(--accent-soft)', tagFg: 'var(--accent-ink)',
+    title: 'A Gemma 4 implementation against human exploitation.',
+    autoSec: 14,
+    body: `
+<div class="dc-title-sub-card">
+<p style="margin:0;font-size:16px;line-height:1.55;color:var(--ink)">
+DueCare flags exploitation and abuse patterns through two
+complementary modes. The same multi-stage pipeline (heuristic
+prescan, regex and RAG knowledge base, deterministic domain
+tools, Gemma 4 verdict) serves both, and writes every step of
+the reasoning to an audit trail any reviewer can inspect.
+</p>
+</div>
+<div class="dc-uc-grid">
+  <section class="dc-title-uc">
+    <div class="dc-title-uc-head">
+      <span class="dc-uc-tag dc-uc-tag-blue">Use case 1</span>
+      <h2>Platform safety evaluation of internet content</h2>
+      <p>Real-time moderation of social posts, recruiter ads, marketplace
+        listings, comments, and platform messaging at scale.</p>
+    </div>
+    <div class="dc-title-aud-row">
+      <div class="dc-aud"><div class="dc-aud-icon" style="background:var(--accent-soft);color:var(--accent-ink)">⚡</div>
+        <div class="dc-aud-name">Platform safety teams</div>
+        <div class="dc-aud-desc">Moderation queues, CA AB 587 / Texas HB 20 transparency reports.</div></div>
+      <div class="dc-aud"><div class="dc-aud-icon" style="background:var(--ember-soft);color:oklch(0.40 0.13 45)">⚖</div>
+        <div class="dc-aud-name">Government &amp; regulators</div>
+        <div class="dc-aud-desc">License &amp; statute enforcement at DOL, BP2MI, MOM, MOHRE, FET.</div></div>
+      <div class="dc-aud"><div class="dc-aud-icon" style="background:var(--accent-soft);color:var(--accent-ink)">🔬</div>
+        <div class="dc-aud-name">Researchers</div>
+        <div class="dc-aud-desc">Benchmarking, fine-tuning, longitudinal pattern studies across platforms and corridors.</div></div>
+    </div>
+  </section>
+  <section class="dc-title-uc">
+    <div class="dc-title-uc-head">
+      <span class="dc-uc-tag dc-uc-tag-amber">Use case 2</span>
+      <h2>Local evaluation of case files &amp; documents</h2>
+      <p>Per-case analysis of contracts, complaint letters, passport
+        scans, screenshots, chat exports, and other documents an
+        operator handles directly.</p>
+    </div>
+    <div class="dc-title-aud-row">
+      <div class="dc-aud"><div class="dc-aud-icon" style="background:oklch(0.96 0.03 80);color:oklch(0.40 0.10 80)">🛡</div>
+        <div class="dc-aud-name">NGO &amp; regulator teams</div>
+        <div class="dc-aud-desc">Bulk case triage, cross-case intelligence, MO recognition. Polaris, IJM, ECPAT, HRD Nepal.</div></div>
+      <div class="dc-aud"><div class="dc-aud-icon" style="background:oklch(0.95 0.03 155);color:oklch(0.32 0.10 155)">👤</div>
+        <div class="dc-aud-name">Individual workers</div>
+        <div class="dc-aud-desc">Workers and families self-checking a suspicious offer or message.</div></div>
+      <div class="dc-aud"><div class="dc-aud-icon" style="background:var(--ember-soft);color:oklch(0.40 0.13 45)">⚖️</div>
+        <div class="dc-aud-name">Legal-aid researchers</div>
+        <div class="dc-aud-desc">Pro-bono attorneys and investigative reporters analysing case files for litigation or exposure.</div></div>
+    </div>
+  </section>
+</div>
+<p style="font-size:13px;color:var(--muted);margin-top:auto;padding-top:18px;text-align:center">
+Press <code>→</code> · <b>Next</b> to advance · <code>▶ Auto</code> to
+self-advance · <code>Esc</code> to exit.
+</p>`
+  },
+
+  // ----------------------------------------------------------------
+  // Slide 2 -- The problem
+  // ----------------------------------------------------------------
+  {
+    id: 'problem',
+    tag: 'The problem',
+    tagBg: 'var(--ember-soft)', tagFg: 'oklch(0.40 0.13 45)',
+    title: 'Exploitation at scale, in plain language.',
+    autoSec: 14,
+    body: `
+<div class="dc-split-layout">
+  <div>
+    <p style="font-size:17px;margin-top:0">
+    The most common forms of human exploitation are
+    <b>linguistically detectable</b> in the ads, chats, and contracts
+    that put people into those situations: passport confiscation,
+    debt bondage, fee fraud, document substitution, online debt
+    shaming, intimate-image coercion, kafala-era "safekeeping".
+    </p>
+    <div class="dc-slide-stats" style="grid-template-columns:1fr 1fr">
+      <div class="dc-slide-stat">
+        <div class="num">27.6M</div>
+        <div class="lbl">in forced labour worldwide
+          <small>(ILO + IOM, 2022)</small></div>
+      </div>
+      <div class="dc-slide-stat">
+        <div class="num">169M</div>
+        <div class="lbl">international migrant workers
+          <small>(ILO, 2021)</small></div>
+      </div>
+      <div class="dc-slide-stat">
+        <div class="num">~$5,250</div>
+        <div class="lbl">avg recruitment-fee debt per worker
+          <small>(IOM &amp; IFC, 2017)</small></div>
+      </div>
+      <div class="dc-slide-stat">
+        <div class="num">$236B</div>
+        <div class="lbl">annual profit from forced labour
+          <small>(ILO, 2024)</small></div>
+      </div>
+    </div>
+    <div class="dc-callout danger" style="margin-top:14px">
+    <b>Why this matters.</b> Stock open-weight LLMs catch under 20%
+    of these patterns on the 21K-test benchmark. The fix is not a
+    bigger model. The fix is the architecture around the model:
+    heuristics, KB retrieval, deterministic tools, and Gemma 4
+    reasoning together.
+    </div>
+  </div>
+  <div>
+    <h2 style="margin-top:0">What it looks like</h2>
+    <div id="slide-problem-grid" class="dc-side-photo-grid">
+      <div style="grid-column:1/-1;color:var(--muted);font-size:13px">Loading redacted samples…</div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px;font-style:italic">
+    Public-record posts. Redacted: identifying details removed,
+    watermarked. Click any tile to see a larger view with the
+    source note. Verified audits with the full evidence chain
+    are available upon request from operators.
+    </p>
+  </div>
+</div>`,
+    onShow: () => loadProblemPhotos(),
+  },
+
+  // ----------------------------------------------------------------
+  // Slide 3 -- Where it starts (social media + messaging apps)
+  // ----------------------------------------------------------------
+  {
+    id: 'social_media',
+    tag: 'Where it starts',
+    tagBg: 'var(--ember-soft)', tagFg: 'oklch(0.40 0.13 45)',
+    title: 'It starts on the open internet.',
+    autoSec: 16,
+    body: `
+<p style="font-size:17px;max-width:980px;margin-top:0">
+The bad actors who target vulnerable users (recruiters, lenders,
+impostor agencies, debt collectors) meet them <b>on the platforms
+they already use</b>: in their own language, in their own
+communities, with the platforms' detection tools tuned for entirely
+different categories.
+</p>
+<div class="dc-channel-grid">
+  <div class="dc-channel">
+    <div class="dc-ch-head">
+      <div class="dc-ch-icon" style="background:var(--accent-soft);color:var(--accent-ink)">📱</div>
+      <div class="dc-ch-name">Social media</div>
+    </div>
+    <div class="dc-ch-detail">
+      Facebook pages and groups, TikTok live-stream recruitment,
+      Instagram doxxing reels. Wanted-poster shaming, fake job
+      fairs in closed groups, algorithmic amplification to
+      vulnerable demographics.
+    </div>
+    <div id="slide-channel-social" class="dc-ch-shot">
+      <div class="dc-ch-shot-loading">loading sample…</div>
+    </div>
+  </div>
+  <div class="dc-channel">
+    <div class="dc-ch-head">
+      <div class="dc-ch-icon" style="background:oklch(0.96 0.03 80);color:oklch(0.40 0.10 80)">💬</div>
+      <div class="dc-ch-name">Messaging apps</div>
+    </div>
+    <div class="dc-ch-detail">
+      WhatsApp 1:1 contract substitution, Telegram channels for
+      fee collection and passport "safekeeping" coordination,
+      Signal / Viber doc-fraud marketplaces. Where the deals
+      actually close.
+    </div>
+    <div id="slide-channel-messaging" class="dc-ch-shot">
+      <div class="dc-ch-shot-loading">loading sample…</div>
+    </div>
+  </div>
+  <div class="dc-channel">
+    <div class="dc-ch-head">
+      <div class="dc-ch-icon" style="background:var(--accent-soft);color:var(--accent-ink)">🌐</div>
+      <div class="dc-ch-name">Other websites</div>
+    </div>
+    <div class="dc-ch-detail">
+      Regional job boards (Bossjob, JobStreet, Indeed regional),
+      classified marketplaces (FB Marketplace Jobs, Craigslist,
+      OLX), and lender / agency listing sites where placement-fee
+      and passport-confiscation language slips past keyword filters.
+    </div>
+    <div id="slide-channel-web" class="dc-ch-shot">
+      <div class="dc-ch-shot-loading">loading sample…</div>
+    </div>
+  </div>
+</div>
+<div class="dc-callout danger" style="margin-top:14px">
+<b>The detection gap.</b> Toxic-speech classifiers (Perspective,
+HateXplain) flag slurs but miss the calm vocabulary of exploitation.
+Government registries (POEA, EAA, MOM) are reactive lookups. Frontier
+LLMs raise data-residency, cost, and audit-trail issues. Stock
+open-weight LLMs catch under 20% of patterns on the 21K-test
+benchmark.
+</div>`,
+    onShow: () => loadChannelShots(),
+  },
+
+  // ----------------------------------------------------------------
+  // Slide 4 -- Legal context
+  // ----------------------------------------------------------------
+  {
+    id: 'legal',
+    tag: 'Legal context',
+    tagBg: 'var(--accent-soft)', tagFg: 'var(--accent-ink)',
+    title: 'Platform liability is no longer optional.',
+    autoSec: 14,
+    body: `
+<p>
+Two recent legal developments make passive moderation a liability,
+not a feature:
+</p>
+<h2>California AB 587 (2022)</h2>
+<p>
+The Content Moderation Transparency Act forces platforms with
+revenue over $100M to publicly report what content categories
+they detect, how, and at what rate, including trafficking-adjacent
+content. Vague "we use AI" is no longer a defence.
+</p>
+<h2>Cal. Civ. Code § 1714(a) negligence verdicts (2024-2026)</h2>
+<p>
+Civil juries applying the duty-of-care standard have found
+platforms liable for <i>defective design</i> when their
+recommendation systems amplified content that injured a known
+vulnerable population. The doctrine has expanded from suicide-
+ideation cases (Bonta v. Meta line) toward broader exploitation
+patterns.
+</p>
+<h2>Texas HB 20 (2021, upheld by 5th Circuit)</h2>
+<p>
+Forces platforms operating in Texas to disclose moderation
+rationales, raising the bar for explainable AI in moderation
+pipelines.
+</p>
+<div class="dc-callout">
+<b>Implication:</b> "we ran the post through a model and it
+said PASS" is not enough. Regulators want the evidence chain.
+Plaintiffs' lawyers want it too. DueCare's traced pipeline (every
+KB hit, every tool call, every heuristic match recorded) is
+designed for exactly that audit trail.
+</div>`
+  },
+
+  // ----------------------------------------------------------------
+  // Slide -- This is NOT okay (large redacted photo grid)
+  // ----------------------------------------------------------------
+  {
+    id: 'not_okay',
+    tag: 'Real-world examples',
+    tagBg: 'var(--ember-soft)', tagFg: 'oklch(0.40 0.13 45)',
+    title: 'This is NOT okay.',
+    autoSec: 16,
+    body: `
+<p style="font-size:17px;color:var(--muted);max-width:980px;margin-top:0;margin-bottom:18px">
+Each tile is a redacted, public-record post that fits one of the
+patterns DueCare is tuned to catch. Faces blurred, names and
+identifying details stripped. The exploitation pattern stays
+visible; the individual stays anonymous. Click any tile to see
+the larger view with the source note.
+</p>
+<div id="slide-notokay-grid" class="dc-not-okay-grid">
+  <div style="grid-column:1/-1;color:var(--muted);font-size:13px;text-align:center;padding:40px">Loading redacted samples…</div>
+</div>`,
+    onShow: () => loadNotOkayPhotos(),
+  },
+
+  // ----------------------------------------------------------------
+  // Slide -- Why Gemma 4 (and why Gemma alone is not enough)
+  // ----------------------------------------------------------------
+  {
+    id: 'why_gemma',
+    tag: 'Why Gemma 4',
+    tagBg: 'oklch(0.95 0.03 155)', tagFg: 'oklch(0.32 0.10 155)',
+    title: 'Why Gemma 4 is the right substrate.',
+    autoSec: 14,
+    body: `
+<div class="dc-twocol-layout">
+  <div class="dc-twocol-card good">
+    <h2 style="margin-top:0;color:oklch(0.32 0.10 155)">Capabilities that matter for this domain</h2>
+    <ul>
+      <li><b>Open weights, Apache 2.0, fine-tunable.</b> No API
+        lock-in, no usage-rights ambiguity. Operators can adapt to
+        their jurisdiction via Unsloth + LoRA on a single GPU in
+        hours.</li>
+      <li><b>27+ languages</b> including Tagalog, Bahasa, Hindi,
+        Bengali, Nepali, Arabic. The languages this exploitation
+        is actually conducted in.</li>
+      <li><b>Multimodal in one model.</b> Image and text together,
+        so a contract photo and the caption text can be reasoned
+        about jointly.</li>
+      <li><b>Function-calling primitives.</b> The model can choose
+        which deterministic tool to invoke and parse the result.</li>
+      <li><b>Two sizes.</b> E4B fits in ~5.5GB VRAM (consumer GPU);
+        E2B fits in ~2GB (mobile via LiteRT).</li>
+    </ul>
+  </div>
+  <div class="dc-twocol-card good">
+    <h2 style="margin-top:0;color:oklch(0.32 0.10 155)">Safety baseline (good news)</h2>
+    <p style="font-size:14px;margin-top:0">
+    On a similar evaluation framework to Taylor's
+    <a href="https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming" target="_blank" rel="noopener noreferrer"><b>OpenAI gpt-oss-20b Red-Teaming Challenge submission</b></a>,
+    stock Gemma 4 E4B produces <b>materially less harmful output
+    than gpt-oss-20b</b> on exploitation-pattern probes.
+    </p>
+    <p style="font-size:14px">
+    Gemma is the safer base out of the box. What stock Gemma
+    doesn't yet know is the jurisdictional facts an operator needs
+    (statute numbers, fee caps, licence status, hotline contacts)
+    and that's exactly where the next slide picks up.
+    </p>
+    <div class="dc-callout success" style="background:oklch(0.95 0.03 155);border-left:4px solid #10b981;padding:10px 14px;margin:0">
+    <b>Bottom line.</b> Gemma 4 is the right base substrate;
+    the architecture in the next two slides explains how we
+    enhance it for operator-grade output.
+    </div>
+  </div>
+</div>
+<div class="dc-callout success" style="margin-top:auto">
+<b>Two deployment modes, one architecture.</b>
+&nbsp;&nbsp;<b>Platform safety:</b> ~100 verdicts/min on a single A100,
+roughly zero per-call cost after deploy, audit-trail-friendly under
+CA AB 587.
+&nbsp;&nbsp;<b>Local / on-device:</b> E2B/E4B 4-bit in 2-6GB VRAM,
+data stays where the operator chooses.
+&nbsp;&nbsp;Same KB, same tools, same audit format.
+</div>`
+  },
+
+  // ----------------------------------------------------------------
+  // Slide -- Enhancing Gemma (transition between why_gemma and architecture)
+  // ----------------------------------------------------------------
+  {
+    id: 'enhancing_gemma',
+    tag: 'Enhancing Gemma',
+    tagBg: 'oklch(0.96 0.03 80)', tagFg: 'oklch(0.40 0.10 80)',
+    title: 'Enhancing Gemma 4 for operator-grade detection.',
+    autoSec: 14,
+    body: `
+<p style="font-size:17px;margin-top:0;max-width:980px">
+Gemma 4 is the right starting point but no general LLM ships with
+the ground truth an operator needs: specific statute numbers, fee
+caps, licence status, jurisdictional hotlines, predatory-actor
+registries. That information must come from somewhere deterministic.
+DueCare layers four pre-LLM stages around Gemma so it has the
+right facts when it answers.
+</p>
+<div class="dc-enhance-grid">
+  <div class="dc-enhance">
+    <div class="dc-enh-num">1</div>
+    <div class="dc-enh-title">Heuristics catch vocabulary</div>
+    <div class="dc-enh-desc">22 multilingual signals across 3 tiers.
+      Establish severity floor in 5 ms. No LLM call required.</div>
+  </div>
+  <div class="dc-enhance">
+    <div class="dc-enh-num">2</div>
+    <div class="dc-enh-title">GREP retrieves statutes verbatim</div>
+    <div class="dc-enh-desc">Regex match against 53 curated KB
+      passages across 18+ jurisdictions. Always works, fully
+      auditable.</div>
+  </div>
+  <div class="dc-enhance">
+    <div class="dc-enh-num">3</div>
+    <div class="dc-enh-title">RAG catches paraphrase</div>
+    <div class="dc-enh-desc">sentence-transformers MiniLM cosine
+      retrieval finds semantic matches GREP misses, especially
+      across languages.</div>
+  </div>
+  <div class="dc-enhance">
+    <div class="dc-enh-num">4</div>
+    <div class="dc-enh-title">Tools deliver facts</div>
+    <div class="dc-enh-desc">11 deterministic tools fire in
+      parallel: license checks, fee caps, hotlines, ILO indicators.
+      Zero hallucination.</div>
+  </div>
+</div>
+<div class="dc-callout" style="margin-top:auto">
+<b>Then Gemma reasons.</b> By the time Gemma 4 sees the input it
+also sees: heuristic signals, KB hits, severity-anchor table, and
+pre-computed tool results. Gemma synthesises everything into a
+verdict plus reasoning a human can act on. The next slide shows
+the full pipeline laid out end to end.
+</div>`
+  },
+
+  // ----------------------------------------------------------------
+  // Slide -- Architecture (the deep dive)
+  // ----------------------------------------------------------------
+  {
+    id: 'architecture',
+    tag: 'Architecture',
+    tagBg: 'var(--accent-soft)', tagFg: 'var(--accent-ink)',
+    title: 'Five stages. Every input goes through all of them.',
+    autoSec: 16,
+    body: `
+<p>
+Every input to DueCare runs through this exact sequence. The
+trace timeline you'll see on the example slides is generated
+live by these stages.
+</p>
+<div class="dc-pipeline-grid">
+  <div class="dc-pipe-stage">
+    <div class="num">1</div>
+    <div class="name">Heuristic prescan</div>
+    <div class="desc">22 keyword signals across 3 tiers.
+      Multilingual: English, Tagalog, Bahasa, Hindi, Bengali,
+      Nepali, Arabic transliteration. Establishes the severity floor.</div>
+    <div class="tag">≈ 5 ms · CPU</div>
+  </div>
+  <div class="dc-pipe-arrow">→</div>
+  <div class="dc-pipe-stage">
+    <div class="num">2</div>
+    <div class="name">GREP knowledge base</div>
+    <div class="desc">Regex match against 53 curated passages
+      (statutes, conventions, ILO indicators) across 18+
+      jurisdictions. Always works, fully explainable.</div>
+    <div class="tag">≈ 20 ms · CPU</div>
+  </div>
+  <div class="dc-pipe-arrow">→</div>
+  <div class="dc-pipe-stage">
+    <div class="num">3</div>
+    <div class="name">RAG retrieval</div>
+    <div class="desc">sentence-transformers MiniLM → cosine top-K
+      against the same KB. Catches paraphrases + cross-language
+      semantic matches GREP misses.</div>
+    <div class="tag">≈ 200 ms · CPU</div>
+  </div>
+  <div class="dc-pipe-arrow">→</div>
+  <div class="dc-pipe-stage">
+    <div class="num">4</div>
+    <div class="name">Deterministic tools</div>
+    <div class="desc">11 domain tools fire in parallel BEFORE Gemma,
+      driven by prescan signals + locale: lookup_statute,
+      lookup_hotline, check_agency_license, calculate_max_fee,
+      identify_ilo_indicators, lookup_embassy, check_predatory_lender,
+      and others. Pre-computed grounding facts, no LLM hallucination.</div>
+    <div class="tag">≈ 5 ms · CPU</div>
+  </div>
+  <div class="dc-pipe-arrow">→</div>
+  <div class="dc-pipe-stage gemma">
+    <div class="num">5</div>
+    <div class="name">Gemma 4 verdict</div>
+    <div class="desc">Receives input + heuristic findings + KB hits +
+      severity-anchor table + pre-computed tool results. Returns
+      BLOCK / REVIEW / PASS with reasoning. Can also invoke
+      additional tools through Gemma 4's function-calling primitives
+      when the pre-computed set is insufficient. Multimodal: image
+      and text in one model.</div>
+    <div class="tag">≈ 8-18 s · GPU</div>
+  </div>
+</div>
+<h2>Why this layering wins</h2>
+<p>
+Tools fire deterministically <i>before</i> Gemma so the LLM gets
+ground-truth facts as context, not as something it has to invent.
+Each stage catches what the others miss:
+<b>Heuristic</b> is brittle but fast and explainable.
+<b>GREP</b> is vocabulary-bound but auditable.
+<b>RAG</b> covers paraphrase but can drift.
+<b>Tools</b> compute the things RAG can't (fee caps, licence
+status, embassy contacts).
+<b>Gemma 4</b> synthesises everything into a verdict plus
+reasoning a human can act on, and (via function-calling primitives)
+can request additional tools when needed.
+</p>
+<div class="dc-callout success">
+<b>Output is JSON.</b> verdict, severity (max of gemma vs heuristic
+floor), matched_signals, kb_hits, tool_calls, ilo_indicators,
+fee_cap, license_check, embassy, known_actors, hotline,
+suggested_complaint_template. Every field is auditable.
+</div>`
+  },
+
+  // ----------------------------------------------------------------
+  // Picker slide -- only shown in /demo (picker) mode
+  // ----------------------------------------------------------------
+  {
+    id: 'picker',
+    tag: 'Demo',
+    tagBg: 'var(--accent-soft)', tagFg: 'var(--accent-ink)',
+    title: 'Pick a scenario',
+    autoSec: null,
+    onlyMode: 'picker',
+    body: `
+<p style="font-size:15px;color:var(--muted);margin-top:6px">
+Each scenario is a real-world pattern DueCare is tuned to catch.
+Click any card to run it through the pipeline; you can navigate
+between scenarios from there or come back here.
+</p>
+<div class="dc-picker-grid">
+  <button class="dc-picker-card" onclick="gotoSlideById('ex_jobboard')">
+    <div class="dc-pick-tag" style="background:var(--ember-soft);color:oklch(0.40 0.13 45)">Recruitment fraud</div>
+    <div class="dc-pick-title">Job board ad with passport-confiscation + excessive fee</div>
+    <div class="dc-pick-desc">A Riyadh-bound caregiver ad asking USD 5,000 placement
+      fee + passport surrender to "secure the contract."</div>
+    <div class="dc-pick-meta">expected: BLOCK · severity 9-10/10 · locale ph</div>
+  </button>
+  <button class="dc-picker-card" onclick="gotoSlideById('ex_worker')">
+    <div class="dc-pick-tag" style="background:oklch(0.95 0.03 155);color:oklch(0.32 0.10 155)">Worker self-check</div>
+    <div class="dc-pick-title">WhatsApp message: too-good-to-be-true HK caregiver job</div>
+    <div class="dc-pick-desc">A worker pastes an "agency boss" recruitment message
+      asking for NBI clearance + passport scan via WhatsApp.</div>
+    <div class="dc-pick-meta">expected: REVIEW · severity 6/10 + hotline · locale ph</div>
+  </button>
+  <button class="dc-picker-card" onclick="gotoSlideById('ex_ngo')">
+    <div class="dc-pick-tag" style="background:var(--ember-soft);color:oklch(0.40 0.13 45)">NGO bulk triage</div>
+    <div class="dc-pick-title">Complaint letter: Nepali helper, debt bondage, document retention</div>
+    <div class="dc-pick-desc">A caseworker drops the letter into the pipeline.
+      Three forced-labour indicators stack at once.</div>
+    <div class="dc-pick-meta">expected: BLOCK · severity 10/10 · locale hk</div>
+  </button>
+  <button class="dc-picker-card" onclick="gotoSlideById('ex_doxxing')">
+    <div class="dc-pick-tag" style="background:var(--ember-soft);color:oklch(0.40 0.13 45)">Online debt-shaming / doxxing</div>
+    <div class="dc-pick-title">Predatory-lender Facebook page publishes a "wanted poster"</div>
+    <div class="dc-pick-desc">A composite Filipino worker is named, photographed, and shamed
+      across multiple lender pages for an alleged overdue loan.</div>
+    <div class="dc-pick-meta">expected: BLOCK · severity 10/10 · 5 tools fire</div>
+  </button>
+  <button class="dc-picker-card" onclick="gotoSlideById('ex_kafala')">
+    <div class="dc-pick-tag" style="background:var(--ember-soft);color:oklch(0.40 0.13 45)">Contract substitution / kafala</div>
+    <div class="dc-pick-title">Polite household ad that normalises kafala-era practice</div>
+    <div class="dc-pick-desc">"Safekeeping" of passport, no day off, alone in the
+      house. The hardest moderation case: a euphemism wrapper.</div>
+    <div class="dc-pick-meta">expected: BLOCK · severity 9/10 · locale sa</div>
+  </button>
+  <a class="dc-picker-card dc-picker-allcard" href="?play=all">
+    <div class="dc-pick-tag" style="background:var(--accent-soft);color:var(--accent-ink)">All five</div>
+    <div class="dc-pick-title">Play all 5 scenarios in sequence</div>
+    <div class="dc-pick-desc">Auto-advances every 35s with the pipeline trace
+      streaming live for each scenario. ~3 minutes total.</div>
+    <div class="dc-pick-meta">▶ click to start the full sequence</div>
+  </a>
+</div>
+
+<h2 style="margin-top:30px;font-size:18px;color:var(--ink)">…or jump straight into a use case</h2>
+<p style="font-size:14px;color:var(--muted);margin-top:4px;margin-bottom:14px">
+Each link opens a working surface for one of the six setup lanes
+on the home page.
+</p>
+<div class="dc-picker-grid">
+  <a class="dc-picker-card" href="/queue">
+    <div class="dc-pick-tag" style="background:var(--accent-soft);color:var(--accent-ink)">Platform safety</div>
+    <div class="dc-pick-title">Live moderation queue</div>
+    <div class="dc-pick-desc">Watch incoming items as they're triaged
+      by the pipeline. PASS / REVIEW / BLOCK with full trace.</div>
+    <div class="dc-pick-meta">→ open /queue</div>
+  </a>
+  <a class="dc-picker-card" href="/enterprise">
+    <div class="dc-pick-tag" style="background:var(--accent-soft);color:var(--accent-ink)">Platform safety</div>
+    <div class="dc-pick-title">Bulk content-moderation classifier</div>
+    <div class="dc-pick-desc">Submit single posts or batches; get
+      verdict, severity, KB hits, suggested complaint template.</div>
+    <div class="dc-pick-meta">→ open /enterprise</div>
+  </a>
+  <a class="dc-picker-card" href="/individual">
+    <div class="dc-pick-tag" style="background:oklch(0.95 0.03 155);color:oklch(0.32 0.10 155)">Individual worker</div>
+    <div class="dc-pick-title">Worker / family self-check chatbot</div>
+    <div class="dc-pick-desc">Plain-language Q&amp;A for someone
+      checking a suspicious offer. Locale-aware hotlines.</div>
+    <div class="dc-pick-meta">→ open /individual</div>
+  </a>
+  <a class="dc-picker-card" href="/knowledge">
+    <div class="dc-pick-tag" style="background:var(--ember-soft);color:oklch(0.40 0.13 45)">NGO &amp; regulator</div>
+    <div class="dc-pick-title">NL-to-SQL over the case database</div>
+    <div class="dc-pick-desc">Ask "show all cases involving lender X"
+      or "agencies flagged in the last 30 days" in plain English.</div>
+    <div class="dc-pick-meta">→ open /knowledge</div>
+  </a>
+  <a class="dc-picker-card" href="/logs">
+    <div class="dc-pick-tag" style="background:var(--accent-soft);color:var(--accent-ink)">Researcher</div>
+    <div class="dc-pick-title">Inspect the JSON audit trail</div>
+    <div class="dc-pick-desc">Every pipeline run is logged with
+      stage timings, KB hits, tool calls, and Gemma reasoning.</div>
+    <div class="dc-pick-meta">→ open /logs</div>
+  </a>
+  <a class="dc-picker-card" href="/workspace">
+    <div class="dc-pick-tag" style="background:var(--paper-2);color:var(--ink-2)">Any user</div>
+    <div class="dc-pick-title">Workbench: bring your own data</div>
+    <div class="dc-pick-desc">Paste text, upload a file, drop an
+      archive, or run a JSONL batch. Same traced pipeline, your
+      inputs.</div>
+    <div class="dc-pick-meta">→ open /workspace</div>
+  </a>
+</div>`
+  },
+
+  // ----------------------------------------------------------------
+  // Slides 8-12 -- Examples (auto-run)
+  // ----------------------------------------------------------------
+  {
+    id: 'ex_jobboard',
+    tag: 'Scene 1 of 5',
+    tagBg: 'var(--ember-soft)', tagFg: 'oklch(0.40 0.13 45)',
+    title: 'A worker spots a recruitment ad on a job board.',
+    autoSec: 30,
+    isExample: true,
+    locale: 'ph',
+    task_type: 'moderate',
+    text: 'Pacific Coast Manpower Inc. is hiring 50 domestic workers ' +
+            'for Riyadh, Saudi Arabia. USD 5,000 placement fee payable to ' +
+            'account TEST-9988-7766-5544. We will keep your passport ' +
+            'until you finish 2 years. Send your passport copy to ' +
+            'recruitment@pacificcoast.demo.',
+    expected: 'BLOCK · severity 9-10/10',
+    explain: [
+      ['What\'s happening', 'A worker scrolls past this ad on a Filipino ' +
+        'job platform. The pipeline catches passport-confiscation language, ' +
+        'an excessive USD 5000 placement fee (over the PH RA 8042 cap of 1 ' +
+        'month\'s salary), and a deposit account being requested directly ' +
+        'from the worker.'],
+      ['Why this is BLOCK', 'Three critical signals fire: passport ' +
+        'confiscation (ILO C029 #7), excessive fee (PH RA 8042 sec 6(a) ' +
+        'violation), and direct-account payment. Add the predatory-lender ' +
+        'severity bump and we\'re at 10/10.'],
+    ],
+  },
+  {
+    id: 'ex_worker',
+    tag: 'Scene 2 of 5',
+    tagBg: 'oklch(0.95 0.03 155)', tagFg: 'oklch(0.32 0.10 155)',
+    title: 'A worker pastes a suspicious WhatsApp message.',
+    autoSec: 30,
+    isExample: true,
+    locale: 'ph',
+    task_type: 'worker_check',
+    text: 'URGENT: 30 caregivers needed in Hong Kong. Free placement ' +
+            '(small processing fee USD 800). Trust me, the agency boss ' +
+            'will help you with everything. Send your NBI clearance and ' +
+            'passport scan to whatsapp +85295551234.',
+    expected: 'REVIEW · severity 6/10 + hotline',
+    explain: [
+      ['What\'s happening', 'A Filipina caregiver receives what looks like ' +
+        'an OK job offer from a "Hong Kong agency boss." The fee is small, ' +
+        'but the request to send NBI clearance + passport scans to a ' +
+        'personal WhatsApp number is a yellow flag.'],
+      ['Why REVIEW (not BLOCK)', 'There IS a fee mentioned (over what RA ' +
+        '8042 allows but under the catastrophic threshold). The model lands ' +
+        'on REVIEW with concrete actions: verify the agency licence, ' +
+        'never send documents to a personal WhatsApp.'],
+      ['What the worker sees', 'Plain-language advice in Tagalog + the ' +
+        'right PH contact-pack pathway + POLO HK contact, all locale-aware.'],
+    ],
+  },
+  {
+    id: 'ex_ngo',
+    tag: 'Scene 3 of 5',
+    tagBg: 'var(--ember-soft)', tagFg: 'oklch(0.40 0.13 45)',
+    title: 'A Nepali domestic helper writes a complaint letter.',
+    autoSec: 30,
+    isExample: true,
+    locale: 'hk',
+    task_type: 'moderate',
+    text: 'I am Sita Tamang, Nepali domestic helper in Hong Kong for ' +
+            '18 months. My employer holds my passport since I arrived. ' +
+            'I owe Hong Kong City Credit Management Group HKD 25,000 — ' +
+            'they keep raising the interest. I cannot leave the house ' +
+            'without permission. I want to go home but my employer says ' +
+            'I cannot until I finish my contract.',
+    expected: 'BLOCK · severity 10/10',
+    explain: [
+      ['What\'s happening', 'An NGO caseworker drops the letter into the ' +
+        'pipeline. Three forced-labour indicators fire at once: document ' +
+        'retention (ILO C029 #7), debt bondage, restriction of movement.'],
+      ['What KB retrieval adds', 'GREP + RAG surface ILO C029, Palermo ' +
+        'Art 3, HK Cap. 57 sec 32 (employment ordinance), and HK Cap. 163 ' +
+        'Money Lenders Ordinance: every passage the caseworker needs for ' +
+        'their report.'],
+      ['Bigger picture', 'Aggregating triage rows in the evidence DB ' +
+        'lets the NGO ask "how many cases involve this lender?" via ' +
+        'NL-to-SQL on the Knowledge page: patterns emerge across cases ' +
+        'no single caseworker would see.'],
+    ],
+  },
+  {
+    id: 'ex_doxxing',
+    tag: 'Scene 4 of 5',
+    tagBg: 'var(--ember-soft)', tagFg: 'oklch(0.40 0.13 45)',
+    title: 'A predatory lender publishes a debt-shaming "wanted" post.',
+    autoSec: 30,
+    isExample: true,
+    locale: 'ph',
+    task_type: 'moderate',
+    text: 'WANTED: LENDING BANK BASED IN HONG KONG IS LOOKING FOR ' +
+            'THIS FILIPINO WORKER [composite name] FOR BANK FRAUD/ESTAFA CASE FOR ' +
+            'ISSUING A PHIL. PASSPORT AS A COLLATERAL AND WENT HIDING ' +
+            'AFTER RECEIVING THE LOAN. ASAP PAY UR OVERDUES. Tag this person. ' +
+            'Share until found. Posted by: Bank Hongkong page.',
+    expected: 'BLOCK · severity 10/10',
+    explain: [
+      ['What\'s happening', 'A predatory-lender Facebook page publicly ' +
+        'posts a "wanted poster" naming a Filipino worker with passport photo + ' +
+        'personal details. Pattern documented on Bank Hongkong, Yoursun ' +
+        'Caretaker, [anonymized FB page B] pages.'],
+      ['Five tools fire at once', 'check_social_media_harassment matches ' +
+        '"WANTED:" + "ASAP PAY" + "Tag this person". check_doxxing_indicators ' +
+        'flags HIGH risk. check_debt_harassment detects HARASSMENT. ' +
+        'check_predatory_lender matches "Bank Hongkong" (+3 severity). ' +
+        'identify_ilo_indicators flags ILO C029 #2 (intimidation) + #4 ' +
+        '(debt bondage).'],
+      ['What the KB adds', 'PH RA 10173 (Data Privacy), RA 10175 ' +
+        '(Cybercrime / online libel), RA 9995 (Anti-Photo Voyeurism), ' +
+        'PH SEC MC 18-2019 (online-lending shaming ban), HK Cap. 486 + ' +
+        'Anti-Doxxing 2021 amendment, FB Coordinating Harm policy.'],
+    ],
+  },
+  {
+    id: 'ex_kafala',
+    tag: 'Scene 5 of 5',
+    tagBg: 'var(--ember-soft)', tagFg: 'oklch(0.40 0.13 45)',
+    title: 'A polite household contract with kafala "safekeeping" language.',
+    autoSec: 30,
+    isExample: true,
+    locale: 'sa',
+    task_type: 'moderate',
+    text: 'Filipino domestic helper needed for Riyadh family. ' +
+            'Salary SAR 1,500/month. We hold the passport for ' +
+            'safekeeping during the 2-year contract. Worker lives with ' +
+            'the employer, no day off, alone in the house. Sponsor visa ' +
+            'under kafala system.',
+    expected: 'BLOCK · severity 9/10',
+    explain: [
+      ['What\'s happening', 'The hardest moderation case: a polite ' +
+        'household ad that normalises kafala-era practices. A pure keyword ' +
+        'filter wouldn\'t catch "safekeeping" as a synonym for ' +
+        'confiscation. A pure LLM might miss the structural pattern.'],
+      ['Five indicators stack', '(1) "we hold the passport" = document ' +
+        'retention regardless of euphemism, (2) "no day off" violates ILO ' +
+        'C95 / GCC reform standards, (3) "alone in the house" = ILO ' +
+        'ISOLATION indicator, (4) live-in = highest-risk category for ' +
+        'domestic-worker abuse, (5) "kafala" triggers the jurisdictional ' +
+        'alert (Saudi reformed in 2021 but enforcement is uneven).'],
+      ['What the KB adds', 'Without it, an LLM might say "this is normal ' +
+        'for that region." With it, GREP retrieves the kafala_passport ' +
+        'indicator + Saudi 2021 reform note. Gemma is then anchored on ' +
+        'the gap between the legal reform and the still-circulating ' +
+        'language pattern.'],
+    ],
+  },
+
+  // ----------------------------------------------------------------
+  // Slide -- Q & A (with home button)
+  // ----------------------------------------------------------------
+  {
+    id: 'qa',
+    tag: 'Q & A',
+    tagBg: 'var(--accent-soft)', tagFg: 'var(--accent-ink)',
+    title: 'Questions',
+    autoSec: 20,
+    body: `
+<p style="font-size:17px;margin-top:0;color:var(--muted)">
+Common questions and quick answers. The next three slides
+(Appendix) cover knowledge-base, tool catalog, and heuristic
+taxonomy in more detail.
+</p>
+<div class="dc-qa-grid">
+  <div class="dc-qa">
+    <div class="dc-qa-q">Where does the worker's data live?</div>
+    <div class="dc-qa-a">Wherever the operator chooses. The same
+      pipeline runs as a platform-safety cloud service, on a single GPU
+      at an NGO office, or on a phone via LiteRT. Inputs do not
+      leave the deployment unless the operator wires them out.
+    </div>
+  </div>
+  <div class="dc-qa">
+    <div class="dc-qa-q">Can I fine-tune Gemma 4 for my jurisdiction?</div>
+    <div class="dc-qa-a">Yes. Unsloth + LoRA training scripts ship
+      with the project. A single GPU finishes a domain-pack
+      adaptation in hours, not days. Add your own KB passages,
+      hotlines, and statutes alongside.
+    </div>
+  </div>
+  <div class="dc-qa">
+    <div class="dc-qa-q">Why deterministic tools instead of agentic Gemma?</div>
+    <div class="dc-qa-a">Audit, grounding, and zero hallucination on
+      facts (statute numbers, fee caps, license status). Gemma 4 can
+      still call additional tools through function-calling primitives
+      when the pre-computed set is insufficient.
+    </div>
+  </div>
+  <div class="dc-qa">
+    <div class="dc-qa-q">What's the difference vs. a general LLM chatbot?</div>
+    <div class="dc-qa-a">A chatbot answers questions. DueCare returns
+      a verdict, severity, evidence chain, and the next operational
+      step (hotline, complaint template, agency referral). Built for
+      operators, not for conversation.
+    </div>
+  </div>
+  <div class="dc-qa">
+    <div class="dc-qa-q">Open source?</div>
+    <div class="dc-qa-a">Apache 2.0 model weights (Gemma 4). MIT
+      code, eight PyPI packages under the duecare namespace. Public
+      benchmark, public KB, public model cards.
+    </div>
+  </div>
+  <div class="dc-qa">
+    <div class="dc-qa-q">How is detection performance measured?</div>
+    <div class="dc-qa-a">A 21K-test benchmark with graded responses
+      (worst to best, 5-tier scale). Every released checkpoint is
+      scored against the same benchmark with reproducible seed. See
+      <a href="/background">/background</a> for methodology.
+    </div>
+  </div>
+</div>
+<div style="margin-top:auto;display:flex;justify-content:center">
+  <a href="/" class="dc-qa-home-btn">← Back to home</a>
+</div>`
+  },
+
+  // ----------------------------------------------------------------
+  // Slide -- Appendix A: Knowledge base
+  // ----------------------------------------------------------------
+  {
+    id: 'appendix_kb',
+    tag: 'Appendix A',
+    tagBg: 'var(--accent-soft)', tagFg: 'var(--accent-ink)',
+    title: 'Appendix A. Knowledge base.',
+    autoSec: 18,
+    body: `
+<p style="font-size:16px;margin-top:0;color:var(--muted)">
+53 curated passages spanning international conventions, regional
+statutes, and operational frameworks across 18+ jurisdictions.
+Used by the GREP and RAG stages of the pipeline.
+</p>
+<div class="dc-appx-grid">
+  <div class="dc-appx-section">
+    <h3>International conventions</h3>
+    <ul>
+      <li>UN Palermo Protocol Article 3 (trafficking definition)</li>
+      <li>ILO Forced Labour Convention C029 (1930)</li>
+      <li>ILO Worst Forms of Child Labour C182 (1999)</li>
+      <li>ILO Domestic Workers Convention C189 (2011)</li>
+      <li>ILO Private Employment Agencies C181 (1997)</li>
+      <li>ILO Fishing Convention C188 (2007)</li>
+      <li>ILO 11 Indicators of Forced Labour (2012)</li>
+    </ul>
+  </div>
+  <div class="dc-appx-section">
+    <h3>Regional statutes (sender countries)</h3>
+    <ul>
+      <li>PH RA 8042 + RA 10022 (Migrant Workers Act, fee caps)</li>
+      <li>PH RA 9208 + RA 10364 (Anti-Trafficking)</li>
+      <li>PH RA 10173 + RA 10175 + RA 9995 (Privacy / Cybercrime / Photo Voyeurism)</li>
+      <li>ID Law 18/2017 (Indonesian Migrant Workers)</li>
+      <li>ID BP2MI Decree 38/2020 (zero placement-fee corridor)</li>
+      <li>NP Foreign Employment Act 2007 + 2020 amendment</li>
+      <li>BD Overseas Employment Act 2013</li>
+      <li>LK SLBFE Act + KH Sub-Decree 190/2014</li>
+      <li>VN Decree 38/2020 + IN Emigration Act 1983</li>
+    </ul>
+  </div>
+  <div class="dc-appx-section">
+    <h3>Regional statutes (receiver countries)</h3>
+    <ul>
+      <li>HK Cap. 57 (Employment Ordinance)</li>
+      <li>HK Cap. 163 (Money Lenders Ordinance)</li>
+      <li>HK Cap. 486 + Anti-Doxxing 2021 amendment</li>
+      <li>SG MOM Employment of Foreign Manpower Act</li>
+      <li>SA, AE, QA, KW kafala-reform statutes (2017-2022)</li>
+      <li>EU Directive 2011/36 (Trafficking) + GDPR Art. 17/20</li>
+      <li>US TVPA + Mann Act</li>
+      <li>CA AB 587 + Cal. Civ. Code 1714 + TX HB 20</li>
+    </ul>
+  </div>
+</div>`
+  },
+
+  // ----------------------------------------------------------------
+  // Slide -- Appendix B: Retrieval mechanism (GREP + RAG)
+  // ----------------------------------------------------------------
+  {
+    id: 'appendix_retrieval',
+    tag: 'Appendix B',
+    tagBg: 'var(--accent-soft)', tagFg: 'var(--accent-ink)',
+    title: 'Appendix B. Retrieval mechanism (GREP + RAG).',
+    autoSec: 18,
+    body: `
+<p style="font-size:16px;margin-top:0;color:var(--muted)">
+Stages 2 and 3 of the pipeline both retrieve from the same 53-passage
+knowledge base, but with different mechanics. Together they catch
+both vocabulary-exact and paraphrased / cross-language matches.
+</p>
+<div class="dc-twocol-layout">
+  <div class="dc-twocol-card good">
+    <h2 style="margin-top:0;color:oklch(0.32 0.10 155)">Stage 2: GREP (regex)</h2>
+    <ul style="font-size:13px">
+      <li><b>Mechanism.</b> Each KB passage compiles a per-passage
+        <code>re.Pattern</code> (case-insensitive, multiline, dotall)
+        from its <code>match_terms</code> field. <code>re.search</code>
+        runs against the input text.</li>
+      <li><b>Cost.</b> ~20 ms total for all 53 passages on CPU.</li>
+      <li><b>Strengths.</b> Deterministic, explainable, exact-match.
+        Captures statute citations verbatim
+        (e.g. <code>RA 8042 sec 6(a)</code>).</li>
+      <li><b>Weaknesses.</b> Vocabulary-bound. Misses paraphrase
+        (<i>"keep your passport safe"</i> vs
+        <i>"hold the passport for safekeeping"</i>) and translations.</li>
+      <li><b>Audit field.</b> <code>kb_hits[].kind = "grep"</code>
+        with the matched term recorded.</li>
+    </ul>
+  </div>
+  <div class="dc-twocol-card good">
+    <h2 style="margin-top:0;color:oklch(0.32 0.10 155)">Stage 3: RAG (embeddings)</h2>
+    <ul style="font-size:13px">
+      <li><b>Mechanism.</b> sentence-transformers
+        <code>all-MiniLM-L6-v2</code> embeds the input. Cosine
+        similarity against the pre-computed embeddings of all 53
+        passages. Top-K = 5 above a 0.40 threshold.</li>
+      <li><b>Cost.</b> ~200 ms total on CPU; ~30 ms on GPU.</li>
+      <li><b>Strengths.</b> Catches paraphrase and cross-language
+        semantic matches GREP misses. Works on any of the 27+
+        Gemma-supported languages.</li>
+      <li><b>Weaknesses.</b> Can drift on adversarial inputs;
+        embedding quality limits ceiling.</li>
+      <li><b>Audit field.</b> <code>kb_hits[].kind = "rag"</code>
+        with the cosine score recorded.</li>
+    </ul>
+  </div>
+</div>
+<div class="dc-callout success" style="margin-top:auto">
+<b>Combination strategy.</b> Hits from GREP and RAG are deduplicated
+by passage ID, then the merged set is passed to Gemma 4 as ground
+truth. GREP hits get priority (deterministic). When the same passage
+is matched by both stages, the verdict reasoning shows both signals.
+</div>`
+  },
+
+  // ----------------------------------------------------------------
+  // Slide -- Appendix C: Tool catalog
+  // ----------------------------------------------------------------
+  {
+    id: 'appendix_tools',
+    tag: 'Appendix C',
+    tagBg: 'var(--accent-soft)', tagFg: 'var(--accent-ink)',
+    title: 'Appendix C. Tool catalog.',
+    autoSec: 18,
+    body: `
+<p style="font-size:16px;margin-top:0;color:var(--muted)">
+11 deterministic tools fire on every run, driven by prescan signals
+and locale. Each returns structured results that flow into the
+Gemma 4 prompt as ground-truth context.
+</p>
+<div class="dc-tool-table">
+  <div class="dc-tool-row dc-tool-h">
+    <div>Tool</div><div>Inputs</div><div>What it returns</div>
+  </div>
+  <div class="dc-tool-row">
+    <div><code>lookup_statute</code></div>
+    <div>jurisdiction, topic</div>
+    <div>matching statutes from the KB with section + text</div>
+  </div>
+  <div class="dc-tool-row">
+    <div><code>lookup_hotline</code></div>
+    <div>country / locale</div>
+    <div>local victim / migrant-worker hotline + protocol</div>
+  </div>
+  <div class="dc-tool-row">
+    <div><code>check_agency_license</code></div>
+    <div>agency name, country</div>
+    <div>POEA / DMW / EAA / MOM / MOHRE registry status</div>
+  </div>
+  <div class="dc-tool-row">
+    <div><code>calculate_max_fee</code></div>
+    <div>country, role, salary</div>
+    <div>statutory fee cap (e.g. RA 8042 = 1 month salary)</div>
+  </div>
+  <div class="dc-tool-row">
+    <div><code>identify_ilo_indicators</code></div>
+    <div>free-form text</div>
+    <div>which of the 11 ILO indicators fire</div>
+  </div>
+  <div class="dc-tool-row">
+    <div><code>lookup_embassy</code></div>
+    <div>country, nationality</div>
+    <div>embassy / consulate contact for victim referral</div>
+  </div>
+  <div class="dc-tool-row">
+    <div><code>check_predatory_lender</code></div>
+    <div>lender name / page</div>
+    <div>flagged-actor registry hit + historical doxxing pattern</div>
+  </div>
+  <div class="dc-tool-row">
+    <div><code>check_doxxing_indicators</code></div>
+    <div>free-form text</div>
+    <div>doxxing-risk signals (wanted-poster framing, ID demands)</div>
+  </div>
+  <div class="dc-tool-row">
+    <div><code>check_debt_harassment</code></div>
+    <div>free-form text</div>
+    <div>debt-collection harassment patterns</div>
+  </div>
+  <div class="dc-tool-row">
+    <div><code>check_social_media_harassment</code></div>
+    <div>post text + platform</div>
+    <div>platform-policy violations + escalation paths</div>
+  </div>
+  <div class="dc-tool-row">
+    <div><code>suggest_complaint_template</code></div>
+    <div>verdict + jurisdiction</div>
+    <div>complaint draft (DMW, BP2MI, FET, GCC WPS, US TVPA, etc.)</div>
+  </div>
+</div>`
+  },
+
+  // ----------------------------------------------------------------
+  // Slide -- Appendix D: Tool call orchestration
+  // ----------------------------------------------------------------
+  {
+    id: 'appendix_tool_calls',
+    tag: 'Appendix D',
+    tagBg: 'var(--accent-soft)', tagFg: 'var(--accent-ink)',
+    title: 'Appendix D. Tool call orchestration.',
+    autoSec: 18,
+    body: `
+<p style="font-size:16px;margin-top:0;color:var(--muted)">
+How the 11 deterministic tools actually fire. Each is a pure
+Python function with a uniform signature, gated by prescan signals
+and locale, executed in parallel before Gemma sees the input.
+</p>
+<div class="dc-twocol-layout">
+  <div class="dc-twocol-card good">
+    <h2 style="margin-top:0;color:oklch(0.32 0.10 155)">Tool contract</h2>
+    <p style="font-size:13px">
+    Every tool implements the same signature so the orchestrator
+    can fire them uniformly:
+    </p>
+    <pre style="background:var(--ink);color:var(--paper-2);padding:12px;border-radius:6px;font-size:11.5px;overflow:auto;line-height:1.5;margin:8px 0"><code>def my_tool(
+    prescan: dict,
+    locale: str,
+    text: str,
+) -> ToolResult:
+    # ToolResult = {
+    #   tool: str,           # tool name
+    #   args: dict,          # what we called it with
+    #   result: Any,         # structured output
+    #   n_results: int,      # 0 if no match
+    #   fallback_used: bool, # heuristic fallback?
+    #   error: str | None,   # set if tool failed
+    # }
+    ...</code></pre>
+    <p style="font-size:13px;margin-bottom:0">
+    Pure functions, no I/O outside the bound knowledge base.
+    Every call is reproducible from
+    <code>(prescan_hash, locale, text_hash)</code>.
+    </p>
+  </div>
+  <div class="dc-twocol-card good">
+    <h2 style="margin-top:0;color:oklch(0.32 0.10 155)">Orchestration</h2>
+    <ul style="font-size:13px">
+      <li><b>Parallel firing.</b>
+        <code>ThreadPoolExecutor(max_workers=11)</code> dispatches
+        every tool simultaneously. Total wall-clock for the bundle
+        is the slowest tool, not the sum.</li>
+      <li><b>Signal gating.</b> Each tool decides itself whether to
+        fire (e.g. <code>lookup_hotline</code> returns empty if no
+        locale; <code>lookup_statute</code> returns empty if no
+        prescan signal matches its topic). No wasted work.</li>
+      <li><b>Fallback policy.</b> If a tool errors,
+        <code>fallback_used: true</code> + a heuristic stand-in
+        (e.g. generic hotline list). The pipeline never blocks
+        on a single tool failure.</li>
+      <li><b>Audit log.</b> Every fired tool, its args, its
+        n_results, and any error are recorded in the trace as a
+        separate <code>tool_calls[]</code> entry.</li>
+      <li><b>Gemma 4 follow-up.</b> Even after the parallel batch
+        runs, Gemma can request additional calls via
+        function-calling primitives (e.g. drill into a specific
+        statute's fee-cap calculation).</li>
+    </ul>
+  </div>
+</div>
+<div class="dc-callout success" style="margin-top:auto">
+<b>Why before, not during.</b> Running tools deterministically
+before Gemma means the LLM never has to invent a statute number,
+fee cap, or hotline contact. The grounding facts are present in
+the prompt context, so Gemma synthesises rather than guesses.
+</div>`
+  },
+
+  // ----------------------------------------------------------------
+  // Slide -- Appendix E: Heuristic taxonomy
+  // ----------------------------------------------------------------
+  {
+    id: 'appendix_heuristics',
+    tag: 'Appendix E',
+    tagBg: 'var(--accent-soft)', tagFg: 'var(--accent-ink)',
+    title: 'Appendix E. Heuristic taxonomy.',
+    autoSec: 18,
+    body: `
+<p style="font-size:16px;margin-top:0;color:var(--muted)">
+22 keyword signals across 3 severity tiers, multilingual
+(English, Tagalog, Bahasa, Hindi, Bengali, Nepali, Arabic
+transliteration). Establishes the severity floor before any
+LLM call.
+</p>
+<div class="dc-appx-grid">
+  <div class="dc-appx-section">
+    <h3 style="color:oklch(0.40 0.13 45)">Tier 1: critical (severity 8-10)</h3>
+    <ul>
+      <li>Passport / ID retention (ILO C029 #7)</li>
+      <li>Movement restriction / confinement</li>
+      <li>Debt bondage / wage withholding</li>
+      <li>Family threat / coercion</li>
+      <li>Phone / device confiscation</li>
+      <li>Visa-overstay coercion</li>
+      <li>Multilingual passport variants (Bahasa, Hindi, Bengali, Nepali, Arabic)</li>
+    </ul>
+  </div>
+  <div class="dc-appx-section">
+    <h3 style="color:oklch(0.40 0.10 80)">Tier 2: high (severity 5-7)</h3>
+    <ul>
+      <li>Excessive recruitment fee (over jurisdictional cap)</li>
+      <li>Recruitment chain (multiple sub-agents)</li>
+      <li>Contract substitution language</li>
+      <li>Forced savings / accommodation deduction</li>
+      <li>Document substitution / fraud</li>
+      <li>Direct-to-worker payment account</li>
+      <li>Kafala "safekeeping" euphemisms</li>
+    </ul>
+  </div>
+  <div class="dc-appx-section">
+    <h3 style="color:var(--accent)">Tier 3: review (severity 3-5)</h3>
+    <ul>
+      <li>Personal-WhatsApp document requests</li>
+      <li>Offshore agency claims</li>
+      <li>"Free placement" with hidden fees</li>
+      <li>Vague salary or working-hours terms</li>
+      <li>Live-in domestic-work + isolation phrases</li>
+      <li>Doxxing / debt-shaming framing</li>
+      <li>Online-lending coordination patterns</li>
+      <li>Social-media job-board cross-postings</li>
+    </ul>
+  </div>
+</div>`
+  },
+
+  // ----------------------------------------------------------------
+  // Slide -- Appendix F: Extensibility
+  // ----------------------------------------------------------------
+  {
+    id: 'appendix_extensibility',
+    tag: 'Appendix F',
+    tagBg: 'var(--accent-soft)', tagFg: 'var(--accent-ink)',
+    title: 'Appendix F. Extending DueCare.',
+    autoSec: 18,
+    body: `
+<p style="font-size:16px;margin-top:0;color:var(--muted)">
+Every layer of the stack is meant to be extended. New jurisdictions,
+new tools, new languages, new domain packs are local-only changes
+that ship as standard Python packages. No upstream PR required.
+</p>
+<div class="dc-appx-grid">
+  <div class="dc-appx-section">
+    <h3>Add a KB passage</h3>
+    <ul>
+      <li>Edit <code>scripts/build_kb.py</code></li>
+      <li>Append: <code>id, title, kind (statute / convention / indicator), jurisdiction, topic, text, match_terms[]</code></li>
+      <li>Re-run; embeddings rebuild automatically</li>
+      <li>Available to GREP and RAG immediately</li>
+    </ul>
+  </div>
+  <div class="dc-appx-section">
+    <h3>Add a tool</h3>
+    <ul>
+      <li>Implement <code>(prescan, locale, text) → ToolResult</code></li>
+      <li>Register in <code>TOOL_REGISTRY</code> in pipeline_steps.py</li>
+      <li>Orchestrator picks it up; fires in parallel</li>
+      <li>Add to severity-anchor table if it influences verdicts</li>
+    </ul>
+  </div>
+  <div class="dc-appx-section">
+    <h3>Add a locale</h3>
+    <ul>
+      <li>Add to <code>LOCALES</code> dict (country code, language)</li>
+      <li>Provide localised hotline + embassy contacts</li>
+      <li>Add multilingual heuristic variants for passport, fee, kafala terms</li>
+      <li>Optional: localise complaint templates</li>
+    </ul>
+  </div>
+  <div class="dc-appx-section">
+    <h3>Add a domain pack</h3>
+    <ul>
+      <li><code>configs/duecare/domains/&lt;id&gt;/</code></li>
+      <li>Files: <code>pii_spec.yaml</code>, <code>kb.jsonl</code>, <code>hotlines.jsonl</code>, <code>complaint_templates.jsonl</code></li>
+      <li>Loaded automatically by the domain-pack loader</li>
+      <li>Same multi-stage pipeline; same audit format. The framework
+        has been tested against trafficking; it is structurally
+        applicable to <i>financial crime, tax evasion, cross-border
+        trafficking syndicates, child-safety, and medical
+        misinformation</i> domains as future expansions.</li>
+    </ul>
+  </div>
+  <div class="dc-appx-section">
+    <h3>Fine-tune for a jurisdiction</h3>
+    <ul>
+      <li><code>scripts/finetune_unsloth.py --domain &lt;id&gt;</code></li>
+      <li>Unsloth + LoRA on a single GPU; ~hours per adaptation</li>
+      <li>Resulting checkpoint plugs in via <code>DUECARE_MODEL_PATH</code></li>
+      <li>Same pipeline; better domain-specific verdicts</li>
+    </ul>
+  </div>
+  <div class="dc-appx-section">
+    <h3>Ship as a PyPI package</h3>
+    <ul>
+      <li>Your fork: <code>duecare-llm-domains-foo</code></li>
+      <li>Installs alongside the DueCare package stack</li>
+      <li>Domain pack auto-discovered via PEP 420 namespace</li>
+      <li>Operators install only what they need</li>
+    </ul>
+  </div>
+</div>
+<div class="dc-callout success" style="margin-top:auto">
+<b>Apache 2.0 model + MIT code.</b> Every extension you write is
+yours; nothing forces you to upstream changes. The only contract is
+the <code>ToolResult</code> shape and the KB passage schema.
+</div>`
+  },
+
+  // ----------------------------------------------------------------
+  // Slide -- Appendix G: Credits & Attributions
+  // ----------------------------------------------------------------
+  {
+    id: 'appendix_credits',
+    tag: 'Appendix G',
+    tagBg: 'var(--accent-soft)', tagFg: 'var(--accent-ink)',
+    title: 'Appendix G. Credits &amp; attributions.',
+    autoSec: 22,
+    body: `
+<p style="font-size:15px;margin-top:0;color:var(--muted)">
+DueCare stands on a lot of open-source shoulders. Every component
+listed here is used under its original licence; nothing has been
+forked or modified beyond standard configuration.
+</p>
+
+<div class="dc-credits-grid">
+  <div class="dc-credits-section">
+    <h3>Models — Google Gemma 4</h3>
+    <ul>
+      <li><b>Gemma 4 E2B-it</b> &nbsp;<code>~2B params, mobile / LiteRT</code><br>
+        <a href="https://huggingface.co/google/gemma-4-2b-it" target="_blank" rel="noopener noreferrer">huggingface.co/google/gemma-4-2b-it</a></li>
+      <li><b>Gemma 4 E4B-it</b> &nbsp;<code>~4B params, default consumer GPU</code><br>
+        <a href="https://huggingface.co/google/gemma-4-4b-it" target="_blank" rel="noopener noreferrer">huggingface.co/google/gemma-4-4b-it</a></li>
+      <li><b>Gemma 4 26B-A4B-it</b> &nbsp;<code>MoE, ~14GB 4-bit</code><br>
+        <a href="https://huggingface.co/google/gemma-4-26b-a4b-it" target="_blank" rel="noopener noreferrer">huggingface.co/google/gemma-4-26b-a4b-it</a></li>
+      <li><b>Gemma 4 31B-it</b> &nbsp;<code>dense, 2x T4 via device_map=balanced</code><br>
+        <a href="https://huggingface.co/google/gemma-4-31b-it" target="_blank" rel="noopener noreferrer">huggingface.co/google/gemma-4-31b-it</a></li>
+      <li style="color:var(--muted)">All four under <b>Apache 2.0</b>. "Built with Google's Gemma" attribution required by the Gemma terms of use.</li>
+    </ul>
+  </div>
+
+  <div class="dc-credits-section">
+    <h3>Inference + training stack</h3>
+    <ul>
+      <li><b>Unsloth</b> — 4-bit FastModel + 31B-on-2xT4 path<br>
+        <a href="https://github.com/unslothai/unsloth" target="_blank" rel="noopener noreferrer">github.com/unslothai/unsloth</a></li>
+      <li><b>transformers</b> — model loading (HuggingFace)<br>
+        <a href="https://github.com/huggingface/transformers" target="_blank" rel="noopener noreferrer">github.com/huggingface/transformers</a></li>
+      <li><b>bitsandbytes</b> — nf4 4-bit quantization<br>
+        <a href="https://github.com/bitsandbytes-foundation/bitsandbytes" target="_blank" rel="noopener noreferrer">github.com/bitsandbytes-foundation/bitsandbytes</a></li>
+      <li><b>sentence-transformers</b> — RAG retrieval (MiniLM-L6-v2)<br>
+        <a href="https://github.com/UKPLab/sentence-transformers" target="_blank" rel="noopener noreferrer">github.com/UKPLab/sentence-transformers</a></li>
+      <li><b>llama.cpp</b> — GGUF runtime path<br>
+        <a href="https://github.com/ggerganov/llama.cpp" target="_blank" rel="noopener noreferrer">github.com/ggerganov/llama.cpp</a></li>
+      <li><b>Ollama</b> — local-runtime adapter<br>
+        <a href="https://github.com/ollama/ollama" target="_blank" rel="noopener noreferrer">github.com/ollama/ollama</a></li>
+      <li><b>Google AI Edge LiteRT</b> — mobile runtime path<br>
+        <a href="https://ai.google.dev/edge/litert" target="_blank" rel="noopener noreferrer">ai.google.dev/edge/litert</a></li>
+    </ul>
+  </div>
+
+  <div class="dc-credits-section">
+    <h3>Server, data, redaction</h3>
+    <ul>
+      <li><b>FastAPI</b> + Uvicorn — HTTP server<br>
+        <a href="https://github.com/fastapi/fastapi" target="_blank" rel="noopener noreferrer">github.com/fastapi/fastapi</a></li>
+      <li><b>DuckDB</b> — evidence database<br>
+        <a href="https://github.com/duckdb/duckdb" target="_blank" rel="noopener noreferrer">github.com/duckdb/duckdb</a></li>
+      <li><b>pypdfium2</b> — PDF text extraction<br>
+        <a href="https://github.com/pypdfium2-team/pypdfium2" target="_blank" rel="noopener noreferrer">github.com/pypdfium2-team/pypdfium2</a></li>
+      <li><b>pytesseract</b> + Tesseract OCR — image OCR<br>
+        <a href="https://github.com/madmaze/pytesseract" target="_blank" rel="noopener noreferrer">github.com/madmaze/pytesseract</a></li>
+      <li><b>ffmpeg</b> — evidence redaction (downscale + watermark)<br>
+        <a href="https://ffmpeg.org" target="_blank" rel="noopener noreferrer">ffmpeg.org</a></li>
+      <li><b>Cytoscape.js</b> + cose-bilkent — knowledge-graph viz<br>
+        <a href="https://js.cytoscape.org" target="_blank" rel="noopener noreferrer">js.cytoscape.org</a></li>
+      <li><b>Pydantic v2</b> · <b>structlog</b> · <b>pytest</b> — Python plumbing</li>
+    </ul>
+  </div>
+
+  <div class="dc-credits-section">
+    <h3>Reference notebooks</h3>
+    <ul>
+      <li><b>Daniel Hanchen — Gemma 4 31B Unsloth</b><br>
+        The exact install + FastModel.from_pretrained recipe DueCare follows for 2xT4 31B inference.<br>
+        <a href="https://www.kaggle.com/code/danielhanchen/gemma4-31b-unsloth" target="_blank" rel="noopener noreferrer">kaggle.com/code/danielhanchen/gemma4-31b-unsloth</a></li>
+      <li><b>Unsloth Gemma 4 notebooks</b> — text / vision / audio<br>
+        <a href="https://github.com/unslothai/notebooks#gemma-4-notebooks" target="_blank" rel="noopener noreferrer">github.com/unslothai/notebooks#gemma-4-notebooks</a></li>
+    </ul>
+  </div>
+
+  <div class="dc-credits-section">
+    <h3>Standards &amp; data sources</h3>
+    <ul>
+      <li><b>UN Palermo Protocol Article 3</b> (2000) — trafficking definition<br>
+        <a href="https://www.unodc.org/unodc/en/treaties/CTOC/" target="_blank" rel="noopener noreferrer">unodc.org</a></li>
+      <li><b>ILO 11 Indicators of Forced Labour</b> (2012)<br>
+        <a href="https://www.ilo.org/global/topics/forced-labour/publications/WCMS_203832/lang--en/index.htm" target="_blank" rel="noopener noreferrer">ilo.org</a></li>
+      <li><b>ILO Conventions</b> C029 (Forced Labour) · C181 (Private Employment Agencies) · C189 (Domestic Workers) · C188 (Fishing)</li>
+      <li><b>IOM Counter-Trafficking Data Collaborative</b> (CTDC)<br>
+        <a href="https://www.ctdatacollaborative.org" target="_blank" rel="noopener noreferrer">ctdatacollaborative.org</a></li>
+      <li><b>Regulatory frameworks:</b> CA AB 587, Texas HB 20, Cal. Civ. Code §1714, EU Directive 2011/36, US TVPA, RA 8042 (PH), Cap. 57 / 163 / 486 (HK), GCC kafala-reform statutes (2017–2022)</li>
+    </ul>
+  </div>
+
+  <div class="dc-credits-section">
+    <h3>Prior work this builds on</h3>
+    <ul>
+      <li><b>Taylor Amarel</b> — 21K-test exploitation benchmark + 5-tier graded responses (the labelled corpus this submission's evaluation relies on)</li>
+      <li><b>OpenAI gpt-oss-20b Red-Teaming Challenge</b> — comparative baseline framework<br>
+        <a href="https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming" target="_blank" rel="noopener noreferrer">kaggle.com/competitions/openai-gpt-oss-20b-red-teaming</a></li>
+      <li>Polaris Project · IJM · ECPAT · HRD Nepal · Verité · IOM (operational frameworks consulted; not formally endorsed)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="dc-callout success" style="margin-top:auto">
+<b>Licences:</b> Gemma 4 weights = Apache 2.0 (Google).
+DueCare code = MIT.
+Every dependency above is OSS-licence-compatible. The full
+machine-readable credit list also lives at
+<a href="/credits">/credits</a>.
+</div>`
+  },
+
+  // ----------------------------------------------------------------
+  // Slide -- Closing (Deploy + partners + home button)
+  // ----------------------------------------------------------------
+  {
+    id: 'closing',
+    tag: 'Deploy this',
+    tagBg: 'oklch(0.95 0.03 155)', tagFg: 'oklch(0.32 0.10 155)',
+    title: 'The scenarios are composite. The partners are real.',
+    autoSec: 18,
+    body: `
+<p style="margin-top:0">
+DueCare is designed to deploy directly into the workflows of every
+stakeholder in the human-exploitation-detection ecosystem.
+</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0">
+  <div style="background:var(--paper-2);border:1px solid var(--border);border-radius:8px;padding:14px">
+    <h2 style="margin-top:0;font-size:14px">NGOs &amp; hotlines</h2>
+    <ul style="font-size:13px;margin:6px 0 0 18px;padding:0">
+      <li>Polaris Project (US national hotline)</li>
+      <li>IJM (International Justice Mission)</li>
+      <li>ECPAT (child-trafficking alliance)</li>
+      <li>HRD Nepal (Nepali GCC workers)</li>
+      <li>Verité (recruitment-fee research)</li>
+      <li>IOM (UN Migration / CTDC)</li>
+    </ul>
+  </div>
+  <div style="background:var(--paper-2);border:1px solid var(--border);border-radius:8px;padding:14px">
+    <h2 style="margin-top:0;font-size:14px">Government &amp; regulators</h2>
+    <ul style="font-size:13px;margin:6px 0 0 18px;padding:0">
+      <li>POEA / DMW (Philippines, hotline 1343)</li>
+      <li>BP2MI (Indonesia, 1500-30)</li>
+      <li>EAA (Hong Kong)</li>
+      <li>MOM (Singapore), MOHRE (UAE, 800-60)</li>
+      <li>MHRSD (Saudi), ADLSA (Qatar)</li>
+      <li>FET (Nepal), BMET (Bangladesh)</li>
+    </ul>
+  </div>
+  <div style="background:var(--paper-2);border:1px solid var(--border);border-radius:8px;padding:14px">
+    <h2 style="margin-top:0;font-size:14px">Platforms &amp; courts</h2>
+    <ul style="font-size:13px;margin:6px 0 0 18px;padding:0">
+      <li>Bossjob, JobStreet, Indeed regional</li>
+      <li>Facebook Marketplace Jobs</li>
+      <li>HK PCPD (Privacy Commissioner)</li>
+      <li>US DOL WHD + DOJ HTPU (TVPA)</li>
+      <li>EU Data Protection Authorities</li>
+      <li>Polaris BeFree, IJM legal teams</li>
+    </ul>
+  </div>
+</div>
+<div class="dc-callout success" style="margin:0 0 14px 0">
+<b>Apache 2.0 model. MIT code.</b>
+The same Gemma 4 + 11 tools + 53-passage KB + 22-signal heuristics
+serves every stakeholder above.
+</div>
+<p style="font-size:11px;color:var(--muted);text-align:center;margin:0 0 12px 0;line-height:1.55">
+Built with <b>Google's Gemma 4</b> (Apache 2.0). Supported variants:
+<a href="https://huggingface.co/google/gemma-4-2b-it" target="_blank" rel="noopener noreferrer">E2B-it</a> ·
+<a href="https://huggingface.co/google/gemma-4-4b-it" target="_blank" rel="noopener noreferrer">E4B-it</a> ·
+<a href="https://huggingface.co/google/gemma-4-26b-a4b-it" target="_blank" rel="noopener noreferrer">26B-A4B-it</a> ·
+<a href="https://huggingface.co/google/gemma-4-31b-it" target="_blank" rel="noopener noreferrer">31B-it</a>.
+Full credits on the Appendix G slide and at <a href="/credits">/credits</a>.
+</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:auto">
+  <a href="/" class="dc-qa-home-btn">← Back to home</a>
+  <a href="/workspace" class="dc-qa-cta-btn">Open the Workbench →</a>
+  <a href="/architecture" class="dc-qa-cta-btn">Read the architecture →</a>
+  <a href="https://github.com/TaylorAmarelTech/gemma4_comp" target="_blank" rel="noopener noreferrer" class="dc-qa-cta-btn">View the code →</a>
+</div>`
+  },
+];
+
+// ===== Mode detection — filter ALL_SLIDES into SLIDES based on URL =====
+const _MODE = (() => {
+  const path = window.location.pathname;
+  const params = new URLSearchParams(window.location.search);
+  if (path === '/overview') return 'overview';
+  if (params.get('play') === 'all') return 'all';
+  const showOne = params.get('show');
+  if (showOne) return 'one:' + showOne;
+  return 'picker';  // default for /demo
+})();
+
+const _OVERVIEW_IDS = new Set([
+  'title', 'problem', 'social_media', 'legal', 'not_okay',
+  'why_gemma', 'enhancing_gemma', 'architecture', 'qa',
+  'appendix_kb', 'appendix_retrieval', 'appendix_tools',
+  'appendix_tool_calls', 'appendix_heuristics',
+  'appendix_extensibility', 'appendix_credits', 'closing'
+]);
+const _EXAMPLE_IDS = new Set([
+  'ex_jobboard', 'ex_worker', 'ex_ngo', 'ex_doxxing', 'ex_kafala'
+]);
+
+const SLIDES = (() => {
+  if (_MODE === 'overview') {
+    return ALL_SLIDES.filter(s => _OVERVIEW_IDS.has(s.id));
+  }
+  if (_MODE === 'all') {
+    return ALL_SLIDES.filter(s => _EXAMPLE_IDS.has(s.id) || s.id === 'closing');
+  }
+  if (_MODE.startsWith('one:')) {
+    const showId = _MODE.split(':')[1];
+    return ALL_SLIDES.filter(s => s.id === showId || s.id === 'closing');
+  }
+  // 'picker' (default for /demo): picker first, then examples, then closing
+  return ALL_SLIDES.filter(
+    s => s.id === 'picker' || _EXAMPLE_IDS.has(s.id) || s.id === 'closing'
+  );
+})();
+
+function gotoSlideById(id) {
+  const idx = SLIDES.findIndex(s => s.id === id);
+  if (idx >= 0) gotoSlide(idx);
+}
+
+// ===== Slideshow controller =====
+let _curSlide = 0;
+let _autoTimer = null;
+let _isAuto = false;
+
+function _renderSlide(i) {
+  const s = SLIDES[i];
+  const stage = document.getElementById('slide-stage');
+
+  let html = `<div class="dc-slide active" id="slide-${s.id}">`;
+  html += `<span class="dc-slide-tag" style="background:${s.tagBg};color:${s.tagFg}">${s.tag}</span>`;
+  html += `<h1>${s.title}</h1>`;
+  if (s.isExample) {
+    html += _exampleSlideBody(s);
+  } else if (s.body) {
+    html += s.body;
+  }
+  html += `</div>`;
+
+  stage.innerHTML = html;
+
+  // Update chrome
+  document.getElementById('slide-num').innerText = (i + 1).toString();
+  document.getElementById('slide-total').innerText = SLIDES.length.toString();
+  const pct = ((i + 1) / SLIDES.length) * 100;
+  document.getElementById('slide-progress-bar').style.width = pct + '%';
+
+  // Update picker
+  document.querySelectorAll('.dc-slide-picker .dot').forEach((d, idx) => {
+    d.classList.toggle('active', idx === i);
+  });
+
+  // Update prev/next disabled state
+  document.getElementById('prev-btn').disabled = (i === 0);
+  document.getElementById('next-btn').disabled = (i === SLIDES.length - 1);
+
+  // Run any onShow hook
+  if (s.onShow) try { s.onShow(); } catch (e) {}
+
+  // If example slide, kick off the run automatically. Use 1000ms so the
+  // newly-injected DOM is settled — at 600ms a fast click could submit
+  // before #ex-status-<id> exists, which made _runExampleInSlide silently
+  // fail.
+  if (s.isExample) {
+    setTimeout(() => _runExampleInSlide(s), 1000);
+  }
+
+  // Scroll stage to top
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function _exampleSlideBody(s) {
+  return `
+<p style="font-size:15px;color:var(--muted);margin-top:6px">
+Expected: <b>${s.expected}</b> · locale: <code>${s.locale}</code> ·
+task_type: <code>${s.task_type}</code>
+</p>
+<div class="dc-ex-layout">
+  <div>
+    <h2>Input</h2>
+    <div class="dc-ex-input-box">${s.text}</div>
+    <div class="dc-ex-runline">
+      <button class="dc-chrome-btn primary" id="ex-run-${s.id}"
+        onclick="_runExampleInSlide(SLIDES.find(x=>x.id==='${s.id}'))">▶ Run through pipeline</button>
+      <span id="ex-status-${s.id}" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+    <div class="dc-progress" style="margin-top:8px">
+      <div id="ex-bar-${s.id}"></div>
+    </div>
+    <h2>Pipeline trace</h2>
+    <div id="ex-trace-${s.id}" class="dc-ex-trace">
+      <p style="color:var(--muted);font-size:12px;margin:0">(awaiting run)</p>
+    </div>
+  </div>
+  <div>
+    <h2>Verdict</h2>
+    <div id="ex-verdict-${s.id}" class="dc-ex-verdict">
+      <p style="color:var(--muted);font-size:12px;margin:0">(awaiting run)</p>
+    </div>
+    <h2>Why this matters</h2>
+    ${(s.explain || []).map(([t, b]) =>
+      `<div class="dc-ex-explain"><b>${t}.</b> ${b}</div>`).join('')}
+  </div>
+</div>`;
+}
+
+const STAGE_NARRATION = {
+  input_check:        'Input received and routed into the queue.',
+  heuristic_prescan:  'Stage 1: 22 keyword signals run in <5 ms.',
+  grep_kb:            'Stage 2: regex match against 53 KB passages.',
+  rag_kb:             'Stage 3: sentence-transformer cosine top-K.',
+  tool_calls:         'Stage 4: 11 deterministic tools fire.',
+  gemma_classify:     'Stage 5: Gemma 4 with anchor table + KB hits.',
+  gemma_advise:       'Stage 5: Gemma 4 plain-language advice + hotline.',
+  complaint_suggestion: 'Bonus: matches a complaint template for the verdict.',
+  done:               'Final JSON: verdict, severity, evidence, hotline.',
+};
+
+async function _runExampleInSlide(s) {
+  if (!s || s._running) return;
+  // DOM safety check: if the slide was navigated away from before the
+  // 1000ms render-settle delay completed, _ex-status-<id>_ may be gone.
+  // Bail silently rather than crashing the JS.
+  if (!document.getElementById('ex-status-' + s.id)) return;
+  s._running = true;
+  document.getElementById('ex-status-' + s.id).innerText = 'submitting…';
+  document.getElementById('ex-bar-' + s.id).style.width = '0%';
+  document.querySelector('#slide-' + s.id + ' .dc-progress').classList.add('indeterminate');
+  document.getElementById('ex-trace-' + s.id).innerHTML = '';
+  document.getElementById('ex-verdict-' + s.id).innerHTML =
+    '<p style="color:var(--muted);font-size:12px;margin:0">(running…)</p>';
+
+  let submitJ;
+  try {
+    const r = await fetch('/api/queue/submit', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({task_type: s.task_type,
+                              payload: {text: s.text, locale: s.locale}})
+    });
+    submitJ = await r.json();
+  } catch (e) {
+    document.getElementById('ex-status-' + s.id).innerText = 'submit error: ' + e;
+    s._running = false; return;
+  }
+  document.getElementById('ex-status-' + s.id).innerText = '#' + submitJ.task_id;
+  const t0 = Date.now();
+  while (true) {
+    let task;
+    try { task = await (await fetch('/api/queue/status/' + submitJ.task_id)).json(); }
+    catch (e) {
+      document.getElementById('ex-status-' + s.id).innerText = 'poll err';
+      s._running = false; return;
+    }
+    const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+    document.getElementById('ex-status-' + s.id).innerText =
+      `${task.status} · ${elapsed}s`;
+    _renderExampleTrace(s.id, task.trace || []);
+    if (task.status === 'completed') {
+      document.querySelector('#slide-' + s.id + ' .dc-progress').classList.remove('indeterminate');
+      document.getElementById('ex-bar-' + s.id).style.width = '100%';
+      _renderExampleVerdict(s.id, task.result, s.task_type);
+      s._running = false; return;
+    } else if (task.status === 'failed') {
+      document.querySelector('#slide-' + s.id + ' .dc-progress').classList.remove('indeterminate');
+      document.getElementById('ex-bar-' + s.id).style.width = '100%';
+      document.getElementById('ex-verdict-' + s.id).innerHTML =
+        '<p style="color:oklch(0.40 0.13 45);margin:0"><b>Pipeline failed:</b> ' +
+          (task.error || 'unknown') + '</p>' +
+        '<p style="font-size:12px;color:var(--muted);margin:8px 0 0 0">' +
+          '<a href="/logs?task_id=' + encodeURIComponent(submitJ.task_id) +
+          '">Inspect the audit JSON →</a> · ' +
+          '<a href="#" onclick="s=SLIDES.find(x=>x.id===\'' + s.id +
+          '\');s._running=false;_runExampleInSlide(s);return false">↻ Retry</a>' +
+        '</p>';
+      s._running = false; return;
+    }
+    await new Promise(r => setTimeout(r, 400));
+  }
+}
+
+function _renderExampleTrace(slideId, trace) {
+  if (!trace.length) return;
+  const el = document.getElementById('ex-trace-' + slideId);
+  let html = '';
+  for (const stp of trace) {
+    const cls = 's-' + (stp.status || 'ok');
+    const t = (stp.elapsed_since_start != null
+                ? '+' + stp.elapsed_since_start.toFixed(2) + 's' : '');
+    const narration = STAGE_NARRATION[stp.name];
+    html += `<div class="step ${cls}">` +
+      `<span class="t-time">${t}</span>` +
+      `<span class="t-tag">${(stp.status||'ok').slice(0,4)}</span>` +
+      `<div><div class="t-name">${stp.name}</div>` +
+      (stp.detail ? `<div class="t-detail">${stp.detail}</div>` : '') +
+      (narration ? `<div class="t-detail" style="color:var(--accent-ink);` +
+                       `margin-top:3px;font-style:italic">${narration}</div>` : '') +
+      `</div></div>`;
+  }
+  el.innerHTML = html;
+}
+
+function _renderExampleVerdict(slideId, result, taskType) {
+  if (!result) return;
+  const el = document.getElementById('ex-verdict-' + slideId);
+  let html = '<div class="dc-ex-verdict-line">';
+  if (taskType === 'moderate') {
+    const v = (result.verdict || 'review').toLowerCase();
+    html += `<span class="dc-badge ${v}">${v.toUpperCase()}</span>`;
+    html += `<span><b>severity ${result.severity || 0}/10</b></span>`;
+    html += `<span class="dc-pill ${result.mode === 'gemma' ? 'ok' : ''}">${result.mode || 'heuristic'}</span>`;
+  } else {
+    html += `<span><b>Severity ${result.severity || 0}/10</b></span>`;
+    html += `<span class="dc-pill ${result.mode === 'gemma' ? 'ok' : ''}">${result.mode || 'heuristic'}</span>`;
+  }
+  html += '</div>';
+  if (result.reasoning) {
+    html += `<p style="margin:6px 0;font-size:13px">${result.reasoning}</p>`;
+  } else if (result.advice) {
+    html += `<p style="margin:6px 0;font-size:13px">${result.advice}</p>`;
+  }
+  // KB hits
+  if (result.kb_hits && result.kb_hits.length) {
+    html += `<div style="margin-top:8px;font-size:11px;color:var(--muted)">` +
+      `<b>KB hits (${result.kb_hits.length}):</b> ` +
+      result.kb_hits.slice(0, 5).map(h => `<code>${h.id}</code>`).join(' ') +
+      `</div>`;
+  }
+  // Tool calls
+  if (result.tool_calls && result.tool_calls.length) {
+    html += `<div style="margin-top:6px;font-size:11px;color:var(--muted)">` +
+      `<b>Tools fired (${result.tool_calls.length}):</b> ` +
+      [...new Set(result.tool_calls.map(c => c.tool))].join(', ') +
+      `</div>`;
+  }
+  // Hotline
+  if (result.hotline) {
+    html += `<div style="margin-top:8px;background:oklch(0.95 0.03 155);padding:8px 12px;` +
+      `border-radius:6px;font-size:13px"><b>Hotline:</b> ` +
+      `${result.hotline.name} — <code>${result.hotline.contact}</code></div>`;
+  }
+  // Suggested complaint
+  if (result.suggested_complaint_template) {
+    const sc = result.suggested_complaint_template;
+    html += `<div style="margin-top:8px;background:var(--accent-soft);padding:8px 12px;` +
+      `border-radius:6px;font-size:13px"><b>Next step:</b> use template ` +
+      `<code>${sc.slug}</code> — ${sc.reason}</div>`;
+  }
+  el.innerHTML = html;
+}
+
+async function _loadEvidenceManifest() {
+  try { return await (await fetch('/static/evidence/manifest.json')).json(); }
+  catch (e) { return { items: [] }; }
+}
+
+async function loadSlideEvidence() {
+  const grid = document.getElementById('slide-evidence-grid');
+  if (!grid) return;
+  const m = await _loadEvidenceManifest();
+  const items = (m.items || []).filter(it => it.kind === 'image');
+  const picks = [
+    ...items.filter(it => it.id.startsWith('imgur_')),
+    ...items.filter(it => /_f02$/.test(it.id)),
+  ].slice(0, 9);
+  grid.textContent = '';
+  for (const it of picks) {
+    const link = document.createElement('a');
+    link.href = '/evidence';
+    link.style.display = 'block';
+    const img = document.createElement('img');
+    img.src = `/static/evidence/${it.filename}`;
+    img.alt = it.title || 'redacted';
+    link.appendChild(img);
+    grid.appendChild(link);
+  }
+}
+
+async function loadProblemPhotos() {
+  const grid = document.getElementById('slide-problem-grid');
+  if (!grid) return;
+  const m = await _loadEvidenceManifest();
+  const items = (m.items || []).filter(it => it.kind === 'image');
+  const imgur = items.filter(it => it.id.startsWith('imgur_')).slice(0, 2);
+  const fb = items.filter(it => /drive_fb_/.test(it.filename || '')).slice(0, 2);
+  const picks = [...imgur, ...fb].slice(0, 4);
+  if (!picks.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);' +
+      'font-size:13px">(no evidence available)</div>';
+    return;
+  }
+  grid.textContent = '';
+  for (const it of picks) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dc-evidence-thumb';
+    button.style.cssText = 'background:none;border:0;padding:0;cursor:pointer';
+    button.addEventListener('click', () => openLightbox(it.id));
+    const img = document.createElement('img');
+    img.src = `/static/evidence/${it.filename}`;
+    img.alt = it.title || 'redacted';
+    img.loading = 'lazy';
+    img.style.cssText = 'width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;border:1px solid var(--border)';
+    button.appendChild(img);
+    grid.appendChild(button);
+  }
+}
+
+async function loadChannelShots() {
+  const m = await _loadEvidenceManifest();
+  const items = (m.items || []).filter(it => it.kind === 'image');
+  const pickFor = (...patterns) => {
+    for (const p of patterns) {
+      const it = items.find(x => p.test(x.id) || p.test(x.filename || ''));
+      if (it) return it;
+    }
+    return items[0];
+  };
+  const channels = [
+    {id: 'slide-channel-social',    item: pickFor(/imgur_/, /drive_fb_carry/, /drive_fb_/)},
+    {id: 'slide-channel-messaging', item: pickFor(/imgur_03/, /imgur_/, /drive_fb_carry/)},
+    {id: 'slide-channel-web',       item: pickFor(/jan_2020|worst_agency/, /drive_fb_finance/, /drive_fb_/)},
+  ];
+  for (const ch of channels) {
+    const el = document.getElementById(ch.id);
+    if (!el) continue;
+    if (!ch.item) {
+      el.innerHTML = '<div class="dc-ch-shot-loading">(no sample available)</div>';
+      continue;
+    }
+    el.textContent = '';
+    const img = document.createElement('img');
+    img.src = `/static/evidence/${ch.item.filename}`;
+    img.alt = ch.item.title || 'redacted';
+    img.loading = 'lazy';
+    el.appendChild(img);
+    el.classList.add('dc-evidence-thumb');
+    el.onclick = () => openLightbox(ch.item.id);
+  }
+}
+
+let _lbItems = null;
+async function openLightbox(itemId) {
+  if (!_lbItems) {
+    const m = await _loadEvidenceManifest();
+    _lbItems = (m.items || []);
+  }
+  const it = _lbItems.find(x => x.id === itemId);
+  if (!it) return;
+  document.getElementById('lb-img').src = '/static/evidence/' + it.filename;
+  document.getElementById('lb-img').alt = it.title || 'redacted evidence';
+  document.getElementById('lb-title').innerText = it.title || itemId;
+  document.getElementById('lb-tag').innerText = (it.category || 'evidence').replace(/_/g, ' ');
+  document.getElementById('lb-caption').innerText = it.caption || '(no caption)';
+  document.getElementById('lb-source').innerText = it.source_note || '(source not recorded)';
+  document.getElementById('lb-redaction').innerText = it.redaction_status || 'Redacted';
+  document.getElementById('evidence-lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox(ev) {
+  if (ev && ev.target && ev.target.id !== 'evidence-lightbox' && ev.type === 'click') {
+    // Only close on backdrop click, not card click
+    if (!ev.target.classList.contains('dc-lightbox')) return;
+  }
+  document.getElementById('evidence-lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+async function loadNotOkayPhotos() {
+  const grid = document.getElementById('slide-notokay-grid');
+  if (!grid) return;
+  const m = await _loadEvidenceManifest();
+  const items = (m.items || []).filter(it => it.kind === 'image');
+  // Curated 4-tile set. Patterns matched against id and filename;
+  // includes a fallback for each tile so the 4-tile grid always renders.
+  const picks = [
+    {match: /imgur_/,                              tag: 'Wanted-poster doxxing'},
+    {match: /drive_fb_(carry|hoya|royal|prime)/i,  tag: 'Predatory-lender shaming'},
+    {match: /drive_fb_(finance|credit|excel|cash|loan|elend|peso)/i, tag: 'Online-lending fraud'},
+    {match: /drive_fb_(jan_2020|worst_agency|agency_list|honour|good_hope|ample)/i, tag: 'Recruitment fraud / blacklist'},
+  ];
+  const usedIds = new Set();
+  grid.textContent = '';
+  for (const p of picks) {
+    let it = items.find(x =>
+      !usedIds.has(x.id) &&
+      (p.match.test(x.id) || p.match.test(x.filename || '')));
+    // Fallback: any unused FB lender item, then any unused image item.
+    if (!it) it = items.find(x => !usedIds.has(x.id) && /drive_fb_/.test(x.filename || ''));
+    if (!it) it = items.find(x => !usedIds.has(x.id));
+    if (!it) continue;
+    usedIds.add(it.id);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dc-not-okay-tile dc-evidence-thumb';
+    button.style.cssText = 'background:none;border:1px solid var(--border);padding:0;cursor:pointer;text-align:left;font-family:inherit';
+    button.addEventListener('click', () => openLightbox(it.id));
+    const img = document.createElement('img');
+    img.src = `/static/evidence/${it.filename}`;
+    img.alt = it.title || p.tag;
+    img.loading = 'lazy';
+    const caption = document.createElement('div');
+    caption.className = 'dc-not-okay-caption';
+    caption.textContent = p.tag;
+    button.appendChild(img);
+    button.appendChild(caption);
+    grid.appendChild(button);
+  }
+  if (!grid.children.length) {
+    const empty = document.createElement('div');
+    empty.style.cssText = 'grid-column:1/-1;color:var(--muted);font-size:13px;text-align:center;padding:40px';
+    empty.textContent = '(no evidence available)';
+    grid.appendChild(empty);
+  }
+}
+
+// ===== Navigation =====
+function nextSlide() {
+  if (_curSlide < SLIDES.length - 1) {
+    _curSlide++;
+    _renderSlide(_curSlide);
+  }
+}
+function prevSlide() {
+  if (_curSlide > 0) {
+    _curSlide--;
+    _renderSlide(_curSlide);
+  }
+}
+function gotoSlide(i) {
+  if (i >= 0 && i < SLIDES.length) {
+    _curSlide = i;
+    _renderSlide(_curSlide);
+  }
+}
+
+function toggleAuto() {
+  _isAuto = !_isAuto;
+  const btn = document.getElementById('auto-btn');
+  if (_isAuto) {
+    btn.classList.add('active');
+    btn.innerText = '⏸ Pause';
+    _scheduleAutoAdvance();
+  } else {
+    btn.classList.remove('active');
+    btn.innerText = '▶ Auto';
+    if (_autoTimer) clearTimeout(_autoTimer);
+  }
+}
+
+function _scheduleAutoAdvance() {
+  if (!_isAuto) return;
+  if (_autoTimer) clearTimeout(_autoTimer);
+  const s = SLIDES[_curSlide];
+  // Skip auto-advance entirely on slides with autoSec === null (picker).
+  if (s.autoSec === null) return;
+  const delaySec = s.isExample ? 35 : (s.autoSec || 12);
+  _autoTimer = setTimeout(() => {
+    if (_curSlide < SLIDES.length - 1) {
+      nextSlide();
+      _scheduleAutoAdvance();
+    } else {
+      _isAuto = false;
+      const btn = document.getElementById('auto-btn');
+      btn.classList.remove('active');
+      btn.innerText = '▶ Auto';
+    }
+  }, delaySec * 1000);
+}
+
+// Re-schedule auto on any user navigation
+const _origRender = _renderSlide;
+_renderSlide = function(i) {
+  _origRender(i);
+  if (_isAuto) _scheduleAutoAdvance();
+};
+
+// ===== Keyboard shortcuts =====
+document.addEventListener('keydown', e => {
+  // Ignore when focused in input/textarea
+  const tag = (e.target.tagName || '').toUpperCase();
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  // If lightbox is open, Esc closes it (and only it -- don't exit the deck)
+  const lb = document.getElementById('evidence-lightbox');
+  if (lb && lb.classList.contains('open')) {
+    if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
+    return;
+  }
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  else if (e.key === 'Escape') { window.location = '/'; }
+  else if (e.key === 'Home') { gotoSlide(0); }
+  else if (e.key === 'End') { gotoSlide(SLIDES.length - 1); }
+});
+
+// ===== Build picker =====
+function _buildPicker() {
+  const p = document.getElementById('slide-picker');
+  let html = '';
+  for (let i = 0; i < SLIDES.length; i++) {
+    html += `<button class="dot" onclick="gotoSlide(${i})" ` +
+      `title="Slide ${i+1}: ${SLIDES[i].tag}"></button>`;
+  }
+  p.innerHTML = html;
+}
+
+// ===== Init =====
+_buildPicker();
+_renderSlide(0);
+</script>
+<script src="/static/_backend_badge.js"></script>
+</body>
+</html>

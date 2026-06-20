@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GREP rules · DueCare</title>
+  <link rel="stylesheet" href="/static/_chrome.css" />
+  <style>
+    :root {
+      --highlight: oklch(0.65 0.10 80);
+    }
+    * { box-sizing: border-box; }
+    header { padding: 14px 24px; background: var(--paper); border-bottom: 1px solid var(--line-soft);
+              display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 16px; color: var(--ink); font-weight: 600; letter-spacing: -0.01em; }
+    .sub { font-size: 13px; color: var(--ink-3); flex: 1; }
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input, select { padding: 7px 11px; font-size: 13px; border: 1px solid var(--line);
+                     background: var(--paper); color: var(--ink); border-radius: 6px;
+                     font-family: var(--sans); }
+    input:focus, select:focus { outline: 0; border-color: var(--accent);
+                box-shadow: 0 0 0 4px oklch(0.85 0.05 195 / 0.3); }
+    .container { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--paper);
+             border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    th { text-align: left; padding: 12px 14px; background: var(--paper-2);
+          border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1;
+          cursor: pointer; user-select: none; font-family: var(--mono); font-size: 11px;
+          font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+    th:hover { color: var(--ink); }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+    tr.row { cursor: pointer; }
+    tr.row:hover td { background: var(--paper-2); }
+    tr.expanded td { background: var(--paper-2); }
+    .severity { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 10.5px;
+                 font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; font-family: var(--mono); }
+    .severity.critical { background: var(--ember-soft); color: oklch(0.40 0.13 45); border: 1px solid oklch(0.85 0.06 45); }
+    .severity.high     { background: oklch(0.96 0.03 80); color: oklch(0.40 0.10 80); border: 1px solid oklch(0.85 0.06 80); }
+    .severity.medium   { background: var(--accent-soft); color: var(--accent-ink); border: 1px solid oklch(0.85 0.05 195); }
+    .severity.low      { background: var(--paper-2); color: var(--ink-3); border: 1px solid var(--line); }
+    .citation { font-size: 12px; color: var(--ink-3); }
+    .indicator { font-size: 13px; max-width: 460px; line-height: 1.5; color: var(--ink-2); }
+    .rule { font-family: var(--mono); font-weight: 600;
+             color: var(--ink); white-space: nowrap; font-size: 12.5px; }
+    .fire-count { text-align: right; font-weight: 600; min-width: 50px; font-family: var(--mono); }
+    .fire-count.hot { color: var(--accent-ink); }
+    .fire-count.zero { color: var(--ink-4); font-weight: 400; }
+    .patterns-row td { background: var(--paper-3); padding: 16px; border-bottom: 1px solid var(--line); }
+    .patterns-row pre { margin: 0; font-family: var(--mono);
+                         font-size: 12px; color: var(--ink-2); white-space: pre-wrap;
+                         word-break: break-all; line-height: 1.6; }
+    .patterns-row .label { color: var(--ink-3); font-size: 10.5px; text-transform: uppercase;
+                            letter-spacing: 0.08em; margin-bottom: 8px; font-family: var(--mono); }
+    a.back { color: var(--ink-3); font-size: 12px; text-decoration: none; font-family: var(--mono); }
+    a.back:hover { color: var(--accent-ink); }
+    .err { color: oklch(0.40 0.13 45); padding: 14px; }
+
+    /* Category histogram */
+    .histogram { padding: 14px 24px; background: var(--paper-2);
+                  border-bottom: 1px solid var(--line-soft); display: flex;
+                  gap: 4px; align-items: flex-end; min-height: 80px; flex-wrap: wrap; }
+    .bar { display: flex; flex-direction: column; align-items: center; gap: 3px;
+            cursor: pointer; user-select: none; min-width: 28px; }
+    .bar:hover .bar-fill { background: var(--accent-ink); }
+    .bar.active .bar-fill { background: var(--ink); }
+    .bar .bar-fill { width: 100%; background: var(--accent); border-radius: 2px 2px 0 0;
+                      min-height: 2px; opacity: 0.7; }
+    .bar:hover .bar-fill, .bar.active .bar-fill { opacity: 1; }
+    .bar .bar-label { font-size: 10px; color: var(--ink-3); transform: rotate(-45deg);
+                       transform-origin: top right; white-space: nowrap; margin-top: 8px;
+                       line-height: 1; font-family: var(--mono); }
+    .bar .bar-count { font-size: 10.5px; color: var(--ink); font-weight: 600; font-family: var(--mono); }
+  </style>
+  <script src="/static/_nav.js" defer></script>
+</head>
+<body data-nav="layers">
+  <header>
+    
+    <h1>GREP rules</h1>
+    <div class="sub" id="stats">Loading…</div>
+    <div class="toolbar">
+      <input id="search" type="text" placeholder="Search rule / citation / indicator…" />
+      <select id="severity">
+        <option value="">All severities</option>
+        <option value="critical">critical</option>
+        <option value="high">high</option>
+        <option value="medium">medium</option>
+        <option value="low">low</option>
+      </select>
+      <button id="hot-only" onclick="toggleHotOnly()" title="Only show rules that fired in this session"
+              style="padding:6px 12px; font-size:12px; border:1px solid var(--border); background:var(--bg); color:var(--ink); border-radius:4px; cursor:pointer;">
+        🔥 Fired only
+      </button>
+      <a href="/static/grep-tester.html" target="_blank"
+         style="padding:7px 14px; font-size:13px; border:1px solid var(--ink); background:var(--ink); color:var(--paper); border-radius:6px; text-decoration:none; font-weight:500; font-family:var(--sans);">
+        ▶ Live tester
+      </a>
+    </div>
+  </header>
+  <div class="histogram" id="histogram" title="Click a category to filter"></div>
+  <div class="container">
+    <table id="t">
+      <thead>
+        <tr>
+          <th data-key="rule">Rule</th>
+          <th data-key="severity">Severity</th>
+          <th data-key="citation">Citation</th>
+          <th data-key="indicator">Indicator</th>
+          <th data-key="n_patterns" style="text-align:right;">Pat.</th>
+          <th data-key="fire_count" style="text-align:right;" title="Fired this session">🔥</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <script>
+    let rows = [], filt = {q: "", severity: "", hotOnly: false, category: ""}, expandedRule = null;
+    let sortKey = "fire_count", sortDir = -1;  // hottest first by default
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function renderHistogram() {
+      const cats = {};
+      for (const r of rows) {
+        const c = r.category || "(uncategorised)";
+        cats[c] = (cats[c] || 0) + 1;
+      }
+      const sorted = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+      const max = Math.max(1, ...sorted.map(([, n]) => n));
+      const wrap = document.getElementById("histogram");
+      wrap.innerHTML = sorted.map(([cat, n]) => {
+        const h = Math.round(50 * n / max) + 4;
+        const active = cat === filt.category;
+        return `<div class="bar ${active ? "active" : ""}" data-category="${escapeHtml(cat)}" title="${escapeHtml(cat)}: ${n} rule${n === 1 ? "" : "s"}">
+          <div class="bar-count">${n}</div>
+          <div class="bar-fill" style="height:${h}px;"></div>
+          <div class="bar-label">${escapeHtml(cat.length > 18 ? cat.slice(0, 16) + "…" : cat)}</div>
+        </div>`;
+      }).join("");
+      wrap.querySelectorAll(".bar").forEach(el => {
+        el.addEventListener("click", () => setCategory(el.dataset.category || ""));
+      });
+    }
+    function setCategory(c) {
+      filt.category = (filt.category === c) ? "" : c;
+      renderHistogram();
+      render();
+    }
+    async function load() {
+      try {
+        const r = await fetch("/api/harness-catalog/grep", {cache: "no-store"});
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const d = await r.json();
+        rows = d.items || [];
+        const fired = rows.filter(r => (r.fire_count || 0) > 0).length;
+        document.getElementById("stats").textContent =
+          `${rows.length} rules · ${fired} fired this session`;
+        renderHistogram();
+      } catch (e) {
+        document.getElementById("tbody").innerHTML =
+          `<tr><td colspan="6" class="err">${escapeHtml(e.message)}</td></tr>`;
+        return;
+      }
+      document.getElementById("search").addEventListener("input", e => { filt.q = e.target.value; render(); });
+      document.getElementById("severity").addEventListener("change", e => { filt.severity = e.target.value; render(); });
+      document.querySelectorAll("th[data-key]").forEach(th => {
+        th.addEventListener("click", () => {
+          const k = th.dataset.key;
+          if (sortKey === k) sortDir *= -1;
+          else { sortKey = k; sortDir = (k === "fire_count" ? -1 : 1); }
+          render();
+        });
+      });
+      render();
+    }
+    function toggleHotOnly() {
+      filt.hotOnly = !filt.hotOnly;
+      const btn = document.getElementById("hot-only");
+      btn.style.background = filt.hotOnly ? "rgba(251,191,36,0.18)" : "var(--bg)";
+      btn.style.borderColor = filt.hotOnly ? "var(--highlight)" : "var(--border)";
+      render();
+    }
+    function toggleRow(rule) {
+      expandedRule = (expandedRule === rule) ? null : rule;
+      render();
+    }
+    function render() {
+      const sevOrder = {critical: 0, high: 1, medium: 2, low: 3};
+      const q = filt.q.toLowerCase().trim();
+      let visible = rows.filter(r => {
+        if (filt.hotOnly && !(r.fire_count || 0)) return false;
+        if (filt.severity && r.severity !== filt.severity) return false;
+        if (filt.category && (r.category || "(uncategorised)") !== filt.category) return false;
+        if (!q) return true;
+        return (r.rule || "").toLowerCase().includes(q)
+            || (r.citation || "").toLowerCase().includes(q)
+            || (r.indicator || "").toLowerCase().includes(q);
+      });
+      visible.sort((a, b) => {
+        let av = a[sortKey] || 0, bv = b[sortKey] || 0;
+        if (sortKey === "severity") {
+          av = sevOrder[a.severity] != null ? sevOrder[a.severity] : 99;
+          bv = sevOrder[b.severity] != null ? sevOrder[b.severity] : 99;
+        } else if (sortKey === "rule" || sortKey === "citation" || sortKey === "indicator") {
+          av = String(a[sortKey] || "").toLowerCase();
+          bv = String(b[sortKey] || "").toLowerCase();
+        }
+        if (typeof av === "number" && typeof bv === "number") return (av - bv) * sortDir;
+        return String(av).localeCompare(String(bv)) * sortDir;
+      });
+      const html = visible.map(r => {
+        const fc = r.fire_count || 0;
+        const fcClass = fc === 0 ? "zero" : (fc >= 3 ? "hot" : "");
+        const expanded = expandedRule === r.rule;
+        const patterns = (r.patterns || []).map(p =>
+          `<pre>${escapeHtml(typeof p === "string" ? p : JSON.stringify(p))}</pre>`).join("");
+        const expandedRow = expanded ? `
+          <tr class="patterns-row"><td colspan="6">
+            <div class="label">Regex patterns (${r.n_patterns || 0}) — what the rule matches against</div>
+            ${patterns || '<div style="color:var(--muted); font-style:italic;">No patterns surfaced.</div>'}
+          </td></tr>
+        ` : "";
+        return `
+          <tr class="row ${expanded ? "expanded" : ""}" data-rule="${escapeHtml(r.rule)}" tabindex="0">
+            <td class="rule">${escapeHtml(r.rule)}</td>
+            <td><span class="severity ${escapeHtml(r.severity)}">${escapeHtml(r.severity)}</span></td>
+            <td class="citation">${escapeHtml(r.citation)}</td>
+            <td class="indicator">${escapeHtml(r.indicator)}</td>
+            <td style="text-align:right; color:var(--muted);">${r.n_patterns || 0}</td>
+            <td class="fire-count ${fcClass}">${fc || ""}</td>
+          </tr>
+          ${expandedRow}
+        `;
+      }).join("");
+      document.getElementById("tbody").innerHTML = html ||
+        `<tr><td colspan="6" class="err" style="border:0;">No matches.</td></tr>`;
+      document.querySelectorAll("#tbody tr.row[data-rule]").forEach(row => {
+        const open = () => toggleRow(row.dataset.rule || "");
+        row.addEventListener("click", open);
+        row.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            open();
+          }
+        });
+      });
+      const fired = rows.filter(r => (r.fire_count || 0) > 0).length;
+      document.getElementById("stats").textContent =
+        `${visible.length} of ${rows.length} rules · ${fired} fired this session`;
+    }
+    load();
+    // Refresh every 8s so fire-counts update as the user chats.
+    setInterval(load, 8000);
+  </script>
+</body>
+</html>

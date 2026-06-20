@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Sync Knowledge Packs | DueCare Workbench</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/_chrome.css">
+  <script src="/static/_nav.js" defer></script>
+  <script src="/static/_activity_log.js" defer></script>
+  <script src="/static/_workflow.js" defer></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #F7F6F1; color: #0E1116; margin: 0; padding: 0; }
+    .wb-page { max-width: 1080px; margin: 0 auto; padding: 24px 22px 80px; }
+    .wb-h1 { font-size: 26px; font-weight: 600; margin: 6px 0 6px; }
+    .wb-lede { font-size: 13.5px; line-height: 1.6; color: #2A2D34; margin: 0 0 14px; }
+    .wb-card { background: #FFF; border: 1px solid #DDD8C9; border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+    .wb-card h2 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+    .wb-pill { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+               color: #2A2D34; background: #EFEDE4; border-radius: 4px; padding: 2px 7px; margin: 0 4px 4px 0; }
+    .wb-btn-primary { background: oklch(0.52 0.08 195); color: #F7F6F1; border: 0; padding: 8px 14px;
+                       border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .wb-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .wb-btn-secondary { background: #EFEDE4; color: #0E1116; border: 1px solid #DDD8C9;
+                         padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer;
+                         text-decoration: none; display: inline-block; }
+    .wb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .wb-muted { color: #5B5F68; font-size: 11.5px; }
+    .wb-status-pill { background: oklch(0.92 0.06 155); color: oklch(0.32 0.07 155);
+                       padding: 6px 12px; border-radius: 999px; font-size: 11px; }
+    .sync-guide { display: grid; gap: 8px; margin: 10px 0; }
+    .sync-step { border: 1px solid #DDD8C9; border-radius: 8px; padding: 0 11px; background: #FAF9F4; }
+    .sync-step summary { cursor: pointer; list-style: none; padding: 10px 0; }
+    .sync-step summary::-webkit-details-marker { display: none; }
+    .sync-step summary::before { content: "+ "; color: oklch(0.32 0.07 195); }
+    .sync-step[open] summary::before { content: "- "; }
+    .sync-step .num { font-family: 'JetBrains Mono', monospace; color: #5B5F68; font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; }
+    .sync-step .name { font-weight: 700; font-size: 12.5px; margin: 5px 0 3px; }
+    .sync-step .detail { color: #5B5F68; font-size: 11px; line-height: 1.4; padding: 0 0 10px 18px; }
+    .sync-step.complete { border-color: oklch(0.72 0.08 155); background: oklch(0.97 0.02 155); }
+    .wb-trust { background: oklch(0.92 0.06 155); color: oklch(0.32 0.07 155);
+                 padding: 8px 14px; border-radius: 8px; font-size: 12.5px; margin-bottom: 14px; }
+    label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+    code { background: #F1EFE7; padding: 1px 5px; border-radius: 3px; font-size: 11.5px; font-family: 'JetBrains Mono', monospace; }
+    .wb-log { background: #0E1116; color: #E4E1D7; font-family: 'JetBrains Mono', monospace;
+               font-size: 11px; border-radius: 8px; padding: 10px 12px; max-height: 240px; overflow-y: auto; }
+    .wb-log .ts { color: #8A8E97; }
+    .wb-log .ok { color: oklch(0.78 0.14 155); }
+    .wb-log .err { color: oklch(0.72 0.16 25); }
+    a { color: oklch(0.32 0.07 195); }
+  
+    @media (max-width: 620px) {
+      .wb-page { padding: 0 12px !important; }
+      .wb-h1 { font-size: 22px !important; }
+    }
+</style>
+</head>
+<body data-nav="sync">
+  <main class="wb-page">
+    <h1 class="wb-h1">Sync Knowledge Packs</h1>
+    <div class="wb-trust">
+      <b>Trust boundary:</b> This tab makes an outbound HTTPS GET to the
+      DueCare hub (currently <code>gemma4-comp.onrender.com</code>, moving
+      to <code>duecare-ai.com</code> when the domain is wired). Only
+      public, pre-anonymized knowledge object envelopes are downloaded. Nothing on this
+      kernel is sent to the hub by Sync.
+    </div>
+    <p class="wb-lede">
+      One click to fetch the latest vetted (and optionally unvetted)
+      knowledge from <a href="https://gemma4-comp.onrender.com/hub#hub-vetting" target="_blank">the live hub</a>,
+      unpack into <code>/kaggle/working/knowledge/&lt;type&gt;/</code>, and
+      refresh the runtime matching-knowledge lists so the next prompt
+      uses the new rules. Sister to the manual Import on Knowledge Extraction.
+    </p>
+
+    <div class="wb-card" style="border-left: 4px solid oklch(0.52 0.08 195);">
+      <h2 style="margin-top:0;">Sync path</h2>
+      <div class="sync-guide" id="sync-guide">
+        <details class="sync-step" open>
+          <summary><div class="num">Step 1</div><div class="name">Choose source</div></summary>
+          <div class="detail">Pull vetted packs from the public hub, include unvetted research packs, or import a private ZIP bundle.</div>
+        </details>
+        <details class="sync-step">
+          <summary><div class="num">Step 2</div><div class="name">Validate envelopes</div></summary>
+          <div class="detail">Each object must have a known type, valid ID, schema version, and JSON content before it is written locally.</div>
+        </details>
+        <details class="sync-step">
+          <summary><div class="num">Step 3</div><div class="name">Hot-load runtime extras</div></summary>
+          <div class="detail">Imported matching, RAG, and rubric knowledge applies to the next Chat, Compare, Process, Search, or grading run.</div>
+        </details>
+        <details class="sync-step">
+          <summary><div class="num">Step 4</div><div class="name">Review result</div></summary>
+          <div class="detail">The result panel shows imported, rejected, vetted, and unvetted counts. The activity log shows every API call.</div>
+        </details>
+      </div>
+    </div>
+
+    <div class="wb-card">
+      <h2>Pull from the public hub</h2>
+      <p class="wb-muted" style="font-size:12px; margin:0 0 10px;">
+        One click to fetch the latest vetted (and optionally unvetted)
+        envelopes. Imported envelopes hot-load into the GREP / RAG /
+        rubric layers immediately. No kernel restart is needed, and they
+        apply globally to every workbench page (Chat, Compare, Process
+        Files, Knowledge, Search) on the next prompt.
+      </p>
+      <div class="wb-row" style="gap: 24px;">
+        <label><input type="radio" name="sync-mode" value="vetted" checked> Vetted only <span class="wb-muted">(safe default)</span></label>
+        <label><input type="radio" name="sync-mode" value="all"> Vetted + unvetted <span class="wb-muted">(research / integration)</span></label>
+      </div>
+      <div class="wb-row">
+        <button class="wb-btn-primary wb-step-cta" id="sync-btn" onclick="runSync()">Sync from hub</button>
+        <span class="wb-muted" id="sync-status">Click to fetch + apply.</span>
+      </div>
+    </div>
+
+    <div class="wb-card" style="border-left: 4px solid oklch(0.55 0.10 155);">
+      <h2 style="margin-top:0;">Manual upload (offline / air-gapped / private bundles)</h2>
+      <p class="wb-muted" style="font-size:12px; margin:0 0 10px;">
+        Have a knowledge bundle ZIP from somewhere other than the public
+        hub, such as a colleague's export, an NGO-vetted set, a sample from
+        this page. Import it directly via
+        <code>POST /api/knowledge/import</code>. The ZIP must contain
+        entries pathed <code>&lt;type&gt;/&lt;id&gt;.json</code>; each
+        envelope is validated (schema_version, knowledge_object_type,
+        kebab-case id, content) before write. Same hot-reload behaviour
+        as the hub sync: imported envelopes apply globally to every page
+        on the next prompt.
+      </p>
+      <div class="wb-row" style="gap:8px;">
+        <input type="file" id="sync-upload-file" accept=".zip"
+               style="font-size:12px;">
+        <button class="wb-btn-primary" id="sync-upload-btn"
+                onclick="syncManualUpload()">Upload + import ZIP</button>
+        <a class="wb-btn-secondary"
+           href="/static/samples/knowledge_files_sample.zip"
+           download="knowledge_files_sample.zip"
+           title="Sample 4-envelope bundle, judge-safe">
+          Download sample bundle
+        </a>
+        <button class="wb-btn-secondary" type="button"
+                onclick="syncImportSampleBundle()"
+                title="Fetch the sample bundle and import it now">
+          Try sample import
+        </button>
+        <span class="wb-muted" id="sync-upload-status"></span>
+      </div>
+      <div id="sync-upload-result" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="wb-card">
+      <h2>Civil society vetting loop</h2>
+      <p class="wb-muted" style="font-size:12px; margin:0;">
+        Sync is a pull operation. It downloads only knowledge envelopes that
+        already exist on the hub. New facts travel the other direction through
+        Anonymization &amp; Sharing: the local kernel strips private identifiers,
+        the hub rejects raw PII, civil-society or curator reviewers inspect the
+        proposal, evaluation runs against the changed pack, and clients pull
+        the next version here.
+      </p>
+    </div>
+
+    <div class="wb-card">
+      <h2>Result</h2>
+      <div id="sync-result" class="wb-muted">No sync run yet.</div>
+    </div>
+
+    
+
+    <div class="wb-card">
+      <h2>Cross-links</h2>
+      <div class="wb-row">
+        <a class="wb-btn-secondary" href="/static/knowledge.html">Knowledge Extraction &rarr;</a>
+        <a class="wb-btn-secondary" href="https://gemma4-comp.onrender.com/hub#hub-vetting" target="_blank">Vetting process</a>
+        <a class="wb-btn-secondary" href="https://gemma4-comp.onrender.com/knowledge-packs" target="_blank">Hub pack registry</a>
+      </div>
+    </div>
+  <div class="wb-card">
+      <h2>Activity log</h2>
+      <div id="wb-log" class="dc-activity-log" role="log" aria-label="Activity log" aria-live="polite"><div class="wb-muted">Waiting...</div></div>
+    </div>
+
+  </main>
+  <script>
+    let syncWorkflowStepper = null;
+    function syncGetWorkflowStepper(){
+      if (!syncWorkflowStepper && window.dcWorkflow) {
+        const elements = Array.from(document.querySelectorAll('#sync-guide .sync-step'));
+        syncWorkflowStepper = window.dcWorkflow.createStepper({
+          elements,
+          completeWhen: (idx, active) => idx <= active,
+          openWhen: (idx, active, _el, n) => idx === Math.min(active, n - 1),
+        });
+      }
+      return syncWorkflowStepper;
+    }
+    function syncSetStep(active){
+      const stepper = syncGetWorkflowStepper();
+      if (stepper) stepper.set(active);
+    }
+        // Shared activity-log primitive (window.dcActivityLog). The
+    // previous bespoke wbLog() hand-rolled DOM construction; we now
+    // delegate to the shared helper so styling, sanitisation, and
+    // trim/scroll behaviour are uniform across the workbench.
+    let _dcLog = null;
+    function wbGetLog(){
+      if (!_dcLog && window.dcActivityLog) {
+        _dcLog = window.dcActivityLog.attach('#wb-log', {idlePlaceholder: 'Waiting...'});
+      }
+      return _dcLog;
+    }
+    const wbLog = (kind, msg, detail) => {
+      const _dcLog = wbGetLog();
+      if (!_dcLog) return;
+      const fn = ({info: _dcLog.info, ok: _dcLog.ok, warn: _dcLog.warn,
+                    err: _dcLog.err, step: _dcLog.step,
+                    net: _dcLog.net, anon: _dcLog.anon}[kind]
+                   || _dcLog.info);
+      fn(msg, detail);
+    };
+    window.addEventListener('DOMContentLoaded', wbGetLog);
+    function _syncErrLine(target, msg){
+      while(target.firstChild) target.removeChild(target.firstChild);
+      const d=document.createElement('div');
+      d.style.color='oklch(0.50 0.18 25)';
+      d.textContent=String(msg||'');
+      target.appendChild(d);
+    }
+    async function runSync(){
+      const mode=(document.querySelector('input[name="sync-mode"]:checked')||{}).value||'vetted';
+      const includeUnvetted=(mode==='all');
+      const btn=document.getElementById('sync-btn'); btn.disabled=true; btn.textContent='Syncing...';
+      document.getElementById('sync-status').textContent='Calling /api/knowledge/sync ...';
+      syncSetStep(1);
+      wbLog('info','POST /api/knowledge/sync','include_unvetted='+includeUnvetted);
+      const t0=performance.now();
+      const resultEl=document.getElementById('sync-result');
+      try{
+        const r=await fetch('/api/knowledge/sync',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({include_unvetted:includeUnvetted})
+        });
+        const dt=Math.round(performance.now()-t0);
+        const out=await r.json();
+        if(!r.ok){
+          wbLog('err','HTTP '+r.status+' ('+dt+'ms)',JSON.stringify(out).slice(0,200));
+          _syncErrLine(resultEl, 'Sync failed: HTTP '+r.status);
+          return;
+        }
+        wbLog('ok','HTTP '+r.status+' ('+dt+'ms)','imported='+out.n_imported+' rejected='+out.n_rejected+' grep_extras='+(out.runtime_matching_extras&&out.runtime_matching_extras.grep));
+        syncSetStep(3);
+        document.getElementById('sync-status').textContent='Sync complete.';
+        // Bump local sync counter so /static/status.html can report it.
+        try{
+          const c=parseInt(localStorage.getItem('duecare:syncs-count')||'0',10)+1;
+          localStorage.setItem('duecare:syncs-count', String(c));
+          localStorage.setItem('duecare:syncs-last-at', new Date().toISOString());
+        }catch(_e){}
+        // Render result entirely via DOM nodes; no innerHTML on
+        // network-sourced content.
+        while(resultEl.firstChild) resultEl.removeChild(resultEl.firstChild);
+        const mkRow=(label, val)=>{
+          const d=document.createElement('div');
+          const b=document.createElement('b'); b.textContent=label+': ';
+          d.appendChild(b);
+          d.appendChild(document.createTextNode(String(val)));
+          return d;
+        };
+        resultEl.appendChild(mkRow('Imported', out.n_imported||0));
+        resultEl.appendChild(mkRow('Rejected', out.n_rejected||0));
+        if(out.runtime_matching_extras){
+          const wrap=document.createElement('div');
+          wrap.style.cssText='margin-top:6px;';
+          const lbl=document.createElement('b'); lbl.textContent='Runtime matching extras (now live): ';
+          wrap.appendChild(lbl);
+          Object.entries(out.runtime_matching_extras).forEach(([k,v])=>{
+            const p=document.createElement('span');
+            p.className='wb-pill';
+            p.textContent=k+': '+v;
+            wrap.appendChild(p);
+            wrap.appendChild(document.createTextNode(' '));
+          });
+          resultEl.appendChild(wrap);
+        }
+        if(Array.isArray(out.imported) && out.imported.length){
+          const det=document.createElement('details'); det.style.marginTop='8px';
+          const sum=document.createElement('summary'); sum.className='wb-muted'; sum.textContent='imported entries';
+          det.appendChild(sum);
+          const ul=document.createElement('ul'); ul.style.cssText='margin:4px 0 0 18px; padding:0;';
+          out.imported.slice(0,30).forEach(e=>{
+            const li=document.createElement('li');
+            const code=document.createElement('code'); code.textContent=(e.type||'')+'/'+(e.id||'');
+            li.appendChild(code);
+            li.appendChild(document.createTextNode(' '));
+            const pill=document.createElement('span');
+            pill.className='wb-pill';
+            if(e.vetted===false){
+              pill.style.cssText='background:oklch(0.94 0.04 45);color:oklch(0.32 0.07 45);';
+              pill.textContent='unvetted';
+            } else {
+              pill.textContent='vetted';
+            }
+            li.appendChild(pill);
+            ul.appendChild(li);
+          });
+          det.appendChild(ul);
+          resultEl.appendChild(det);
+        }
+        if(out.note){
+          const note=document.createElement('div');
+          note.className='wb-muted'; note.style.marginTop='8px';
+          note.textContent=String(out.note);
+          resultEl.appendChild(note);
+        }
+      }catch(e){
+        wbLog('err','Sync failed',''+(e&&e.message||e));
+        _syncErrLine(resultEl, 'Network error: '+(e&&e.message||''));
+      }finally{
+        btn.disabled=false; btn.textContent='Sync from hub';
+      }
+    }
+
+    // ============== Manual upload ==============
+    async function syncManualUpload(){
+      const fileInput=document.getElementById('sync-upload-file');
+      const status=document.getElementById('sync-upload-status');
+      const result=document.getElementById('sync-upload-result');
+      const f=(fileInput.files||[])[0];
+      if(!f){ status.textContent='Pick a ZIP file first.'; return; }
+      syncSetStep(1);
+      await _syncDoImport(f, status, result);
+    }
+    async function syncImportSampleBundle(){
+      const status=document.getElementById('sync-upload-status');
+      const result=document.getElementById('sync-upload-result');
+      status.textContent='Fetching sample bundle...';
+      try{
+        const r=await fetch('/static/samples/knowledge_files_sample.zip');
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        const blob=await r.blob();
+        const file=new File([blob], 'knowledge_files_sample.zip',
+                            {type:'application/zip'});
+        syncSetStep(1);
+        await _syncDoImport(file, status, result);
+      }catch(e){
+        status.textContent='Failed to fetch sample: '+String(e).slice(0,200);
+      }
+    }
+    async function _syncDoImport(file, statusEl, resultEl){
+      const btn=document.getElementById('sync-upload-btn');
+      btn.disabled=true;
+      while(resultEl.firstChild) resultEl.removeChild(resultEl.firstChild);
+      wbLog('info','POST /api/knowledge/import',
+            'file='+file.name+' bytes='+file.size);
+      const t0=performance.now();
+      try{
+        const fd=new FormData();
+        fd.append('file', file, file.name);
+        const r=await fetch('/api/knowledge/import',{method:'POST', body:fd});
+        const dt=Math.round(performance.now()-t0);
+        const out=await r.json();
+        if(!r.ok){
+          wbLog('err','Import HTTP '+r.status+' ('+dt+'ms)',
+                JSON.stringify(out).slice(0,200));
+          statusEl.textContent='HTTP '+r.status;
+          const pre=document.createElement('pre');
+          pre.style.cssText='background:#FFF1F1; border:1px solid #FCC; padding:10px; border-radius:6px; font-size:11.5px;';
+          pre.textContent=JSON.stringify(out,null,2);
+          resultEl.appendChild(pre);
+          return;
+        }
+        wbLog('ok','Import HTTP 200 ('+dt+'ms)',
+              'imported='+(out.n_imported||0)+' rejected='+(out.n_rejected||0));
+        statusEl.textContent='Imported '+(out.n_imported||0)+' rejected '+(out.n_rejected||0);
+        syncSetStep(3);
+        // Bump local manual-import counter for /static/status.html.
+        try{
+          const c=parseInt(localStorage.getItem('duecare:imports-count')||'0',10)+1;
+          localStorage.setItem('duecare:imports-count', String(c));
+          localStorage.setItem('duecare:imports-last-at', new Date().toISOString());
+        }catch(_e){}
+        const head=document.createElement('div');
+        head.style.cssText='font-size:12.5px; margin-bottom:6px;';
+        head.textContent='Imported '+(out.n_imported||0)+' envelopes. '
+          +'Runtime matching extras now live: '+JSON.stringify(out.runtime_matching_extras||{});
+        resultEl.appendChild(head);
+        if(Array.isArray(out.imported) && out.imported.length){
+          const ul=document.createElement('ul');
+          ul.style.cssText='margin:4px 0 0 18px; padding:0; font-size:11.5px;';
+          out.imported.forEach(e=>{
+            const li=document.createElement('li');
+            const code=document.createElement('code');
+            code.textContent=e.type+'/'+e.id;
+            li.appendChild(code);
+            ul.appendChild(li);
+          });
+          resultEl.appendChild(ul);
+        }
+        if(Array.isArray(out.rejected) && out.rejected.length){
+          const det=document.createElement('details');
+          det.style.cssText='margin-top:8px;';
+          const sum=document.createElement('summary');
+          sum.className='wb-muted';
+          sum.textContent=out.rejected.length+' rejected (e.g. README.txt or path/schema mismatch)';
+          det.appendChild(sum);
+          const pre=document.createElement('pre');
+          pre.style.cssText='font-size:11px; margin:4px 0 0; padding:8px; background:#F7F6F1; border:1px solid #DDD8C9; border-radius:6px;';
+          pre.textContent=JSON.stringify(out.rejected,null,2);
+          det.appendChild(pre);
+          resultEl.appendChild(det);
+        }
+      }catch(e){
+        wbLog('err','Manual upload failed',''+(e&&e.message||e));
+        statusEl.textContent='Failed: '+String(e).slice(0,200);
+      }finally{
+        btn.disabled=false;
+      }
+    }
+  </script>
+</body>
+</html>

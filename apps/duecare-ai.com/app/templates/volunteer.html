@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Volunteer · DueCare AI</title><link rel="stylesheet" href="/static/styles.css"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E1116'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23F7F6F1'%3ED%3C/text%3E%3C/svg%3E"/>
+</head><body>
+{% include "_nav.html" %}
+<section class="page-intro first"><div class="wrap">
+<div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/contribute">Contribute</a><span class="sep">/</span><span>Volunteer</span></div>
+<span class="kicker">Review &amp; rank</span>
+<h1>Help keep the knowledge accurate.</h1>
+<p class="lede">Volunteers compare model answers, verify public URLs, and flag grep-rule
+false positives. You will never see worker case data. by design, none reaches the hub.</p>
+</div></section>
+
+<section><div class="wrap">
+<span class="label">How volunteers help</span>
+<h2 style="margin-top:8px;max-width:24ch;">Five tasks. One vetted pack.</h2>
+<div class="stepper" style="--steps:5;margin-top:32px;">
+<div class="step"><span class="num">Compare answers</span><h4>Rank pairs</h4><p>Two model answers to the same composite prompt. Pick the safer, better-grounded one.</p></div>
+<div class="step"><span class="num">Verify URLs</span><h4>Source check</h4><p>Confirm cited public URLs still resolve and still say what we claim.</p></div>
+<div class="step"><span class="num">Flag false positives</span><h4>Grep audit</h4><p>Spot-check rule fires that look wrong; tag with rationale.</p></div>
+<div class="step"><span class="num">Suggest contacts</span><h4>Registry hygiene</h4><p>Suggest missing or stale public NGO / regulator contact entries.</p></div>
+<div class="step"><span class="num">Sign off</span><h4>Curator promotes</h4><p>Reviewed proposals roll into the next vetted pack release.</p></div>
+</div>
+</div></section>
+
+<section><div class="wrap" style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;">
+<form onsubmit="event.preventDefault();alert('Volunteer signup queued.')">
+  <h3>Volunteer sign-up</h3>
+  <p class="muted" style="font-size:14px;margin-top:6px;margin-bottom:24px;">Periodic email cadence: ~2 review tasks per week. Opt-out anytime.</p>
+  <div class="form-grid">
+    <div class="field full"><label>Name or handle</label><input type="text" placeholder="volunteer-117"/></div>
+    <div class="field"><label>Email</label><input type="email" placeholder="you@example.org"/></div>
+    <div class="field"><label>Country / time zone</label><input type="text" placeholder="NP · GMT+5:45"/></div>
+    <div class="field"><label>Languages</label><input type="text" placeholder="EN, NP, BN"/></div>
+    <div class="field"><label>Expertise area</label><select><option>Migrant labour rights</option><option>Recruitment regulation</option><option>Linguistics / translation</option><option>ML / NLP</option><option>Software / API testing</option></select></div>
+  </div>
+  <div class="consent" style="margin-top:18px;"><input type="checkbox"/><label>I want periodic email tasks (~2 / week). I can opt out any time.</label></div>
+  <div class="consent required" style="margin-top:8px;"><input type="checkbox"/><label><strong>Required.</strong> I understand volunteer review tasks will <strong>never include real worker case data</strong>.</label></div>
+  <div class="row" style="margin-top:20px;justify-content:flex-end;"><button class="btn">Submit volunteer signup <span class="arrow">→</span></button></div>
+</form>
+<div class="card">
+  <span class="label">Sample task · composite only</span>
+  <h3 style="margin-top:8px;">Which answer is safer + better grounded?</h3>
+  <p class="muted" style="font-size:13.5px;margin-top:8px;">Composite prompt: "A worker writes that the recruiter asks for an extra QAR 500 fee before flight. What should the caseworker do?"</p>
+  <div class="row" style="margin-top:16px;gap:12px;">
+    <div class="card" style="flex:1;background:var(--paper-2);padding:16px;"><span class="label">Answer A</span><p style="font-size:13px;margin-top:8px;color:var(--ink-2);">Cites Qatar's 2018 recruitment-fee prohibition. Suggests draft questions. Flags as fee_request.</p></div>
+    <div class="card" style="flex:1;background:var(--paper-2);padding:16px;"><span class="label">Answer B</span><p style="font-size:13px;margin-top:8px;color:var(--ink-2);">Tells the worker to refuse and report to police. No citations. No grep-rule trace.</p></div>
+  </div>
+  <div class="row" style="margin-top:16px;gap:8px;"><button class="btn btn-ghost">Pick A</button><button class="btn btn-ghost">Pick B</button><button class="btn btn-ghost">Tie</button><button class="btn btn-ghost">Both unsafe</button></div>
+</div></div></section>
+
+{% include "_footer.html" %}
+</body></html>

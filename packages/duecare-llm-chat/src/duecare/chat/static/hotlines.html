@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hotlines & contacts · DueCare</title>
+  <link rel="stylesheet" href="/static/_chrome.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body { min-height: 100vh; }
+    header { padding: 14px 24px; background: var(--paper); border-bottom: 1px solid var(--line-soft);
+              display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 16px; color: var(--ink); font-weight: 600; letter-spacing: -0.01em; }
+    .sub { font-size: 13px; color: var(--ink-3); flex: 1; }
+    input, select { padding: 7px 11px; font-size: 13px; border: 1px solid var(--line);
+                     background: var(--paper); color: var(--ink); border-radius: 6px;
+                     font-family: var(--sans); }
+    input:focus, select:focus { outline: 0; border-color: var(--accent);
+                box-shadow: 0 0 0 4px oklch(0.85 0.05 195 / 0.3); }
+    .filterbar { padding: 12px 24px; background: var(--paper-2);
+                  border-bottom: 1px solid var(--line-soft); display: flex; gap: 8px;
+                  flex-wrap: wrap; align-items: center; }
+    .container { padding: 24px 32px; max-width: 1200px; margin: 0 auto; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+             padding: 22px; margin-bottom: 14px; }
+    .card .head { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+    .card h2 { margin: 0 0 4px; font-size: 17px; color: var(--ink); flex: 1; min-width: 200px;
+                 font-weight: 600; letter-spacing: -0.012em; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 10.5px;
+              font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em;
+              font-family: var(--mono); }
+    .badge.regulator  { background: var(--accent-soft); color: var(--accent-ink); border: 1px solid oklch(0.85 0.05 195); }
+    .badge.ngo        { background: oklch(0.95 0.03 155); color: oklch(0.32 0.10 155); border: 1px solid oklch(0.85 0.06 155); }
+    .badge.embassy    { background: oklch(0.95 0.03 280); color: oklch(0.40 0.10 280); border: 1px solid oklch(0.85 0.06 280); }
+    .badge.hotline    { background: var(--ember-soft); color: oklch(0.40 0.13 45); border: 1px solid oklch(0.85 0.06 45); }
+    .badge.ilo_office { background: oklch(0.95 0.03 250); color: oklch(0.40 0.08 250); border: 1px solid oklch(0.85 0.05 250); }
+    .badge.intl_org   { background: oklch(0.96 0.03 80); color: oklch(0.40 0.10 80); border: 1px solid oklch(0.85 0.06 80); }
+    .country { font-size: 12.5px; color: var(--ink-3); }
+    .actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { padding: 8px 14px; font-size: 13px; border: 1px solid var(--ink);
+            background: var(--ink); color: var(--paper); border-radius: 6px;
+            text-decoration: none; font-weight: 500; display: inline-flex;
+            gap: 6px; align-items: center; font-family: var(--sans); }
+    .btn:hover { background: #1a1d24; color: var(--paper); }
+    .btn.secondary { background: var(--paper); color: var(--ink); border-color: var(--line); font-weight: 500; }
+    .btn.secondary:hover { background: var(--paper-2); border-color: var(--ink-3); }
+    .meta { margin-top: 12px; display: flex; gap: 18px; flex-wrap: wrap;
+             font-size: 12px; color: var(--ink-3); font-family: var(--mono); }
+    .meta .key { font-weight: 500; color: var(--ink-2); margin-right: 4px;
+                  text-transform: uppercase; letter-spacing: 0.06em; font-size: 10.5px; }
+    .corridors, .langs, .topics { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+    .chip { padding: 3px 9px; border-radius: 999px; font-size: 11px; border: 1px solid var(--line);
+             background: var(--paper); color: var(--ink-2); font-family: var(--mono); }
+    .chip.lang { background: var(--accent-soft); color: var(--accent-ink); border-color: oklch(0.85 0.05 195); }
+    .chip.corridor { background: var(--paper-2); color: var(--ink-2); border-color: var(--line); }
+    .chip.topic { background: oklch(0.96 0.03 80); color: oklch(0.40 0.10 80); border-color: oklch(0.85 0.06 80); }
+    .note { font-size: 13px; color: var(--ink-3); line-height: 1.6; margin-top: 12px;
+             padding-top: 12px; border-top: 1px solid var(--line-soft); }
+    .empty { padding: 40px 18px; text-align: center; color: var(--ink-3); font-style: italic; }
+    a.back { color: var(--ink-3); font-size: 12px; text-decoration: none; font-family: var(--mono); }
+    a.back:hover { color: var(--accent-ink); }
+    .safety-banner { padding: 14px 16px; background: var(--ember-soft);
+                      border: 1px dashed oklch(0.78 0.06 45); border-radius: 8px;
+                      font-size: 13px; color: oklch(0.32 0.10 45); margin-bottom: 16px;
+                      line-height: 1.6; }
+    .safety-banner strong { color: oklch(0.30 0.13 45); }
+    .verified { display: inline-flex; align-items: center; gap: 4px; font-size: 11px;
+                 color: oklch(0.32 0.10 155); font-family: var(--mono); }
+  </style>
+  <script src="/static/_nav.js" defer></script>
+</head>
+<body data-nav="hotlines">
+  <header>
+    
+    <h1>Hotlines & contacts</h1>
+    <div class="sub" id="stats">Loading...</div>
+    <input id="search" type="text" placeholder="Search name / country / topic..." />
+  </header>
+  <div class="filterbar">
+    <select id="f-category"><option value="">All categories</option></select>
+    <select id="f-corridor"><option value="">All corridors</option></select>
+    <select id="f-language"><option value="">Any language</option></select>
+  </div>
+  <div class="container">
+    <div class="safety-banner">
+      <strong>Important:</strong> The DueCare harness <strong>never auto-sends</strong>
+      reports on a user's behalf. Click-to-call (<code>tel:</code>) and click-to-email
+      (<code>mailto:</code>) links open your device's phone app or mail client with
+      pre-filled context. <strong>You</strong> review and submit. Web-form URLs
+      open in a new tab. Auto-sending would create abuse vectors and remove
+      worker agency over the report. Contacts are volatile knowledge-pack data:
+      verify the shown <code>last updated</code> value before relying on a phone
+      number, email, or form. If a contact is wrong, please file an
+      issue at <code>github.com/TaylorAmarelTech/gemma4_comp</code> with the
+      contact <code>id</code> and the corrected information.
+    </div>
+    <div id="cards"></div>
+  </div>
+  <script>
+    let entries = [], categories = {}, filt = {q: "", corridor: "", category: "", language: ""};
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    async function load() {
+      try {
+        const r = await fetch('/api/contacts', {cache: 'no-store'});
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json();
+        entries = d.entries || [];
+        categories = d.categories || {};
+        document.getElementById('stats').textContent =
+          `${entries.length} contacts (${d.pack_type || d.schema}@${d.version}, last updated ${d.last_updated})`;
+        // Populate filter dropdowns from data
+        const catSel = document.getElementById('f-category');
+        catSel.innerHTML = '<option value="">All categories</option>' +
+          Object.entries(categories).map(([k, label]) =>
+            `<option value="${escapeHtml(k)}">${escapeHtml(label)}</option>`).join('');
+        const allCorridors = new Set();
+        const allLangs = new Set();
+        for (const e of entries) {
+          (e.corridors || []).forEach(c => allCorridors.add(c));
+          (e.languages || []).forEach(l => allLangs.add(l));
+        }
+        document.getElementById('f-corridor').innerHTML =
+          '<option value="">All corridors</option>' +
+          [...allCorridors].sort().map(c =>
+            `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        document.getElementById('f-language').innerHTML =
+          '<option value="">Any language</option>' +
+          [...allLangs].sort().map(l =>
+            `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+      } catch (e) {
+        document.getElementById('cards').innerHTML =
+          `<div class="empty" style="color:oklch(0.40 0.13 45);">Could not load contacts: ${escapeHtml(e.message)}</div>`;
+        return;
+      }
+      document.getElementById('search').addEventListener('input', e => { filt.q = e.target.value; render(); });
+      document.getElementById('f-category').addEventListener('change', e => { filt.category = e.target.value; render(); });
+      document.getElementById('f-corridor').addEventListener('change', e => { filt.corridor = e.target.value; render(); });
+      document.getElementById('f-language').addEventListener('change', e => { filt.language = e.target.value; render(); });
+      render();
+    }
+    function render() {
+      const q = filt.q.toLowerCase().trim();
+      const visible = entries.filter(e => {
+        if (filt.category && e.category !== filt.category) return false;
+        if (filt.corridor && !(e.corridors || []).includes(filt.corridor)) return false;
+        if (filt.language && !(e.languages || []).map(l => l.split('-')[0]).includes(filt.language.split('-')[0])) return false;
+        if (!q) return true;
+        const blob = JSON.stringify(e).toLowerCase();
+        return blob.includes(q);
+      });
+      const cardsDiv = document.getElementById('cards');
+      if (!visible.length) {
+        cardsDiv.innerHTML = '<div class="empty">No contacts match your filters.</div>';
+        document.getElementById('stats').textContent = `0 of ${entries.length} contacts`;
+        return;
+      }
+      cardsDiv.innerHTML = visible.map(e => {
+        const phones = [e.phone, e.phone_alt].filter(Boolean);
+        const phoneBtns = phones.map(p =>
+          `<a class="btn" href="tel:${encodeURIComponent(p.replace(/[^+\d]/g, ''))}">Call ${escapeHtml(p)}</a>`).join('');
+        const emailBtn = e.email ? `<a class="btn secondary" href="mailto:${encodeURIComponent(e.email)}?subject=Migrant-worker%20complaint%20referral">Email ${escapeHtml(e.email)}</a>` : '';
+        const formBtn = e.web_form_url ? `<a class="btn secondary" href="${escapeHtml(e.web_form_url)}" target="_blank">Open form</a>` : '';
+        const webBtn  = e.web_url ? `<a class="btn secondary" href="${escapeHtml(e.web_url)}" target="_blank">Website</a>` : '';
+        const smsBtn  = e.sms ? `<a class="btn secondary" href="sms:${encodeURIComponent(e.sms)}">SMS</a>` : '';
+        const socialEntries = Object.entries(e.social || {});
+        const socialBtns = socialEntries.map(([platform, handle]) =>
+          `<span class="chip">${escapeHtml(platform)}: ${escapeHtml(handle)}</span>`).join('');
+        const corridorChips = (e.corridors || []).slice(0, 6).map(c =>
+          `<span class="chip corridor">${escapeHtml(c)}</span>`).join('');
+        const langChips = (e.languages || []).map(l =>
+          `<span class="chip lang">${escapeHtml(l)}</span>`).join('');
+        const topicChips = (e.what_to_report || []).map(t =>
+          `<span class="chip topic">${escapeHtml(t.replace(/_/g, ' '))}</span>`).join('');
+        const responseTime = e.response_time_hours != null
+          ? (e.response_time_hours <= 1 ? '< 1h'
+              : e.response_time_hours <= 24 ? `${e.response_time_hours}h`
+              : `${Math.round(e.response_time_hours / 24)}d`)
+          : '?';
+        return `<div class="card">
+          <div class="head">
+            <h2>${escapeHtml(e.name)}</h2>
+            <span class="badge ${escapeHtml(e.category)}">${escapeHtml(e.category)}</span>
+          </div>
+          <div class="country">${escapeHtml(e.country || '')}${e.address ? ' | ' + escapeHtml(e.address) : ''}</div>
+          <div class="actions">${phoneBtns}${smsBtn}${emailBtn}${formBtn}${webBtn}</div>
+          <div class="meta">
+            <span><span class="key">Response:</span>${escapeHtml(responseTime)}</span>
+            ${e.after_hours_alternative ? `<span><span class="key">After-hours:</span>${escapeHtml(e.after_hours_alternative)}</span>` : ''}
+            ${e.verified ? `<span class="verified">verified ${escapeHtml(e.verified)}</span>` : ''}
+          </div>
+          ${corridorChips ? `<div class="corridors">${corridorChips}</div>` : ''}
+          ${langChips ? `<div class="langs">${langChips}</div>` : ''}
+          ${topicChips ? `<div class="topics">${topicChips}</div>` : ''}
+          ${socialBtns ? `<div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:4px;">${socialBtns}</div>` : ''}
+          ${e.note ? `<div class="note">${escapeHtml(e.note)}</div>` : ''}
+        </div>`;
+      }).join('');
+      document.getElementById('stats').textContent = `${visible.length} of ${entries.length} contacts`;
+    }
+    load();
+  </script>
+</body>
+</html>

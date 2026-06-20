@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DueCare System Map</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; margin: 0; color: #172026; background: #f7f8f6; }
+    main { max-width: 980px; margin: 0 auto; padding: 32px 20px; }
+    h1 { font-size: 32px; margin: 0 0 8px; }
+    .note { color: #4d5a63; margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .box { background: white; border: 1px solid #d9ded8; border-radius: 8px; padding: 14px; }
+    .box strong { display: block; margin-bottom: 6px; }
+    .arrow { text-align: center; color: #66737b; padding: 10px; }
+    a { color: #245b8f; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>DueCare System Map</h1>
+  <p class="note">Current as of 2026-05-17. The active Kaggle path is Kernel 01, Kernel 02, and A-00.</p>
+
+  <div class="grid">
+    <section class="box"><strong>Kernel 01</strong>Exploration workbench: chat, harness comparison, extraction, search controls, traces.</section>
+    <section class="box"><strong>Kernel 02</strong>Focused live demo and video route.</section>
+    <section class="box"><strong>A-00</strong>Baseline, harness, synthetic rows, optional LoRA, judging, report exports.</section>
+  </div>
+
+  <div class="arrow">↓ shared runtime and harness contracts ↓</div>
+
+  <div class="grid">
+    <section class="box"><strong>Gemma4Runtime</strong>Shared Unsloth FastModel loading and generation defaults.</section>
+    <section class="box"><strong>Harness Ecosystem</strong>Persona, GREP, RAG/context, tools, sensitive-data handling, search safety, judging.</section>
+    <section class="box"><strong>Evidence Bundle</strong>Activity log, prompt/response rows, training metadata, charts, HTML/MD/JSON reports.</section>
+  </div>
+
+  <p class="note">The retired A-series notebook ladder is archived and is not the current reviewer path.</p>
+  <p><a href="FOR_PEER_REVIEW.md">Reviewer path</a> · <a href="harness_ecosystem.md">Harness inventory</a> · <a href="model_loading_trace.md">Model loading trace</a></p>
+</main>
+</body>
+</html>

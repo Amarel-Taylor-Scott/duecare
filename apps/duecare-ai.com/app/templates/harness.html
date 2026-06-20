@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Harness · DueCare AI</title>
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E1116'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23F7F6F1'%3ED%3C/text%3E%3C/svg%3E" />
+<style>
+  .h-intro { padding: 56px 0 36px; }
+  .h-intro .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 56px; align-items: start;
+  }
+  @media (max-width: 920px) {
+    .h-intro .grid { grid-template-columns: 1fr; gap: 24px; }
+  }
+  .h-intro h1 { font-size: clamp(34px, 3.8vw, 48px); margin: 12px 0 0; letter-spacing: -0.02em; max-width: 18ch; line-height: 1.05; }
+  .h-intro h1 .accent { color: var(--accent-ink); }
+  .h-intro .lede { margin-top: 20px; font-size: 17px; color: var(--ink-2); line-height: 1.55; max-width: 56ch; }
+
+  .h-intro .toc {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    padding: 18px 20px;
+  }
+  .h-intro .toc h3 {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.10em;
+    margin: 0 0 14px;
+  }
+  .h-intro .toc ol {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; flex-direction: column; gap: 4px;
+    counter-reset: hstep;
+  }
+  .h-intro .toc ol li { counter-increment: hstep; }
+  .h-intro .toc ol li a {
+    display: grid; grid-template-columns: 32px 1fr auto;
+    gap: 12px; align-items: baseline;
+    padding: 10px 0;
+    border-top: 1px solid var(--line-soft);
+    font-size: 14.5px; color: var(--ink);
+    text-decoration: none; line-height: 1.3;
+  }
+  .h-intro .toc ol li:first-child a { border-top: 0; }
+  .h-intro .toc ol li a::before {
+    content: counter(hstep, decimal-leading-zero);
+    font-family: var(--mono); font-size: 11px;
+    color: var(--ink-3); letter-spacing: 0.08em;
+  }
+  .h-intro .toc ol li a .arrow {
+    font-family: var(--mono); font-size: 12px; color: var(--ink-3);
+  }
+  .h-intro .toc ol li a:hover { color: var(--accent-ink); }
+  .h-intro .toc ol li a:hover .arrow { color: var(--accent-ink); }
+
+  .h-defn {
+    margin-top: 28px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper-2);
+    padding: 18px 22px;
+    display: grid; grid-template-columns: max-content 1fr; column-gap: 18px; row-gap: 8px;
+    font-size: 14.5px; line-height: 1.55;
+  }
+  .h-defn dt {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em;
+    align-self: center;
+  }
+  .h-defn dd { margin: 0; color: var(--ink-1); }
+  @media (max-width: 720px) {
+    .h-defn { grid-template-columns: 1fr; row-gap: 2px; }
+    .h-defn dd { margin-bottom: 8px; }
+  }
+
+  .h-pieces {
+    padding: 56px 0 72px;
+    border-top: 1px solid var(--line);
+    margin-top: 56px;
+  }
+  .h-pieces h2 { font-size: clamp(26px, 2.6vw, 34px); letter-spacing: -0.018em; margin: 0 0 8px; }
+  .h-pieces .lede { margin: 0 0 32px; font-size: 16px; color: var(--ink-2); line-height: 1.6; max-width: 70ch; }
+
+  .h-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+  }
+  @media (max-width: 1040px) { .h-grid { grid-template-columns: 1fr; } }
+
+  .h-card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .h-card .card-head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line-soft);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .h-card .role {
+    font-family: var(--mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.10em; color: var(--ink-3);
+  }
+  .h-card h3 {
+    margin: 0; font-size: 21px; letter-spacing: -0.014em;
+  }
+  .h-card .card-body {
+    padding: 20px 22px; flex: 1;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .h-card .card-body p {
+    margin: 0; font-size: 14.5px; color: var(--ink-2); line-height: 1.6;
+  }
+  .h-card ul {
+    margin: 0; padding: 0; list-style: none;
+    display: flex; flex-direction: column; gap: 6px;
+    font-size: 13px; color: var(--ink-3); line-height: 1.5;
+  }
+  .h-card ul li { display: grid; grid-template-columns: 12px 1fr; gap: 8px; }
+  .h-card ul li::before { content: "·"; color: var(--ink-4); font-weight: 700; }
+  .h-card .card-foot {
+    padding: 14px 22px;
+    border-top: 1px solid var(--line-soft);
+    background: var(--paper-2);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 12px;
+  }
+  .h-card .card-foot a {
+    color: var(--ink); border-bottom: 1px dashed var(--ink-3);
+  }
+  .h-card .card-foot a:hover { color: var(--accent-ink); border-bottom-color: var(--accent); }
+  .h-card .card-foot .status {
+    color: var(--ink-3); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+
+  .h-flow {
+    margin-top: 56px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+  }
+  .h-flow h3 {
+    margin: 0 0 16px; font-size: 14px;
+    font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); font-weight: 600;
+  }
+  .h-flow .row {
+    display: grid;
+    grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1fr;
+    gap: 10px; align-items: stretch;
+  }
+  @media (max-width: 920px) { .h-flow .row { grid-template-columns: 1fr; } .h-flow .arrow { transform: rotate(90deg); justify-self: center; } }
+  .h-flow .step {
+    padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--paper-2);
+    display: flex; flex-direction: column; gap: 4px;
+    min-width: 0;
+  }
+  .h-flow .step .lbl { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; }
+  .h-flow .step .name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+  .h-flow .step .sub { font-size: 12px; color: var(--ink-3); line-height: 1.45; }
+  .h-flow .arrow {
+    display: grid; place-items: center; color: var(--ink-4);
+  }
+</style>
+</head>
+<body>
+
+{% set active_nav = "docs" %}
+{% include "_nav.html" %}
+<section class="h-intro" data-screen-label="Harness · Intro">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <span class="kicker">Harness ecosystem</span>
+        <h1>The harnesses are what make the model <span class="accent">trustworthy enough to use.</span></h1>
+        <p class="lede">Around the base model we wrap repeatable harnesses for
+          prompt safety, privacy, search, document processing, knowledge
+          extraction, research graphs, synthetic data, fine-tuning, judging, and
+          report export. The core content harness is the visible chat path:
+          safety rules, tools, and context packs grounded to a jurisdiction and
+          version.</p>
+      </div>
+
+      <nav class="toc hero-toc" aria-label="Harness pieces on this page">
+        <h3>On this page</h3>
+        <ol>
+          <li><a href="#h-ecosystem"><span>Harness families</span><span class="arrow">&rarr;</span></a></li>
+          <li><a href="#h-grep"><span>GREP rules</span><span class="arrow">→</span></a></li>
+          <li><a href="#h-tools"><span>Tool registry</span><span class="arrow">→</span></a></li>
+          <li><a href="#h-packs"><span>Context packs</span><span class="arrow">→</span></a></li>
+          <li><a href="#h-flow"><span>Request flow</span><span class="arrow">→</span></a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <dl class="h-defn">
+      <dt>Why harnesses</dt>
+      <dd>A frontier model alone is not appropriate for legally-adjacent work. DueCare uses purpose-built harnesses to narrow what the model can say, what it can reach for, what leaves the device, what becomes training data, and what the final report can cite.</dd>
+      <dt>What it isn't</dt>
+      <dd>Not a single guardrail product, not a content filter. The harness ecosystem is the program; the model is one component inside it.</dd>
+      <dt>How it composes</dt>
+      <dd>Safety rules, sensitive-data handling, retrieval, tools, graph extraction, training-data polishing, and judges each own a separate job. The UI exposes them as a coherent workflow.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="h-pieces" id="h-ecosystem">
+  <div class="wrap">
+    <h2>Harness families</h2>
+    <p class="lede">The chat harness is only one part of DueCare. The same codebase also has harnesses for private search, knowledge intake, graphing, training, evaluation, and evidence export.</p>
+
+    <div class="h-grid">
+      <article class="h-card">
+        <div class="card-head">
+          <span class="role">Runtime</span>
+          <h3>Content prompt harness</h3>
+        </div>
+        <div class="card-body">
+          <p>Persona, GREP, RAG/context, deterministic tools, optional online search, imports, response traces, and grading hooks around each Gemma 4 response.</p>
+        </div>
+      </article>
+
+      <article class="h-card">
+        <div class="card-head">
+          <span class="role">Privacy</span>
+          <h3>Anonymization and search safety</h3>
+        </div>
+        <div class="card-body">
+          <p>Redacts private facts, generalizes outbound queries, and blocks external search when a safe query cannot be produced.</p>
+        </div>
+      </article>
+
+      <article class="h-card">
+        <div class="card-head">
+          <span class="role">Knowledge</span>
+          <h3>Extraction and corpus intake</h3>
+        </div>
+        <div class="card-body">
+          <p>Turns source bundles, civil-society updates, and local evidence into reviewable knowledge objects before they feed RAG or reports.</p>
+        </div>
+      </article>
+
+      <article class="h-card">
+        <div class="card-head">
+          <span class="role">Research</span>
+          <h3>Graph and entity harness</h3>
+        </div>
+        <div class="card-body">
+          <p>Extracts documents, entities, edges, timeline events, risk signals, locations, and amounts from local research bundles.</p>
+        </div>
+      </article>
+
+      <article class="h-card">
+        <div class="card-head">
+          <span class="role">Training</span>
+          <h3>Synthetic data and fine-tuning</h3>
+        </div>
+        <div class="card-body">
+          <p>Generates and polishes SFT/DPO rows, filters unsafe or uncited content, creates LoRA jobs, saves checkpoints, and reloads adapters.</p>
+        </div>
+      </article>
+
+      <article class="h-card">
+        <div class="card-head">
+          <span class="role">Evaluation</span>
+          <h3>Judge and report harness</h3>
+        </div>
+        <div class="card-body">
+          <p>Combines deterministic rules with a local or external LLM judge, then exports JSON, Markdown, HTML, traces, scores, and activity logs.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="h-pieces">
+  <div class="wrap">
+    <h2>Three pieces of the core content harness</h2>
+    <p class="lede">The prompt-response harness uses these pieces whenever DueCare answers a chat, comparison, or benchmark prompt.</p>
+
+    <div class="h-grid">
+      <article class="h-card" id="h-grep">
+        <div class="card-head">
+          <span class="role">01 · Safety rules</span>
+          <h3>GREP rules</h3>
+        </div>
+        <div class="card-body">
+          <p>Hard, human-readable rules that gate the system. Inputs that ask for prohibited outputs are refused; outputs that violate a rule are caught before return.</p>
+          <ul>
+            <li>No-action rule: never instructs a worker to act on advice</li>
+            <li>No-PII rule: refuses inputs containing direct identifiers</li>
+            <li>Source-required rule: every claim cites a pack section</li>
+          </ul>
+        </div>
+        <div class="card-foot">
+          <a href="/grep-rules">→ /grep-rules</a>
+          <span class="status">Live</span>
+        </div>
+      </article>
+
+      <article class="h-card" id="h-tools">
+        <div class="card-head">
+          <span class="role">02 · Tools</span>
+          <h3>Tool registry</h3>
+        </div>
+        <div class="card-body">
+          <p>The narrow set of functions the model can call when it needs more than the prompt: pack lookup, advisory search, anonymization, verification. Every call is logged and inspectable.</p>
+          <ul>
+            <li>pack.lookup: resolve a section by jurisdiction and version</li>
+            <li>advisory.search: query the index of public laws and advisories</li>
+            <li>anonymize.scrub: strip identifiers before any egress</li>
+          </ul>
+        </div>
+        <div class="card-foot">
+          <a href="/tools">→ /tools</a>
+          <span class="status">Prototype</span>
+        </div>
+      </article>
+
+      <article class="h-card" id="h-packs">
+        <div class="card-head">
+          <span class="role">03 · Context packs</span>
+          <h3>Context packs</h3>
+        </div>
+        <div class="card-body">
+          <p>Versioned, signed bundles of public source material (laws, advisories, embassy notices) scoped to a corridor and frozen at a known date. The pack is what the answer gets cited against.</p>
+          <ul>
+            <li>Public sources only: no proprietary or scraped private data</li>
+            <li>Curator review on every diff before publication</li>
+            <li>Pin a version; reproduce the answer later</li>
+          </ul>
+        </div>
+        <div class="card-foot">
+          <a href="/context">→ /context</a>
+          <span class="status">Prototype</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="h-flow" id="h-flow">
+      <h3>How a request flows through the core content harness</h3>
+      <div class="row">
+        <div class="step">
+          <span class="lbl">Step 1</span>
+          <span class="name">Safety rules</span>
+          <span class="sub">Input is checked against GREP rules. PII or out-of-scope requests are refused before model sees them.</span>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10h14m0 0l-5-5m5 5l-5 5"/></svg></div>
+        <div class="step">
+          <span class="lbl">Step 2</span>
+          <span class="name">Tools</span>
+          <span class="sub">Model decides which tools to call. Each call is mediated, logged, and bounded.</span>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10h14m0 0l-5-5m5 5l-5 5"/></svg></div>
+        <div class="step">
+          <span class="lbl">Step 3</span>
+          <span class="name">Context packs</span>
+          <span class="sub">pack.lookup pulls the relevant signed sections; the model writes against them, not from memory.</span>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10h14m0 0l-5-5m5 5l-5 5"/></svg></div>
+        <div class="step">
+          <span class="lbl">Step 4</span>
+          <span class="name">Output gate</span>
+          <span class="sub">Draft is checked against output rules. Cited, no-action, returned for human review.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include "_footer.html" %}
+</body>
+</html>

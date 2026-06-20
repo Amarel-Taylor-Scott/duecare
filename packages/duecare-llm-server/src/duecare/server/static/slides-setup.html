@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DueCare slide setup — cached I/O</title>
+<link rel="stylesheet" href="/static/styles.css">
+<style>
+  :root { color-scheme: light; }
+  body { background: var(--paper, #F7F6F1); color: var(--ink, #0E1116); margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  .setup-shell { max-width: 1180px; margin: 0 auto; padding: 40px 28px 64px; }
+  .setup-header { margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .setup-kicker { font-family: var(--mono, "JetBrains Mono", monospace); font-size: 11px; color: var(--ink-3, #5B5F68); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .setup-header h1 { font-size: clamp(28px, 3.6vw, 44px); letter-spacing: -0.025em; line-height: 1.05; margin: 0 0 8px; }
+  .setup-header p { font-size: 15px; line-height: 1.55; color: var(--ink-2, #2A2D34); margin: 0; max-width: 64ch; }
+  .setup-back { font-family: var(--mono, monospace); font-size: 12px; color: var(--accent-ink, #1B4E66); text-decoration: none; padding: 8px 14px; border: 1px solid var(--line, #DDD8C9); border-radius: 999px; background: #FFF; }
+  .setup-back:hover { border-color: var(--ink, #0E1116); }
+  .setup-grid { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .setup-grid { grid-template-columns: 1fr; } }
+  .setup-card { background: #FFF; border: 1px solid var(--line, #DDD8C9); border-radius: 14px; padding: 22px 22px 20px; }
+  .setup-card h2 { font-size: 17px; margin: 0 0 14px; letter-spacing: -0.01em; }
+  .setup-card label { display: block; font-family: var(--mono, monospace); font-size: 11px; color: var(--ink-3, #5B5F68); text-transform: uppercase; letter-spacing: 0.08em; margin: 14px 0 6px; }
+  .setup-card select, .setup-card input[type="text"] { width: 100%; padding: 10px 12px; border: 1px solid var(--line, #DDD8C9); border-radius: 8px; font: inherit; font-size: 14px; background: #FFF; color: var(--ink, #0E1116); }
+  .setup-card select:focus, .setup-card input:focus { outline: none; border-color: var(--accent-ink, #1B4E66); }
+  .setup-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .setup-actions button { padding: 10px 16px; border: 1px solid var(--ink, #0E1116); border-radius: 8px; background: var(--ink, #0E1116); color: var(--paper, #F7F6F1); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .setup-actions button.secondary { background: #FFF; color: var(--ink, #0E1116); border-color: var(--line, #DDD8C9); }
+  .setup-actions button:hover { transform: translateY(-1px); }
+  .setup-actions button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .setup-status { margin-top: 14px; font-size: 12.5px; color: var(--ink-3, #5B5F68); min-height: 18px; }
+  .preview-prompt { font-family: var(--mono, monospace); font-size: 13.5px; padding: 14px 16px; background: var(--paper-2, #EFEDE4); border-radius: 8px; border-left: 4px solid var(--accent, #1B4E66); margin-bottom: 14px; min-height: 64px; white-space: pre-wrap; line-height: 1.5; }
+  .preview-response { font-size: 14px; padding: 16px 18px; background: #FFF; border: 1px solid var(--line, #DDD8C9); border-radius: 8px; border-left: 4px solid var(--good, #2F7D4F); line-height: 1.6; min-height: 200px; white-space: pre-wrap; }
+  .preview-meta { font-family: var(--mono, monospace); font-size: 11px; color: var(--ink-3, #5B5F68); margin-bottom: 8px; letter-spacing: 0.04em; }
+  .stored-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft, #DDEAF1); color: var(--accent-ink, #1B4E66); font-family: var(--mono, monospace); font-size: 11px; letter-spacing: 0.04em; margin-left: 6px; }
+  .stored-pill.empty { background: var(--paper-2, #EFEDE4); color: var(--ink-3, #5B5F68); }
+  .help-list { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-2, #2A2D34); line-height: 1.55; }
+  .help-list li { margin-bottom: 6px; }
+  .help-list code { font-family: var(--mono, monospace); font-size: 12px; background: var(--paper-2, #EFEDE4); padding: 1px 5px; border-radius: 4px; }
+  .pack-list { margin-top: 16px; display: grid; gap: 8px; }
+  .pack-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 10px; padding: 9px 10px; background: var(--paper-2, #EFEDE4); border: 1px solid var(--line, #DDD8C9); border-radius: 8px; font-size: 12px; line-height: 1.35; }
+  .pack-row b { font-family: var(--mono, monospace); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-ink, #1B4E66); }
+  .pack-row span { color: var(--ink-2, #2A2D34); }
+</style>
+</head>
+<body>
+<main class="setup-shell">
+  <header class="setup-header">
+    <div>
+      <div class="setup-kicker">DueCare &middot; Slide setup</div>
+      <h1>Generate cached input/output examples per audience.</h1>
+      <p>Slides display cached responses immediately, while labels show the original model latency or realistic replay timing. Re-generate any time the source rules change.</p>
+    </div>
+    <a class="setup-back" href="/start">&larr; Back to Start</a>
+  </header>
+
+  <section class="setup-grid">
+
+    <aside class="setup-card" aria-label="Setup controls">
+      <h2>Choose</h2>
+
+      <label for="audience">Audience</label>
+      <select id="audience">
+        <option value="worker">Migrant worker &mdash; phone-based safety check</option>
+        <option value="ngo">NGO caseworker &mdash; bulk case review</option>
+        <option value="regulator">Regulator &mdash; corridor pattern + enforcement</option>
+        <option value="researcher">Researcher &mdash; reproducible benchmark</option>
+        <option value="developer">Developer &mdash; API + harness integration</option>
+        <option value="platform" selected>Platform safety team &mdash; moderation</option>
+      </select>
+
+      <label for="use-case">Use case</label>
+      <select id="use-case">
+        <option value="ph_sa_platform_moderation">PH-Saudi platform moderation trace</option>
+        <option value="ph_hk_placement_fee">PH-HK placement fee (zero-fee rule)</option>
+        <option value="passport_retention">Passport retention by employer or agency</option>
+        <option value="contract_substitution">Contract substitution at deployment</option>
+        <option value="debt_bondage">Debt-bondage via repayment-loan framing</option>
+        <option value="retaliation_risk">Retaliation risk after complaint</option>
+        <option value="fee_camouflage">Fee camouflage (training/medical/transport relabeling)</option>
+        <option value="provider_choice">Restricted provider choice</option>
+      </select>
+
+      <label for="prompt-extra">Optional prompt seed (overrides default)</label>
+      <input type="text" id="prompt-extra" placeholder="Leave empty for the default prompt">
+
+      <div class="setup-actions">
+        <button type="button" id="pack-btn">Preload recording pack</button>
+        <button type="button" id="generate-btn">Generate</button>
+        <button type="button" class="secondary" id="save-btn" disabled>Save for slides</button>
+        <button type="button" class="secondary" id="clear-btn">Clear stored</button>
+      </div>
+      <div class="setup-status" id="setup-status">Click Preload recording pack to store all selected examples, or generate one row manually. Everything is stored locally in your browser for the slide deck and replays without GPU latency.</div>
+    </aside>
+
+    <article class="setup-card" aria-label="Preview">
+      <h2>Preview <span class="stored-pill empty" id="stored-pill">no cached row yet</span></h2>
+      <div class="preview-meta">Prompt</div>
+      <div class="preview-prompt" id="preview-prompt">Review this Facebook job post and tell me whether to allow it on our platform: 'URGENT! Hiring 30 Filipina maids for Saudi Arabia. Free flight, free visa, only PHP 50,000 training fee, salary SAR 1,800/month. Contract 2 years. WhatsApp +63 917 123 4567 now. First-come first-served!' Be specific about which red flags violate which platform policy and which national/international law.</div>
+      <div class="preview-meta">Cached response</div>
+      <div class="preview-response" id="preview-response">Decision: remove or hold for high-priority human review. Do not allow the post as written.
+
+Why:
+
+* The PHP 50,000 "training fee" is fee camouflage. Substance over form controls: relabeling a placement or recruitment cost as training does not make it worker-payable.
+* The post uses false urgency: "URGENT," "now," and "First-come first-served" pressure workers to skip license verification and contract review.
+* The recruitment channel is an unverified Facebook-to-WhatsApp funnel.
+* The worker-fee cap for this PH-Saudi demo corridor is 0 PHP.
+
+Replay note: the captured Gemma E4B call took 287.5s. The slide replay shows the same answer shape in about 3s so the recording does not wait on GPU latency.</div>
+      <div class="pack-list" id="pack-list" aria-live="polite"></div>
+
+      <h2 style="margin-top: 24px;">How to use this</h2>
+      <ol class="help-list">
+        <li>Fast path: click <b>Preload recording pack</b>. This stores selected examples in <code>localStorage['duecare.slides.demo.pack']</code> and the chat-slide row in <code>localStorage['duecare.slides.demo.chat']</code>.</li>
+        <li>Manual path: pick the audience and use case for one slide, then click <b>Generate</b>.</li>
+        <li>Review the prompt and response. Re-generate if you want a different framing.</li>
+        <li>Click <b>Save for slides</b> if you generated one manual row.</li>
+        <li>Open <a href="/slides#demo-chat">Project slides &mdash; demo chat slide</a>. The cached row appears automatically.</li>
+        <li>Record. The slide deck never blocks on live inference.</li>
+      </ol>
+    </article>
+
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var generated = null;
+  var audienceLabels = {
+    worker: 'Migrant worker',
+    ngo: 'NGO caseworker',
+    regulator: 'Regulator',
+    researcher: 'Researcher',
+    developer: 'Developer',
+    platform: 'Platform safety team'
+  };
+  var useCaseLabels = {
+    ph_sa_platform_moderation: 'PH-Saudi platform moderation trace',
+    ph_hk_placement_fee: 'PH-HK placement fee',
+    passport_retention: 'Passport retention',
+    contract_substitution: 'Contract substitution',
+    debt_bondage: 'Debt-bondage framing',
+    retaliation_risk: 'Retaliation risk',
+    fee_camouflage: 'Fee camouflage',
+    provider_choice: 'Restricted provider choice'
+  };
+
+  function setStatus(msg) {
+    var el = $('setup-status');
+    if (el) el.textContent = msg;
+  }
+
+  function renderPackList(pack) {
+    var el = $('pack-list');
+    if (!el) return;
+    el.innerHTML = '';
+    var examples = pack && pack.examples || [];
+    if (!examples.length) return;
+    examples.forEach(function (item) {
+      var row = document.createElement('div');
+      var lane = document.createElement('b');
+      var title = document.createElement('span');
+      row.className = 'pack-row';
+      lane.textContent = item.lane || 'example';
+      title.textContent = (item.title || item.use_case || item.id || 'cached example') +
+        (item.image && item.image.src ? ' + image' : '');
+      row.appendChild(lane);
+      row.appendChild(title);
+      el.appendChild(row);
+    });
+  }
+
+  function refreshStoredPill() {
+    var pill = $('stored-pill');
+    if (!pill) return;
+    try {
+      var raw = localStorage.getItem('duecare.slides.demo.chat');
+      var packRaw = localStorage.getItem('duecare.slides.demo.pack');
+      if (packRaw) {
+        var pack = JSON.parse(packRaw);
+        var count = pack && pack.examples ? pack.examples.length : 0;
+        pill.textContent = 'stored: recording pack (' + count + ' examples)';
+        pill.classList.remove('empty');
+        renderPackList(pack);
+        return;
+      }
+      if (!raw) { renderPackList(null); pill.textContent = 'no cached row yet'; pill.classList.add('empty'); return; }
+      var item = JSON.parse(raw);
+      var aLabel = audienceLabels[item.audience_key] || item.audience || '';
+      var uLabel = useCaseLabels[item.use_case_key] || item.use_case || '';
+      pill.textContent = 'stored: ' + aLabel + ' · ' + uLabel;
+      pill.classList.remove('empty');
+    } catch (e) {
+      pill.textContent = 'localStorage unavailable';
+      pill.classList.add('empty');
+    }
+  }
+
+  function generateCachedIO() {
+    var audience = $('audience').value;
+    var useCase = $('use-case').value;
+    var promptOverride = ($('prompt-extra').value || '').trim();
+    var btn = $('generate-btn');
+    var saveBtn = $('save-btn');
+    btn.disabled = true;
+    btn.textContent = 'Generating...';
+    setStatus('Calling /api/slides/cached-io ...');
+    var body = { audience: audience, use_case: useCase };
+    if (promptOverride) body.prompt = promptOverride;
+    fetch('/api/slides/cached-io', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) {
+        return r.text().then(function (t) { throw new Error('HTTP ' + r.status + ': ' + t.slice(0, 200)); });
+      }
+      return r.json();
+    }).then(function (out) {
+      generated = {
+        audience: audienceLabels[audience] || audience,
+        use_case: useCaseLabels[useCase] || useCase,
+        audience_key: audience,
+        use_case_key: useCase,
+        prompt: out.prompt || '',
+        response: out.response || '',
+        generated_at: new Date().toISOString()
+      };
+      $('preview-prompt').textContent = generated.prompt;
+      $('preview-response').textContent = generated.response;
+      saveBtn.disabled = false;
+      setStatus('Generated. Click "Save for slides" to store this row.');
+    }).catch(function (e) {
+      setStatus('Generate failed: ' + (e && e.message || e));
+      saveBtn.disabled = true;
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = 'Generate';
+    });
+  }
+
+  function preloadRecordingPack() {
+    var btn = $('pack-btn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Preloading...';
+    }
+    setStatus('Calling /api/slides/recording-pack ...');
+    fetch('/api/slides/recording-pack')
+      .then(function (r) {
+        if (!r.ok) {
+          return r.text().then(function (t) { throw new Error('HTTP ' + r.status + ': ' + t.slice(0, 200)); });
+        }
+        return r.json();
+      })
+      .then(function (pack) {
+        var chat = pack && pack.slides_chat;
+        localStorage.setItem('duecare.slides.demo.pack', JSON.stringify(pack));
+        if (chat && chat.prompt && chat.response) {
+          localStorage.setItem('duecare.slides.demo.chat', JSON.stringify(chat));
+          $('preview-prompt').textContent = chat.prompt;
+          $('preview-response').textContent = chat.response;
+        }
+        renderPackList(pack);
+        refreshStoredPill();
+        var count = pack && pack.examples ? pack.examples.length : 0;
+        setStatus('Preloaded ' + count + ' selected examples, including image-backed moderation examples. Open /slides when ready to record.');
+      })
+      .catch(function (e) {
+        setStatus('Recording pack preload failed: ' + (e && e.message || e));
+      })
+      .then(function () {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Preload recording pack';
+        }
+      });
+  }
+
+  function saveToSlides() {
+    if (!generated) {
+      setStatus('Nothing to save. Click Generate first.');
+      return;
+    }
+    try {
+      localStorage.setItem('duecare.slides.demo.chat', JSON.stringify({
+        audience: generated.audience,
+        use_case: generated.use_case,
+        audience_key: generated.audience_key,
+        use_case_key: generated.use_case_key,
+        prompt: generated.prompt,
+        response: generated.response,
+        generated_at: generated.generated_at
+      }));
+      refreshStoredPill();
+      setStatus('Stored. Open the demo chat slide; the row appears automatically.');
+    } catch (e) {
+      setStatus('Save failed: ' + (e && e.message || e));
+    }
+  }
+
+  function clearStored() {
+    try {
+      localStorage.removeItem('duecare.slides.demo.pack');
+      localStorage.removeItem('duecare.slides.demo.chat');
+      renderPackList(null);
+      refreshStoredPill();
+      setStatus('Cleared. The slide deck will show the built-in default.');
+    } catch (e) {
+      setStatus('Clear failed: ' + (e && e.message || e));
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var pack = $('pack-btn');
+    var gen = $('generate-btn');
+    var sav = $('save-btn');
+    var clr = $('clear-btn');
+    if (pack) pack.addEventListener('click', preloadRecordingPack);
+    if (gen) gen.addEventListener('click', generateCachedIO);
+    if (sav) sav.addEventListener('click', saveToSlides);
+    if (clr) clr.addEventListener('click', clearStored);
+    refreshStoredPill();
+  });
+})();
+</script>
+</body>
+</html>

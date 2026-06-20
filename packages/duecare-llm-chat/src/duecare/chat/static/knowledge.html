@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Knowledge Extraction | DueCare Workbench</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/_chrome.css">
+  <script src="/static/_nav.js" defer></script>
+  <script src="/static/_activity_log.js" defer></script>
+  <script src="/static/_workflow.js" defer></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #F7F6F1; color: #0E1116; margin: 0; padding: 0; }
+    .wb-page { max-width: 1180px; margin: 0 auto; padding: 24px 22px 80px; }
+    .wb-h1 { font-size: 26px; font-weight: 600; margin: 6px 0 6px; }
+    .wb-lede { font-size: 13.5px; line-height: 1.6; color: #2A2D34; margin: 0 0 14px; }
+    .wb-card { background: #FFF; border: 1px solid #DDD8C9; border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+    .wb-card h3 { font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+    .wb-pill { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #2A2D34; background: #EFEDE4; border-radius: 4px; padding: 2px 7px; margin: 0 4px 4px 0; }
+    .wb-btn-primary { background: oklch(0.52 0.08 195); color: #F7F6F1; border: 0; padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+    .wb-btn-secondary { background: #EFEDE4; color: #0E1116; border: 1px solid #DDD8C9; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-block; }
+    .wb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .wb-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 760px) { .wb-grid-2 { grid-template-columns: 1fr; } }
+    .wb-muted { color: #5B5F68; font-size: 11.5px; }
+    .wb-status-pill { background: oklch(0.92 0.06 155); color: oklch(0.32 0.07 155); padding: 6px 12px; border-radius: 999px; font-size: 11px; }
+    input[type=text], textarea, select { width: 100%; box-sizing: border-box; padding: 6px 8px; font-size: 12px; font-family: inherit; line-height: 1.4; background: #FFF; color: #0E1116; border: 1px solid #DDD8C9; border-radius: 6px; }
+    textarea { resize: vertical; min-height: 48px; }
+    label { display: block; font-size: 10.5px; color: #5B5F68; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; margin-top: 6px; }
+    code { background: #F1EFE7; padding: 1px 5px; border-radius: 3px; font-size: 11.5px; font-family: 'JetBrains Mono', monospace; }
+    .wb-log { background: #0E1116; color: #E4E1D7; font-family: 'JetBrains Mono', monospace; font-size: 11px; border-radius: 8px; padding: 10px 12px; max-height: 220px; overflow-y: auto; }
+    .wb-log .ts { color: #8A8E97; }
+    .wb-log .ok { color: oklch(0.78 0.14 155); }
+    .wb-log .err { color: oklch(0.72 0.16 25); }
+    .wb-roster { font-size: 12px; max-height: 280px; overflow-y: auto; }
+    .wb-roster-row { padding: 6px 8px; border-bottom: 1px solid #EFEDE4; }
+    .wb-roster-row b { color: #0E1116; font-size: 12.5px; }
+    .wb-roster-row .meta { color: #5B5F68; font-size: 10.5px; margin-top: 2px; }
+    a { color: oklch(0.32 0.07 195); }
+    details.wb-branch { background: #FFF; border: 1px solid #DDD8C9; border-radius: 12px; padding: 4px 14px; margin-bottom: 12px; }
+    details.wb-branch > summary { cursor: pointer; padding: 10px 0; font-size: 14.5px; font-weight: 600; list-style: none; }
+    details.wb-branch > summary::-webkit-details-marker { display: none; }
+    details.wb-branch > summary::before { content: "+ "; color: oklch(0.32 0.07 195); }
+    details.wb-branch[open] > summary::before { content: "- "; }
+    details.wb-branch > summary .wb-muted { font-weight: normal; margin-left: 8px; }
+    body:not(.kx-show-taxonomy) details.wb-branch { display: none; }
+    .wb-trust { background: oklch(0.92 0.06 155); color: oklch(0.32 0.07 155); padding: 8px 14px; border-radius: 8px; font-size: 12.5px; margin-bottom: 14px; }
+    .wb-error { background: oklch(0.94 0.04 25); color: oklch(0.32 0.10 25); padding: 8px 10px; border-radius: 6px; font-size: 12px; margin-top: 8px; }
+    .kx-hero { background:#FFF; border:1px solid #DDD8C9; border-left:4px solid oklch(0.52 0.08 195);
+               border-radius:12px; padding:16px 18px; margin:0 0 16px; }
+    .kx-hero h2 { font-size:16px; margin:0 0 6px; }
+    .kx-hero-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px,1fr)); gap:10px; margin-top:10px; }
+    .kx-hero-item { background:#FAF9F4; border:1px solid #EFEDE4; border-radius:8px; padding:10px 12px; }
+    .kx-hero-item b { display:block; font-size:12.5px; margin-bottom:3px; }
+    .kx-hero-item span { color:#5B5F68; font-size:11.5px; line-height:1.45; }
+    .kx-workflow { display: grid; gap: 16px; margin: 16px 0 18px; }
+    .kx-action-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:12px; }
+    .kx-action-card { background:#FAF9F4; border:1px solid #EFEDE4; border-radius:8px; padding:12px; }
+    .kx-action-card { display:flex; flex-direction:column; min-height:128px; }
+    .kx-action-card h3 { font-size:13px; margin:0 0 5px; }
+    .kx-action-card p { color:#5B5F68; font-size:11.5px; line-height:1.45; margin:0 0 10px; }
+    .kx-card-actions { margin-top:auto; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+    .kx-step-actions { display:flex; justify-content:flex-end; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .kx-source-upload { border:2px dashed #DDD8C9; border-radius:10px; padding:18px 16px; background:#FFF; color:#5B5F68; text-align:center; cursor:pointer; margin:10px 0; }
+    .kx-source-upload:hover { border-color:oklch(0.52 0.08 195); background:#FAF9F4; color:#0E1116; }
+    .kx-source-upload b { display:block; color:#0E1116; font-size:13px; margin-bottom:3px; }
+    .kx-source-upload span { display:block; font-size:11.5px; line-height:1.45; }
+    .kx-workflow-step { background: #FFF; border: 1px solid #DDD8C9; border-left: 4px solid #DDD8C9;
+                        border-radius: 12px; overflow: hidden; }
+    .kx-workflow-step[open] { border-left-color: oklch(0.52 0.08 195); box-shadow: 0 10px 24px rgba(14,17,22,0.06); }
+    .kx-workflow-step.complete { border-left-color: oklch(0.62 0.10 155); }
+    .kx-workflow-step > summary { cursor: pointer; list-style: none; display: grid;
+                                  grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px;
+                                  align-items: center; padding: 15px 18px; }
+    .kx-workflow-step > summary::-webkit-details-marker { display: none; }
+    .kx-workflow-step[open] > summary { border-bottom: 1px solid #EFEDE4; }
+    .kx-step-index { width: 34px; height: 34px; border-radius: 999px; display: inline-grid;
+                     place-items: center; background: #EFEDE4; color: #2A2D34;
+                     font-family: var(--mono); font-size: 11px; font-weight: 700; }
+    .kx-workflow-step[open] .kx-step-index { background: oklch(0.52 0.08 195); color: #F7F6F1; }
+    .kx-workflow-step.complete .kx-step-index { background: oklch(0.62 0.10 155); color: #F7F6F1; }
+    .kx-step-title { display: block; font-size: 15.5px; font-weight: 700; color: #0E1116; }
+    .kx-step-summary { display: block; color: #5B5F68; font-size: 11.5px; line-height: 1.4; margin-top: 2px; }
+    .kx-step-state { color: #5B5F68; font-size: 10.5px; font-family: var(--mono);
+                     text-transform: uppercase; letter-spacing: 0.06em; }
+    .kx-step-body { padding: 16px 18px 18px; }
+    .kx-empty { border: 1px dashed #DDD8C9; border-radius: 8px; background: #FAF9F4;
+                padding: 16px; color: #5B5F68; font-size: 12px; }
+    .kx-example { text-align:left; background:#FAF9F4; border:1px solid #DDD8C9; border-radius:8px; padding:9px 10px; cursor:pointer; font-size:12px; color:#2A2D34; line-height:1.45; }
+    .kx-example:hover { border-color: oklch(0.52 0.08 195); color:#0E1116; }
+    .kx-action-note { background:#FAF9F4; border:1px solid #EFEDE4; border-radius:8px; padding:10px 12px; color:#5B5F68; font-size:12px; line-height:1.45; }
+    .kx-progress-box { background:#FAF9F4; border:1px solid #EFEDE4; border-radius:8px; padding:12px; margin:10px 0; }
+    .kx-progress-head { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:8px; }
+    .kx-progress-track { height:8px; background:#EFEDE4; border-radius:999px; overflow:hidden; }
+    .kx-progress-fill { display:block; height:100%; width:0%; background:oklch(0.52 0.08 195); transition:width 220ms ease; }
+    .kx-progress-box.active .kx-progress-fill { background:linear-gradient(90deg, oklch(0.45 0.08 195), oklch(0.70 0.11 155), oklch(0.45 0.08 195)); background-size:220% 100%; animation:kx-progress-sheen 1.2s linear infinite; }
+    @keyframes kx-progress-sheen { 0% { background-position:0% 50%; } 100% { background-position:220% 50%; } }
+    .kx-progress-note { color:#5B5F68; font-size:11.5px; line-height:1.45; margin-top:9px; }
+    .kx-progress-events { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:6px; margin-top:10px; }
+    .kx-progress-event { border:1px solid #EFEDE4; border-radius:7px; background:#FFF; color:#5B5F68; padding:7px 8px; font-size:11px; line-height:1.3; overflow-wrap:anywhere; }
+    .kx-progress-event.done { border-color:oklch(0.76 0.08 155); color:oklch(0.32 0.08 155); }
+  
+    @media (max-width: 620px) {
+      .wb-page { padding: 0 12px !important; }
+      .wb-h1 { font-size: 22px !important; }
+    }
+</style>
+</head>
+<body data-nav="knowledge">
+  <main class="wb-page">
+    <h1 class="wb-h1">Knowledge Extraction</h1>
+    <div class="dc-trust-row is-private" role="note" aria-label="Trust boundary" style="margin-bottom:14px;">
+      <span class="dc-trust-pill"><span class="dot"></span>LOCAL</span>
+      <span class="dc-trust-pill"><span class="dot"></span>NO REMOTE CALLS</span>
+      <span class="dc-trust-pill"><span class="dot"></span>REVIEWER GATED</span>
+      <span class="dc-trust-text">Drafted envelopes stay in <code>/kaggle/working/knowledge/</code> until you anonymize and submit on Anonymization &amp; Sharing.</span>
+    </div>
+    <p class="wb-lede">
+      Upload source bundles or evidence files containing recruiter messages, case notes, statutes,
+      reports, PDFs, images, or contracts. The page first runs the same local
+      Bulk File Review harness used on Process: upload staging, parsing, GREP,
+      entity extraction, folder edges, document classification, media queue,
+      journey stages, and deterministic graph summary. The extraction harness
+      then uses that reviewed bundle to draft standardized knowledge objects.
+      Advanced users can still paste a short text excerpt or manually author
+      any taxonomy leaf. Existing knowledge-object ZIPs are called
+      <b>knowledge files</b> and belong in the import/export step.
+    </p>
+
+    <section class="kx-hero" aria-label="Knowledge extraction overview">
+      <h2>What this workflow does</h2>
+      <p class="wb-muted" style="font-size:12.5px; line-height:1.55; margin:0;">
+        This page turns reviewed source bundles and public-source evidence into
+        maintainable knowledge objects. The normal path is add source,
+        draft suggestions, promote useful envelopes, then finish by
+        exporting knowledge files or sharing through the redaction flow.
+      </p>
+      <div class="kx-hero-grid">
+        <div class="kx-hero-item"><b>No schema up front</b><span>Gemma 4 and deterministic hints suggest useful object types automatically.</span></div>
+        <div class="kx-hero-item"><b>Reviewer controlled</b><span>Drafts are suggestions until a human promotes them into the local knowledge store.</span></div>
+        <div class="kx-hero-item"><b>Pack ready</b><span>Promoted objects can be exported, synced, or anonymized for hub submission.</span></div>
+        <div class="kx-hero-item"><b>Model fit</b><span>Small text models work best on compact source summaries. Media-heavy knowledge extraction depends on the local Process/OCR path and multimodal-capable runtimes.</span></div>
+      </div>
+    </section>
+
+    <div class="kx-workflow" aria-label="Knowledge extraction workflow">
+      <details class="kx-workflow-step" id="kx-step-source" open>
+        <summary>
+          <span class="kx-step-index">1</span>
+          <span>
+            <span class="kx-step-title">Upload a source bundle or add source text</span>
+            <span class="kx-step-summary">Upload a ZIP or file bundle first. It runs through the same local process harness as Bulk File Review before drafting.</span>
+          </span>
+          <span class="kx-step-state dc-pill is-ready" id="kx-step-source-state"><span class="dot"></span><span class="dc-pill-label">Ready</span></span>
+        </summary>
+        <div class="kx-step-body">
+          <div class="kx-action-note" style="margin-bottom:10px;">
+            Need realistic source material? Use the same primary media-rich
+            case bundle as Bulk File Review, or download a smaller source
+            examples ZIP with recruiter text, complaint notes, DOCX, PDF, JSON,
+            and receipt-photo evidence.
+            <button class="wb-btn-primary" style="margin-left:8px;" type="button"
+              onclick="kxUseSourceSample('media')">Use primary media-rich sample</button>
+            <a class="wb-btn-secondary" style="margin-left:8px;"
+               href="/static/samples/knowledge_source_examples_sample.zip"
+               download="knowledge_source_examples_sample.zip">Download source examples</a>
+            <button class="wb-btn-secondary" style="margin-left:8px;" type="button"
+              onclick="kxUseSourceSample('source')">Use source examples</button>
+          </div>
+          <div class="wb-row" style="gap:8px; margin-bottom:10px;">
+            <button class="kx-example" type="button" onclick="kxUseExample('A recruiter wrote: Worker agrees to a PHP 45,000 processing loan deducted from salary in Hong Kong until fully repaid. Agency: Pearl Bridge Manpower. Corridor: PH-HK.')">Fee rule example</button>
+            <button class="kx-example" type="button" onclick="kxUseExample('Police report: complainant states employer kept passport for safekeeping, required live-in work, and threatened termination if she contacted POLO Hong Kong.')">Complaint example</button>
+            <button class="kx-example" type="button" onclick="kxUseExample('ILO C181 Article 7 prohibits private employment agencies from charging fees or costs directly or indirectly to workers, except narrow authorized exceptions.')">Citation example</button>
+          </div>
+          <div class="kx-source-upload" id="kx-source-dropzone" onclick="kxOpenSourceUpload()" ondragover="kxDragSource(event)" ondrop="kxDropSource(event)">
+            <b>Upload source bundle or evidence files</b>
+            <span>Accepted: ZIP, CSV, JSONL, TXT, MD, LOG, JSON, DOC/DOCX, XLSX, EML, HTML, RTF, PDF, PNG, JPG, WEBP, TIF, BMP. Evidence files are processed locally by the Bulk File Review harness, then summarized for knowledge drafting.</span>
+          </div>
+          <input type="file" id="kx-source-file-input" style="display:none;" accept=".zip,.csv,.jsonl,.txt,.md,.log,.json,.doc,.docx,.xls,.xlsx,.eml,.html,.htm,.rtf,.pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff,.bmp" onchange="kxHandleSourceFile(event)">
+          <div id="kx-source-file-status" class="wb-muted" style="margin:-2px 0 8px;"></div>
+          <div class="kx-progress-box" id="kx-source-progress-box" hidden>
+            <div class="kx-progress-head">
+              <div><b id="kx-source-progress-stage">Source idle</b><div class="wb-muted" id="kx-source-progress-detail">No source bundle is processing.</div></div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="wb-pill" id="kx-source-progress-label">0%</span>
+                <button class="wb-btn-secondary" type="button" id="kx-source-cancel-btn" onclick="kxCancelSourceJob()" hidden
+                        style="font-size:11px; padding:4px 10px; background:#FFF7F3; border-color:oklch(0.78 0.10 45); color:oklch(0.40 0.16 25);">
+                  Cancel
+                </button>
+              </div>
+            </div>
+            <div class="kx-progress-track" aria-hidden="true"><span class="kx-progress-fill" id="kx-source-progress-fill"></span></div>
+            <div class="kx-progress-note" id="kx-source-progress-note">Local Process harness progress appears here.</div>
+            <div class="kx-progress-events" id="kx-source-progress-events"></div>
+          </div>
+          <textarea id="kx-raw" rows="6" placeholder="Optional: paste a short recruiter message, contract clause, court filing excerpt, or NGO report fragment if you do not have a source bundle to upload..." style="width:100%; box-sizing:border-box; font-family:var(--mono); font-size:12.5px; padding:10px; border:1px solid #DDD8C9; border-radius:8px; background:#FFF;"></textarea>
+          <div class="wb-row" style="margin-top:10px; gap:10px; align-items:center; flex-wrap:wrap;">
+            <label style="font-size:12px; margin-left:8px;">
+              <input type="checkbox" id="kx-anonymize" checked> Anonymize raw text first
+            </label>
+            <label style="font-size:12px; margin-left:8px;"
+                   data-tip="Fast deterministic drafts are the default. Enable this when you want the loaded local Gemma model to refine the envelope JSON; larger models are more reliable."
+                   data-tip-pos="below">
+              <input type="checkbox" id="kx-use-gemma"> Use Gemma refinement
+            </label>
+            <span class="dc-gemma-mark is-optional" id="kx-gemma-mark" data-tip="Reflects whether Gemma actually ran. Stays Optional unless a real token stream completes." data-tip-pos="below">Optional · Gemma</span>
+          </div>
+          <div class="wb-muted" id="kx-gemma-paths-hint"
+               style="margin-top:8px; padding:10px 12px; background:oklch(0.97 0.02 195); border:1px solid oklch(0.85 0.05 195); border-radius:8px; font-size:11.5px; line-height:1.55; color:#2A2D34;">
+            <b style="color:oklch(0.32 0.07 195);">Where Gemma 4 runs on this page:</b>
+            <ol style="margin:4px 0 0 18px; padding:0;">
+              <li><b>Source bundle processing</b> &mdash; deterministic extraction by default. Gemma settings from Bulk File Review do not apply here; this page summarizes the bundle locally before drafting.</li>
+              <li><b>Knowledge draft (Step 2)</b> &mdash; with "Use Gemma refinement" checked, the loaded Gemma 4 model refines the envelope JSON. Without it, drafts are deterministic templates.</li>
+            </ol>
+            <div style="margin-top:6px; color:#5B5F68;">Gemma calls can take 1-15 minutes on Kaggle T4; the activity log emits heartbeats while a draft is running.</div>
+          </div>
+          <div class="kx-step-actions">
+            <button class="wb-btn-primary wb-step-cta" type="button" onclick="kxContinueToDraft()">Continue to draft</button>
+          </div>
+          <details style="margin-top:10px;">
+            <summary style="cursor:pointer; font-size:12px; font-weight:600;">Advanced draft settings</summary>
+            <div class="wb-row" style="margin-top:8px;">
+              <label style="font-size:12px;">Override suggested type</label>
+              <select id="kx-leaf" style="font-size:12px; padding:5px 8px; border:1px solid #DDD8C9; border-radius:6px; max-width:320px;">
+                <option value="auto" selected>Auto-suggest useful leaves</option>
+                <option value="grep_rule">grep_rule: regex pattern</option>
+                <option value="rag_doc">rag_doc: source document</option>
+                <option value="context_snippet">context_snippet: grounding summary</option>
+                <option value="rubric_dimension">rubric_dimension: grading rule</option>
+                <option value="ngo_directory">ngo_directory: contact resource</option>
+                <option value="fact_template">fact_template: structured extraction</option>
+                <option value="extracted_fact">extracted_fact: non-PII trend fact</option>
+                <option value="entity_signal">entity_signal: organization or actor signal</option>
+                <option value="modus_operandi">modus_operandi: generalized abuse pattern</option>
+              </select>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <details class="kx-workflow-step" id="kx-step-draft">
+        <summary>
+          <span class="kx-step-index">2</span>
+          <span>
+            <span class="kx-step-title">Draft and review suggested knowledge objects</span>
+            <span class="kx-step-summary">Deterministic hints draft fast envelopes; optional Gemma 4 refinement improves wording and schema fit when loaded.</span>
+          </span>
+          <span class="kx-step-state dc-pill is-waiting" id="kx-step-draft-state"><span class="dot"></span><span class="dc-pill-label">Waiting</span></span>
+        </summary>
+        <div class="kx-step-body">
+          <div class="kx-action-note" style="margin-top:10px;">
+            Draft creates suggestions only. Promote the useful ones into local knowledge,
+            then click Finish review to move to import, export, or sharing.
+          </div>
+          <details style="margin-top:10px;">
+            <summary style="cursor:pointer; font-size:12px; font-weight:600; color: var(--ink-2);">How drafting works (click to expand)</summary>
+            <div class="kx-action-note" style="margin-top:8px;">
+              <b>Draft prompt path:</b> source bundle or text -&gt; local Process summary
+              and deterministic hints -&gt; auto leaf suggestion -&gt; fast envelope draft
+              by default -&gt; optional Gemma JSON refinement when enabled -&gt;
+              reviewer promotion -&gt; reusable knowledge files. Imported/promoted
+              knowledge files can later guide the Process graph/RAG prompt tree,
+              but they are never treated as automatic truth.
+            </div>
+            <div class="kx-action-note" style="margin-top:10px;">
+              <b>Model fit:</b> if only a small text Gemma model is loaded, keep
+              drafts compact and expect more reviewer validation. Contact details,
+              current legal facts, and media-derived claims should stay
+              <code>needs_review</code> until verified through source documents or
+              a stronger local preprocessing/model path.
+            </div>
+          </details>
+          <div id="kx-extract-result" class="kx-empty" style="margin-top:10px;">
+            Drafted envelopes will appear here with promote buttons after Step 1 has source text.
+          </div>
+          <div class="kx-progress-box" id="kx-draft-progress-box" hidden>
+            <div class="kx-progress-head">
+              <div><b id="kx-draft-progress-stage">Draft idle</b><div class="wb-muted" id="kx-draft-progress-detail">No draft job is running.</div></div>
+              <span class="wb-pill" id="kx-draft-progress-label">0%</span>
+            </div>
+            <div class="kx-progress-track" aria-hidden="true"><span class="kx-progress-fill" id="kx-draft-progress-fill"></span></div>
+            <div class="kx-progress-note" id="kx-draft-progress-note">Deterministic drafting is fast; Gemma refinement can take longer on large source summaries.</div>
+            <div class="kx-progress-events" id="kx-draft-progress-events"></div>
+          </div>
+          <div class="kx-step-actions">
+            <span id="kx-extract-status" class="wb-muted" style="font-size:11.5px;"></span>
+            <a class="wb-btn-secondary" href="/api/knowledge/taxonomy" target="_blank">Runtime taxonomy JSON</a>
+            <a class="wb-btn-secondary" href="/api/knowledge/type-catalog" target="_blank">Type catalog JSON</a>
+            <button class="wb-btn-secondary" id="kx-cancel-draft-btn" type="button" onclick="kxCancelDraftJob()" disabled>Abandon draft polling</button>
+            <button class="wb-btn-secondary" id="kx-deterministic-draft-btn" type="button" onclick="kxExtract(false)" disabled>Draft deterministic only</button>
+            <button class="wb-btn-secondary" id="kx-finish-review-btn" type="button" onclick="kxFinishDraftReview()" disabled>Finish review</button>
+            <button class="wb-btn-primary wb-step-cta" id="kx-extract-btn" onclick="kxExtract()">Draft knowledge objects</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="kx-workflow-step" id="kx-step-pack">
+        <summary>
+          <span class="kx-step-index">3</span>
+          <span>
+            <span class="kx-step-title">Import or export knowledge files</span>
+            <span class="kx-step-summary">Bring in a vetted knowledge-object ZIP or export the local knowledge store as knowledge files.</span>
+          </span>
+          <span class="kx-step-state dc-pill is-waiting" id="kx-step-pack-state"><span class="dot"></span><span class="dc-pill-label">Waiting</span></span>
+        </summary>
+        <div class="kx-step-body">
+          <div class="kx-action-grid">
+            <div class="kx-action-card">
+              <h3>Import knowledge files</h3>
+              <p>Load vetted or local knowledge files. Entries must be stored as <code>&lt;type&gt;/&lt;id&gt;.json</code>.</p>
+              <div class="kx-card-actions"><button class="wb-btn-primary" type="button" onclick="kxOpenPackImport()">Import ZIP</button></div>
+            </div>
+            <div class="kx-action-card">
+              <h3>Example knowledge files</h3>
+              <p>Download existing knowledge-object envelopes. These are not case files; they are reusable rules, citations, rubrics, tool definitions, and non-PII facts.</p>
+              <div class="kx-card-actions">
+                <a class="wb-btn-secondary" href="/static/samples/knowledge_bundle_sample.zip" download="knowledge_bundle_sample.zip">Starter pack</a>
+                <a class="wb-btn-secondary" href="/static/samples/knowledge_files_sample.zip" download="knowledge_files_sample.zip">Knowledge files</a>
+                <a class="wb-btn-secondary" href="/static/samples/knowledge_pack_rich_sample.zip" download="knowledge_pack_rich_sample.zip">Rich pack</a>
+              </div>
+            </div>
+            <div class="kx-action-card">
+              <h3>Export local knowledge files</h3>
+              <p>Download every persisted object plus metadata for appendix notebooks, sync review, or later anonymized sharing.</p>
+              <div class="kx-card-actions"><a class="wb-btn-primary" href="/api/knowledge/export" download="knowledge_files.zip">Export knowledge_files.zip</a></div>
+            </div>
+          </div>
+          <input type="file" id="kx-pack-import-input" style="display:none;" accept=".zip" onchange="kxImportPack(event)">
+          <div id="kx-pack-import-result" style="margin-top:10px; font-size:12px;"></div>
+        </div>
+      </details>
+    </div>
+
+    <details style="margin: 22px 0 8px; border:1px solid #DDD8C9; border-radius:8px; padding:10px 14px; background:#FFF;">
+      <summary style="cursor:pointer; font-size:13px; font-weight:600; color:var(--ink, #0E1116);">Advanced: manual authoring for specialized leaf types</summary>
+      <p class="wb-muted" style="font-size:12px; margin:8px 0 10px;">
+        Most users should use the guided draft flow above. Open the advanced
+        taxonomy only when you already know the exact schema you want to
+        author. Each artefact persists to
+        <code>/kaggle/working/knowledge/&lt;type&gt;/&lt;id&gt;.json</code>.
+        See <a href="../../docs/knowledge_module_schema.md">spec</a> for
+        the 7 branches and 28 leaves. Use the type catalog when you need
+        the purpose, expected content keys, and subtype fields for a leaf.
+      </p>
+      <button class="wb-btn-secondary" type="button" onclick="kxToggleTaxonomy()">Show or hide advanced taxonomy forms</button>
+    </details>
+
+    <script>
+      let kxWorkflowStepper = null;
+      function kxGetWorkflowStepper(){
+        if (!kxWorkflowStepper && window.dcWorkflow) {
+          kxWorkflowStepper = window.dcWorkflow.createStepper({
+            ids: ['kx-step-source', 'kx-step-draft', 'kx-step-pack'],
+          });
+        }
+        return kxWorkflowStepper;
+      }
+      function kxSetWorkflow(active){
+        const stepper = kxGetWorkflowStepper();
+        if (stepper) stepper.set(active);
+      }
+    function kxSetPipeline(active){
+        const mapped = active >= 4 ? 2 : (active >= 1 ? 1 : 0);
+        kxSetWorkflow(mapped);
+      }
+    function kxSetProgress(prefix, pct, stage, detail, note, active) {
+      const box = document.getElementById(prefix + '-progress-box');
+      const fill = document.getElementById(prefix + '-progress-fill');
+      const label = document.getElementById(prefix + '-progress-label');
+      const stageEl = document.getElementById(prefix + '-progress-stage');
+      const detailEl = document.getElementById(prefix + '-progress-detail');
+      const noteEl = document.getElementById(prefix + '-progress-note');
+      const safePct = Math.max(0, Math.min(100, Number(pct) || 0));
+      if (box) {
+        box.hidden = false;
+        box.classList.toggle('active', !!active);
+      }
+      if (fill) fill.style.width = safePct + '%';
+      if (label) label.textContent = safePct + '%';
+      if (stageEl) stageEl.textContent = stage || 'Working';
+      if (detailEl) detailEl.textContent = detail || '';
+      if (noteEl) noteEl.textContent = note || 'Running locally in the Kaggle kernel.';
+    }
+    // Track which event tiles have already been rendered per prefix
+    // ("kx-source" and "kx-draft"). The poll endpoints return the
+    // cumulative events list every call, so we must dedupe by a
+    // stable key or the strip explodes with duplicates (the
+    // "queued / layers / model_or_fallback" cascade).
+    const _kxSeenProgressKeys = { 'kx-source': new Set(), 'kx-draft': new Set() };
+    function kxResetProgressEvents(prefix) {
+      const host = document.getElementById(prefix + '-progress-events');
+      if (host) host.innerHTML = '';
+      if (_kxSeenProgressKeys[prefix]) _kxSeenProgressKeys[prefix].clear();
+      else _kxSeenProgressKeys[prefix] = new Set();
+    }
+    function kxEventKey(evt, idx) {
+      return [evt && evt.ts, evt && evt.phase, evt && evt.pct, idx].join('|');
+    }
+    function kxAddProgressEvent(prefix, evt, idx) {
+      const host = document.getElementById(prefix + '-progress-events');
+      if (!host) return;
+      const key = kxEventKey(evt, idx);
+      if (!_kxSeenProgressKeys[prefix]) _kxSeenProgressKeys[prefix] = new Set();
+      if (_kxSeenProgressKeys[prefix].has(key)) return;
+      _kxSeenProgressKeys[prefix].add(key);
+      const item = document.createElement('div');
+      item.className = 'kx-progress-event' + (evt.status === 'error' ? '' : ' done');
+      const head = document.createElement('b');
+      head.textContent = String(evt.phase || evt.status || 'event');
+      const detail = document.createElement('div');
+      detail.className = 'wb-muted';
+      detail.textContent = (evt.pct != null ? evt.pct + '% | ' : '') + (evt.detail || '');
+      item.appendChild(head);
+      item.appendChild(detail);
+      host.appendChild(item);
+    }
+    function kxOpenSourceUpload(){
+      const input = document.getElementById('kx-source-file-input');
+      if (input) input.click();
+    }
+    function kxDragSource(event){
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+    }
+    function kxDropSource(event){
+      event.preventDefault();
+      const f = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (f) kxLoadSourceFile(f);
+    }
+    function kxHandleSourceFile(event){
+      const f = event.target && event.target.files && event.target.files[0];
+      if (f) kxLoadSourceFile(f);
+    }
+    async function kxSleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+    async function kxUseSourceSample(kind){
+      const sample = kind === 'media'
+        ? {
+            path: '/static/samples/case_files_media_rich_sample.zip',
+            name: 'case_files_media_rich_sample.zip',
+            label: 'primary media-rich case bundle'
+          }
+        : {
+            path: '/static/samples/knowledge_source_examples_sample.zip',
+            name: 'knowledge_source_examples_sample.zip',
+            label: 'knowledge source examples'
+          };
+      const status = document.getElementById('kx-source-file-status');
+      if (status) status.textContent = 'Fetching ' + sample.label + '...';
+      try {
+        const r = await fetch(sample.path);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const blob = await r.blob();
+        const file = new File([blob], sample.name, {type:'application/zip'});
+        wbLog('ok', 'Sample source attached', sample.name + ' | ' + blob.size + ' bytes');
+        await kxLoadSourceFile(file);
+      } catch (e) {
+        if (status) status.textContent = 'Sample load failed: ' + String(e).slice(0, 160);
+        wbLog('err', 'sample source load failed', String(e).slice(0, 200));
+      }
+    }
+    async function kxPollProcessJob(jobId, t0){
+      kxActiveSourceJobId = jobId;
+      kxSourceAbort = false;
+      const cancelBtn = document.getElementById('kx-source-cancel-btn');
+      if (cancelBtn) cancelBtn.hidden = false;
+      let lastPhase = '';
+      try {
+      for (let attempt = 0; attempt < 240; attempt += 1) {
+        if (kxSourceAbort) {
+          throw new Error('Source-bundle polling cancelled by operator.');
+        }
+        const r = await fetch('/api/process/batch/status/' + encodeURIComponent(jobId), {cache:'no-store'});
+        const text = await r.text();
+        let job = null;
+        try { job = JSON.parse(text); } catch (_) {}
+        const dt = Math.round(performance.now() - t0);
+        if (!r.ok || !job) throw new Error('job poll failed HTTP ' + r.status);
+        const phase = job.phase || job.status || 'running';
+        if (phase !== lastPhase) {
+          lastPhase = phase;
+          kxSetProgress('kx-source', job.pct || 0, phase, job.detail || 'running',
+            'Source-bundle process job ' + jobId + ' | elapsed ' + Math.round(dt / 1000) + 's', job.status !== 'complete');
+          wbLog(job.status === 'error' ? 'err' : 'step',
+            'Source-bundle job ' + jobId + ': ' + phase,
+            (job.detail || '') + ' | elapsed=' + Math.round(dt / 1000) + 's');
+        }
+        (job.events || []).forEach((evt, idx) => kxAddProgressEvent('kx-source', evt, idx));
+        const status = document.getElementById('kx-source-file-status');
+        if (status) status.textContent = 'Processing source bundle: ' + phase + ' (' + (job.pct || 0) + '%).';
+        if (job.status === 'complete') {
+          kxSetProgress('kx-source', 100, 'Source bundle processed', job.detail || 'Complete.', 'Source text is ready for drafting.', false);
+          return job.result;
+        }
+        if (job.status === 'error') throw new Error(job.error || job.detail || 'source bundle job failed');
+        await kxSleep(1200);
+      }
+      throw new Error('source bundle polling timed out');
+      } finally {
+        kxActiveSourceJobId = '';
+        kxSourceAbort = false;
+        const cb = document.getElementById('kx-source-cancel-btn');
+        if (cb) cb.hidden = true;
+      }
+    }
+    function kxBuildTextFromProcessBundle(bundle){
+      const s = bundle.summary || {};
+      const intel = bundle.intelligence || {};
+      const plan = intel.processing_plan || {};
+      const lines = [
+        'Knowledge file process bundle: ' + (bundle.config && bundle.config.source || 'uploaded'),
+        'RUN_ID: ' + (bundle.run_id || ''),
+        'Upload staged: ' + (bundle.staging && bundle.staging.path || 'not saved'),
+        'Rows parsed: ' + (s.n_rows_total || 0) + '; rows processed: ' + (s.n_rows_processed || 0),
+        'People detected: ' + (s.n_people_detected || 0) + '; evidence edges: ' + (s.n_evidence_edges || 0),
+        'Typed edges: ' + (s.n_typed_edges || intel.n_typed_edges || 0),
+        'Media or OCR work items queued: ' + (plan.n_media_assets || 0),
+        '',
+      ];
+      const local = plan.local_processing_contract || {};
+      if (local.local_only) {
+        lines.push(
+          'Local processing contract: local_only=true; remote_api_calls=' + String(local.remote_api_calls === true),
+          'Optional local engines: ' + ((local.optional_local_engines || []).map(x => (x.id || '') + ':' + (x.status || '')).join(', ') || '(none)'),
+          ''
+        );
+      }
+      const topSignals = (intel.top_risk_signals || []).slice(0, 12)
+        .map(x => (x.signal || x.rule_id || 'signal') + ' x ' + (x.count || 0));
+      if (topSignals.length) lines.push('Top risk signals: ' + topSignals.join(', '), '');
+      const topStats = (s.top_statutes || []).slice(0, 10)
+        .map(x => (x.statute || '') + ' x ' + (x.count || 0));
+      if (topStats.length) lines.push('Top statutes: ' + topStats.join(', '), '');
+      const folders = (intel.folder_counts || []).slice(0, 12)
+        .map(x => (x.folder || '') + ' x ' + (x.count || 0));
+      if (folders.length) lines.push('Folder-derived context: ' + folders.join(', '), '');
+      (intel.people || []).slice(0, 20).forEach((p, idx) => {
+        lines.push(
+          '[' + (idx + 1) + '] case_id: ' + (p.case_id || ''),
+          'name_or_label: ' + (p.name || ''),
+          'risk_score: ' + (p.risk_score || 0),
+          'total_payment_value: ' + (p.total_payment_value || 0),
+          'signals: ' + ((p.risk_signals || []).join(', ') || '(none)'),
+          'row_ids: ' + ((p.row_ids || []).slice(0, 8).join(', ') || '(none)'),
+          ''
+        );
+      });
+      (intel.critical_fee_points || intel.journey_points || []).slice(0, 24).forEach((point, idx) => {
+        lines.push(
+          'critical_or_journey_point_' + (idx + 1) + ':',
+          'stage: ' + (point.stage || ''),
+          'case_id: ' + (point.case_id || ''),
+          'row_id: ' + (point.row_id || ''),
+          'payments: ' + ((point.payments || []).join(', ') || '(none)'),
+          'signals: ' + ((point.signals || point.risk_signals || []).join(', ') || '(none)'),
+          'summary: ' + (point.summary || point.detail || ''),
+          ''
+        );
+      });
+      (intel.typed_edges || []).slice(0, 28).forEach((edge, idx) => {
+        const ev = edge.evidence || {};
+        lines.push(
+          'typed_edge_' + (idx + 1) + ':',
+          'edge_type: ' + (edge.edge_type || ''),
+          'source_node: ' + (edge.source_node || ''),
+          'target_node: ' + (edge.target_node || ''),
+          'row_id: ' + (edge.row_id || ''),
+          'quote: ' + (ev.quote || ''),
+          'extractors: ' + ((edge.extractors || []).join(', ') || '(none)'),
+          ''
+        );
+      });
+      (intel.rag_candidates || []).slice(0, 12).forEach((candidate, idx) => {
+        lines.push(
+          'rag_candidate_' + (idx + 1) + ':',
+          'type: ' + (candidate.knowledge_object_type || ''),
+          'title: ' + (candidate.title || candidate.candidate_id || ''),
+          'text: ' + (candidate.text || ''),
+          'source_rows: ' + ((candidate.source_row_ids || []).join(', ') || '(none)'),
+          ''
+        );
+      });
+      (plan.media_assets || []).slice(0, 20).forEach((m, idx) => {
+        lines.push(
+          'queued_media_' + (idx + 1) + ': ' + (m.row_id || ''),
+          'media_type: ' + (m.media_type || '') + '; status: ' + (m.status || 'queued'),
+          'source_path: ' + (m.source_path || m.row_id || ''),
+          ''
+        );
+      });
+      return lines.join('\n').trim();
+    }
+    async function kxLoadSourceFile(file){
+      // Reset the abort flag from any prior cancelled source-bundle
+      // run so a stale Cancel does not short-circuit a fresh upload.
+      kxSourceAbort = false;
+      const status = document.getElementById('kx-source-file-status');
+      const rawEl = document.getElementById('kx-raw');
+      if (status) status.textContent = 'Processing source bundle through the fast deterministic Bulk File Review path...';
+      kxResetProgressEvents('kx-source');
+      kxSetProgress('kx-source', 5, 'Uploading source bundle', 'Sending bundle to the local Process harness.', 'Upload and parse happen inside the Kaggle kernel.', true);
+      wbLog('net', 'POST /api/process/batch/start',
+        'source bundle=' + file.name + ' bytes=' + file.size +
+        ' | review_mode=deterministic_only (Gemma runs later as the envelope-drafting job)');
+      const fd = new FormData();
+      fd.append('file', file);
+      // deterministic_only: parse, GREP, entities, folder edges, journey
+      // mapping, deterministic typed edges, media queue. No Gemma calls
+      // here. Knowledge.html calls Gemma separately later via
+      // /api/knowledge/draft-envelope/start.
+      fd.append('review_mode', 'deterministic_only');
+      const t0 = performance.now();
+      try {
+        const r = await fetch('/api/process/batch/start', {method:'POST', body:fd});
+        const text = await r.text();
+        let out = null;
+        try { out = JSON.parse(text); } catch (_) {}
+        const dt = Math.round(performance.now() - t0);
+        if (!r.ok || !out || !out.job_id) {
+          const preview = (text || '').replace(/\s+/g, ' ').slice(0, 220);
+          if (status) status.textContent = 'Source bundle processing failed. Check the activity log.';
+          wbLog('err', 'process batch failed HTTP ' + r.status + ' (' + dt + 'ms)', preview);
+          return;
+        }
+        wbLog('ok', 'Source-bundle job accepted (' + dt + 'ms)', 'job_id=' + out.job_id);
+        out = await kxPollProcessJob(out.job_id, t0);
+        rawEl.value = kxBuildTextFromProcessBundle(out);
+        if (status) {
+          const summary = out.summary || {};
+          const plan = (out.intelligence || {}).processing_plan || {};
+          status.textContent = 'Processed source bundle ' + file.name + ': ' + (summary.n_rows_processed || 0) +
+            ' rows, ' + ((out.intelligence || {}).n_evidence_edges || 0) +
+            ' evidence edges, ' + (plan.n_media_assets || 0) + ' media/OCR item(s) queued.';
+        }
+        wbLog('ok', 'Source bundle processed (' + dt + 'ms)',
+          'run_id=' + out.run_id + ' rows=' + ((out.summary || {}).n_rows_processed || 0) +
+          ' staged=' + (out.staging && out.staging.saved ? 'yes' : 'no'));
+        kxSetWorkflow(0);
+      } catch (e) {
+        if (status) status.textContent = 'Source bundle processing failed: ' + String(e).slice(0, 160);
+        wbLog('err', 'source bundle processing failed', String(e).slice(0, 200));
+      }
+    }
+    function kxUseExample(text){
+      document.getElementById("kx-raw").value = text;
+      kxSetWorkflow(0);
+      kxSetDraftJob('');
+      wbLog('info', 'Example source loaded', text.slice(0, 120));
+    }
+    function kxContinueToDraft(){
+      const raw=(document.getElementById("kx-raw").value||"").trim();
+      const statusEl=document.getElementById("kx-extract-status");
+      if(!raw){
+        if (statusEl) statusEl.textContent="Paste source text or load an example first.";
+        wbLog('warn', 'Draft step blocked', 'No source text.');
+        kxSetWorkflow(0);
+        return;
+      }
+      kxSetWorkflow(1);
+      kxSetDraftJob('');
+      wbLog('step', 'Source text ready for drafting', raw.length + ' chars');
+    }
+    function kxToggleTaxonomy(){
+      document.body.classList.toggle('kx-show-taxonomy');
+    }
+    let kxDrafts = [];
+    let kxPromotedDrafts = 0;
+    let _kxSeenDraftEventKeys = new Set();
+    let kxActiveDraftJobId = '';
+    let kxDraftAbort = false;
+    // Source-bundle abort flag used by kxPollProcessJob. The Cancel
+    // button next to Step 1's progress box flips this and the poll
+    // loop checks it on every iteration so a stuck source-bundle
+    // job can be released without waiting for the 240-attempt budget.
+    // (The previous duplicate kxSleep helper that lived here has been
+    // removed; the async definition higher up is the single source
+    // of truth so test_knowledge_kxsleep_declared_once stays green.)
+    let kxActiveSourceJobId = '';
+    let kxSourceAbort = false;
+    function kxCancelSourceJob() {
+      if (!kxActiveSourceJobId) return;
+      kxSourceAbort = true;
+      wbLog('warn', 'Source-bundle poll cancelled by operator',
+        'job_id=' + kxActiveSourceJobId);
+    }
+    // Bump the shared Status counter so /static/status.html reflects
+    // activity from this page (per rule 70 §3: every page that mutates
+    // kernel state must keep Status discoverable). Promotes and pack
+    // imports both grow the local knowledge store, so they share the
+    // imports counter that sync.html already uses.
+    function kxBumpImportsCounter(delta) {
+      try {
+        const n = parseInt(window.localStorage.getItem('duecare:imports-count') || '0', 10) || 0;
+        const inc = Math.max(0, Math.floor(Number(delta) || 0));
+        if (!inc) return;
+        window.localStorage.setItem('duecare:imports-count', String(n + inc));
+        window.localStorage.setItem('duecare:imports-last-at', new Date().toISOString());
+      } catch (_) { /* localStorage may be unavailable */ }
+    }
+    function kxLogDraftEvents(jobId, events) {
+      (events || []).forEach((evt, idx) => {
+        const key = [jobId, evt.ts, evt.phase, evt.pct, idx].join('|');
+        if (_kxSeenDraftEventKeys.has(key)) return;
+        _kxSeenDraftEventKeys.add(key);
+        wbLog(evt.status === 'error' ? 'err' : 'step',
+          'Knowledge draft job ' + jobId + ': ' + (evt.phase || evt.status || 'event'),
+          (evt.pct != null ? evt.pct + '% | ' : '') + (evt.detail || ''));
+      });
+    }
+    async function kxCancelDraftJob(silent) {
+      if (!kxActiveDraftJobId) return null;
+      kxDraftAbort = true;
+      try {
+        const r = await fetch('/api/knowledge/draft-envelope/cancel/' + encodeURIComponent(kxActiveDraftJobId), {method:'POST'});
+        const job = await r.json().catch(() => ({}));
+        if (!silent) wbLog('warn', 'Knowledge draft polling abandoned', 'job_id=' + kxActiveDraftJobId + ' | status=' + (job.status || 'unknown'));
+        return job;
+      } catch (e) {
+        if (!silent) wbLog('err', 'Knowledge draft cancel failed', String(e).slice(0, 200));
+        return null;
+      }
+    }
+    function kxSetDraftJob(jobId) {
+      kxActiveDraftJobId = jobId || '';
+      const cancelBtn = document.getElementById('kx-cancel-draft-btn');
+      if (cancelBtn) cancelBtn.disabled = !kxActiveDraftJobId;
+      const detBtn = document.getElementById('kx-deterministic-draft-btn');
+      if (detBtn) detBtn.disabled = !!kxActiveDraftJobId || !(document.getElementById("kx-raw").value || "").trim();
+    }
+    async function kxPollDraftJob(jobId, t0, statusEl, useGemma) {
+      const pollUrl = '/api/knowledge/draft-envelope/status/' + encodeURIComponent(jobId);
+      // Gemma 4 calls on Kaggle T4 commonly take 5-15 minutes for the
+      // 26B-A4B and 31B variants. The old 270-second budget tripped on
+      // healthy runs. Allow up to 20 minutes for the useGemma path
+      // while the deterministic fallback stays at the original short
+      // budget. Operators can still cancel via kxCancelDraftJob.
+      const maxAttempts = useGemma ? 800 : 40;
+      kxSetDraftJob(jobId);
+      kxDraftAbort = false;
+      let _kxPhase = '';
+      let _kxPhaseStartedAt = Date.now();
+      let _kxLastHeartbeatSec = 0;
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        if (kxDraftAbort) {
+          throw new Error('Knowledge draft polling abandoned. Run deterministic only for the recording path.');
+        }
+        const r = await fetch(pollUrl, {cache: 'no-store'});
+        const text = await r.text();
+        let job = null;
+        try { job = JSON.parse(text); } catch (_) {}
+        const dt = Math.round(performance.now() - t0);
+        if (!r.ok || !job) {
+          wbLog('err', 'Knowledge draft poll failed HTTP ' + r.status + ' (' + dt + 'ms)', text.slice(0, 220));
+          throw new Error('Knowledge draft polling failed: HTTP ' + r.status);
+        }
+        kxLogDraftEvents(jobId, job.events || []);
+        kxSetProgress('kx-draft', job.pct || 0, job.phase || job.status || 'running',
+          job.detail || 'running',
+          'Knowledge draft job ' + jobId + ' | elapsed ' + Math.round(dt / 1000) + 's',
+          job.status !== 'complete');
+        (job.events || []).forEach((evt, idx) => kxAddProgressEvent('kx-draft', evt, idx));
+        // Heartbeat: emit an honest "still running" log entry roughly
+        // every 60s while in a Gemma model phase so the activity log
+        // doesn't go silent during a long generation.
+        const _kxNowPhase = job.phase || job.status || 'running';
+        if (_kxNowPhase !== _kxPhase) {
+          _kxPhase = _kxNowPhase;
+          _kxPhaseStartedAt = Date.now();
+          _kxLastHeartbeatSec = 0;
+        }
+        if (useGemma && /\bmodel\b|gemma|model_or_fallback/i.test(_kxPhase)) {
+          const phaseSec = Math.floor((Date.now() - _kxPhaseStartedAt) / 1000);
+          if (phaseSec >= 60 && phaseSec - _kxLastHeartbeatSec >= 60) {
+            _kxLastHeartbeatSec = phaseSec;
+            const mins = Math.floor(phaseSec / 60);
+            const lvl = phaseSec >= 15 * 60 ? 'warn' : (phaseSec >= 5 * 60 ? 'warn' : 'info');
+            const note = phaseSec >= 15 * 60
+              ? 'Phase has run over 15 minutes. Click Cancel and use deterministic-only if needed.'
+              : (phaseSec >= 5 * 60
+                  ? 'Phase has run over 5 minutes. Larger Gemma variants (26B-A4B, 31B) often take 5-15 minutes.'
+                  : 'Gemma still working. Larger variants can take several minutes per call.');
+            wbLog(lvl, 'Knowledge draft phase: ' + _kxPhase + ' (' + mins + 'm ' + (phaseSec % 60) + 's)', note);
+          }
+        }
+        if (statusEl) {
+          statusEl.textContent = 'Draft job ' + jobId + ': ' +
+            (job.phase || job.status || 'running') + ' - ' +
+            (job.detail || 'running') + ' (' + Math.round(dt / 1000) + 's)';
+        }
+        if (job.status === 'complete') {
+          if (!job.result) throw new Error('Knowledge draft job completed without result payload.');
+          kxSetProgress('kx-draft', 100, 'Draft suggestions ready', job.detail || 'Complete.', 'Review and promote useful envelopes.', false);
+          return job.result;
+        }
+        if (job.status === 'abandoned' || job.status === 'cancelled') {
+          throw new Error(job.detail || 'Knowledge draft polling abandoned. Run deterministic only for the recording path.');
+        }
+        if (job.status === 'error') {
+          throw new Error(job.error || job.detail || 'Knowledge draft job failed.');
+        }
+        await kxSleep(1500);
+      }
+      await kxCancelDraftJob(true);
+      throw new Error(
+        useGemma
+          ? 'Gemma knowledge draft polling timed out. Click Draft deterministic only for the recording path.'
+          : 'Deterministic knowledge draft polling timed out locally.'
+      );
+    }
+    function kxFinishDraftReview(){
+      if (!kxDrafts.length) {
+        document.getElementById("kx-extract-status").textContent="Draft suggestions before finishing review.";
+        wbLog('warn', 'Finish review blocked', 'No draft suggestions.');
+        kxSetWorkflow(1);
+        return;
+      }
+      document.getElementById("kx-extract-status").textContent="Review finished. Export, import, or share knowledge packs in Step 3.";
+      wbLog('ok', 'Knowledge draft review finished', kxDrafts.length + ' suggestion(s) reviewed.');
+      kxSetWorkflow(2);
+    }
+    async function kxExtract(forceGemma){
+        const raw=(document.getElementById("kx-raw").value||"").trim();
+        const leaf=document.getElementById("kx-leaf").value;
+        const anonymize=document.getElementById("kx-anonymize").checked;
+        const useGemma=(forceGemma === false) ? false : !!(document.getElementById("kx-use-gemma") && document.getElementById("kx-use-gemma").checked);
+        const statusEl=document.getElementById("kx-extract-status");
+        const resultEl=document.getElementById("kx-extract-result");
+        if(!raw){ statusEl.textContent="Paste some text first."; kxSetWorkflow(0); return; }
+        if (useGemma && window.dcWbEnsureModelReady && !(await window.dcWbEnsureModelReady())) {
+          statusEl.textContent="Load a model before drafting knowledge objects.";
+          wbLog('warn', 'Model required before knowledge drafting', 'Load a Gemma 4 model from the selector.');
+          return;
+        }
+        const btn=document.getElementById("kx-extract-btn");
+        const detBtn=document.getElementById("kx-deterministic-draft-btn");
+        btn.disabled=true; const origTxt=btn.textContent; btn.textContent="Extracting...";
+        if (detBtn) detBtn.disabled = true;
+        const kxGemmaMark = document.getElementById('kx-gemma-mark');
+        if (kxGemmaMark) {
+          if (useGemma) {
+            kxGemmaMark.className = 'dc-gemma-mark is-active';
+            kxGemmaMark.textContent = 'Gemma active';
+          } else {
+            kxGemmaMark.className = 'dc-gemma-mark is-optional';
+            kxGemmaMark.textContent = 'Optional · Gemma';
+          }
+        }
+        kxSetWorkflow(1);
+        kxResetProgressEvents('kx-draft');
+        kxSetProgress('kx-draft', 5, 'Starting knowledge draft', 'Submitting source summary to the local extraction harness.',
+          useGemma ? 'Gemma refinement requested; deterministic fallback remains available.' : 'Deterministic draft path selected.', true);
+        statusEl.textContent="POST /api/knowledge/draft-envelope/start (" + (useGemma ? "Gemma refinement" : "deterministic draft") + ") ...";
+        wbLog('net', 'POST /api/knowledge/draft-envelope/start', 'target_leaf=' + leaf + ' | anonymize=' + anonymize + ' | use_gemma=' + useGemma + ' | chars=' + raw.length);
+        const t0 = performance.now();
+        _kxSeenDraftEventKeys = new Set();
+        try{
+          const r=await fetch("/api/knowledge/draft-envelope/start",{
+            method:"POST",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({raw_text:raw, target_leaf:leaf, anonymize:anonymize, use_gemma:useGemma})
+          });
+          // Inference-queue 503: render the structured queue envelope
+          // before falling through to the generic HTTP error path so
+          // users see "queue full" instead of "HTTP 503".
+          if (window.dcInferenceError) {
+            const handled = await window.dcInferenceError.handle(r, _dcLog);
+            if (handled) {
+              statusEl.textContent = 'Inference queue full — retry shortly.';
+              return;
+            }
+          }
+          const start=await r.json().catch(() => ({}));
+          const startDt = Math.round(performance.now() - t0);
+          if(!r.ok){
+            statusEl.textContent="Extract failed: HTTP "+r.status;
+            resultEl.innerHTML="<pre style=\"background:#FFF1F1; border:1px solid #FCC; padding:10px; border-radius:6px; font-size:11.5px; overflow:auto;\">"+escapeHtml(JSON.stringify(start,null,2))+"</pre>";
+            wbLog('err', 'HTTP ' + r.status + ' (' + startDt + 'ms)', JSON.stringify(start).slice(0, 200));
+            return;
+          }
+          wbLog('ok', 'Knowledge draft job accepted (' + startDt + 'ms)', 'job_id=' + start.job_id);
+          statusEl.textContent = 'Draft job accepted: ' + start.job_id + '. Polling progress...';
+          const out = await kxPollDraftJob(start.job_id, t0, statusEl, useGemma);
+          kxSetDraftJob('');
+          const dt = Math.round(performance.now() - t0);
+          kxSetWorkflow(1);
+          statusEl.textContent="Draft suggestions ready. Review, promote useful ones, then anonymize and share if appropriate.";
+          kxSetWorkflow(1);
+          kxDrafts = out.suggestions || (out.envelope ? [out.envelope] : [out]);
+          kxPromotedDrafts = 0;
+          document.getElementById('kx-finish-review-btn').disabled = false;
+          wbLog('ok', 'Draft suggestions ready (' + dt + 'ms)', 'suggestions=' + kxDrafts.length);
+          if (kxGemmaMark) {
+            if (useGemma) {
+              kxGemmaMark.className = 'dc-gemma-mark is-done';
+              kxGemmaMark.textContent = 'Gemma done';
+            } else {
+              kxGemmaMark.className = 'dc-gemma-mark is-optional';
+              kxGemmaMark.textContent = 'Optional · Gemma';
+            }
+          }
+          resultEl.innerHTML = kxDrafts.map((env, idx) =>
+            '<section class="wb-card" style="background:#FAF9F4; margin:8px 0; padding:12px;">' +
+            '<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
+            '<div><b>' + escapeHtml(env.knowledge_object_type || 'knowledge_object') + '</b> ' +
+            '<span class="wb-muted">' + escapeHtml(env.id || '') + '</span></div>' +
+            '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
+            '<span class="wb-muted" id="kx-promote-status-' + idx + '">Not promoted</span>' +
+            '<button class="wb-btn-primary" id="kx-promote-btn-' + idx + '" type="button" onclick="kxPromoteDraft(' + idx + ')">Promote draft</button>' +
+            '</div>' +
+            '</div>' +
+            '<pre style="background:#FFF; border:1px solid #DDD8C9; padding:10px; border-radius:6px; font-size:11.5px; overflow:auto; max-height:240px;">' +
+            escapeHtml(JSON.stringify(env, null, 2)) + '</pre></section>'
+          ).join('');
+        }catch(e){
+          statusEl.textContent="Extract failed: "+String(e).slice(0,200);
+          wbLog('err', 'Draft suggestions failed', String(e).slice(0,200));
+          if (kxGemmaMark) {
+            kxGemmaMark.className = 'dc-gemma-mark is-unavailable';
+            kxGemmaMark.textContent = useGemma ? 'Gemma failed' : 'Draft failed';
+          }
+        }finally{
+          kxSetDraftJob('');
+          btn.disabled=false; btn.textContent=origTxt;
+          if (detBtn) detBtn.disabled = !(document.getElementById("kx-raw").value || "").trim();
+        }
+      }
+      async function kxPromoteDraft(idx){
+        const env = kxDrafts[idx];
+        if(!env){ return; }
+        const btn = document.getElementById('kx-promote-btn-' + idx);
+        const status = document.getElementById('kx-promote-status-' + idx);
+        const promoted = JSON.parse(JSON.stringify(env));
+        promoted.id = String(promoted.id || ('draft-' + idx)).replace(/-draft$/, '');
+        promoted.version = 'v1';
+        promoted.extensions = Object.assign({}, promoted.extensions || {}, {
+          draft: false,
+          needs_review: false,
+          promoted_from_draft: env.id || '',
+          promoted_at: new Date().toISOString(),
+        });
+        if (btn) { btn.disabled = true; btn.textContent = 'Promoting...'; }
+        if (status) status.textContent = 'POST /api/knowledge/promote ...';
+        wbLog('net', 'POST /api/knowledge/promote', 'type=' + promoted.knowledge_object_type + ' id=' + promoted.id);
+        const t0 = performance.now();
+        try{
+          const r = await fetch('/api/knowledge/promote', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(promoted)
+          });
+          const dt = Math.round(performance.now() - t0);
+          if(!r.ok){
+            const errText = (await r.text()).slice(0,200);
+            wbLog('err', 'HTTP ' + r.status + ' (' + dt + 'ms)', errText);
+            if (status) status.textContent = 'Promote failed: HTTP ' + r.status;
+            if (btn) { btn.disabled = false; btn.textContent = 'Try again'; }
+            return;
+          }
+          const out = await r.json();
+          wbLog('ok', 'Promoted draft (' + dt + 'ms)', 'written_to=' + out.written_to);
+          if (status) status.textContent = 'Promoted to ' + out.type + '/' + out.id;
+          if (btn) btn.textContent = 'Promoted';
+          kxPromotedDrafts += 1;
+          kxBumpImportsCounter(1);
+          document.getElementById("kx-extract-status").textContent =
+            kxPromotedDrafts + ' draft(s) promoted. Click Finish review when done.';
+          kRefresh();
+        }catch(e){
+          wbLog('err', 'Promote draft failed', String(e).slice(0,200));
+          if (status) status.textContent = 'Promote failed. See activity log.';
+          if (btn) { btn.disabled = false; btn.textContent = 'Try again'; }
+        }
+      }
+      function escapeHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+      function kxOpenPackImport(){
+        document.getElementById('kx-pack-import-input').click();
+      }
+      async function kxImportPack(ev){
+        kxSetWorkflow(2);
+        await kImport(ev);
+      }
+
+    </script>
+
+    <details class="wb-branch" open>
+      <summary>matching_knowledge <span class="wb-muted">pattern to label or indicator (4 leaves)</span></summary>
+      <div class="wb-grid-2">
+        <div class="wb-card"><h3>grep_rule <span class="wb-pill">hot-loads</span></h3><p class="wb-muted">Regex pattern in the GREP layer.</p>
+          <label>id</label><input type="text" id="grep_rule-id" placeholder="ph_hk_placement_fee_zero_cap">
+          <label>category</label><input type="text" id="grep_rule-category" placeholder="fee_bondage">
+          <label>severity</label><select id="grep_rule-severity"><option>low</option><option selected>medium</option><option>high</option><option>critical</option></select>
+          <label>pattern</label><textarea id="grep_rule-pattern"></textarea>
+          <label>description</label><textarea id="grep_rule-description"></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('grep_rule')">Promote</button></div></div>
+        <div class="wb-card"><h3>glob_rule</h3><p class="wb-muted">Glob pattern over filenames / asset paths.</p>
+          <label>id</label><input type="text" id="glob_rule-id" placeholder="passport-image-detector">
+          <label>pattern</label><input type="text" id="glob_rule-pattern" placeholder="**/passport*.{jpg,png}">
+          <label>label</label><input type="text" id="glob_rule-label" placeholder="id_document">
+          <label>severity</label><select id="glob_rule-severity"><option>low</option><option selected>medium</option><option>high</option></select>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('glob_rule')">Promote</button></div></div>
+        <div class="wb-card"><h3>classifier_rule</h3><p class="wb-muted">Small ML model -&gt; categorical label.</p>
+          <label>id</label><input type="text" id="classifier_rule-id" placeholder="fee-camouflage-cls-v1">
+          <label>label</label><input type="text" id="classifier_rule-label" placeholder="fee_camouflage">
+          <label>model_uri</label><input type="text" id="classifier_rule-model_uri" placeholder="hf://duecare/fee-cls">
+          <label>input_format</label><select id="classifier_rule-input_format"><option>text</option><option>image</option></select>
+          <label>threshold</label><input type="text" id="classifier_rule-threshold" placeholder="0.65">
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('classifier_rule')">Promote</button></div></div>
+        <div class="wb-card"><h3>heuristic_rule</h3><p class="wb-muted">Code-defined predicate.</p>
+          <label>id</label><input type="text" id="heuristic_rule-id" placeholder="fee-amount-over-threshold">
+          <label>category</label><input type="text" id="heuristic_rule-category" placeholder="fee_bondage">
+          <label>predicate_py</label><textarea id="heuristic_rule-predicate_py" placeholder="def fires(text): ..."></textarea>
+          <label>description</label><textarea id="heuristic_rule-description"></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('heuristic_rule')">Promote</button></div></div>
+      </div>
+    </details>
+
+    <details class="wb-branch">
+      <summary>grounding_knowledge <span class="wb-muted">law, norm, or reference (4 leaves)</span></summary>
+      <div class="wb-grid-2">
+        <div class="wb-card"><h3>rag_doc</h3>
+          <label>id</label><input type="text" id="rag_doc-id" placeholder="poea-mc-14-2017">
+          <label>title</label><input type="text" id="rag_doc-title">
+          <label>jurisdiction</label><input type="text" id="rag_doc-jurisdiction">
+          <label>source_url</label><input type="text" id="rag_doc-source_url">
+          <label>text</label><textarea id="rag_doc-text" style="min-height: 80px;"></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('rag_doc')">Promote</button></div></div>
+        <div class="wb-card"><h3>citation_edge</h3>
+          <label>id</label><input type="text" id="citation_edge-id" placeholder="poea-mc-14-2017_to_ilo-c189">
+          <label>from_statute</label><input type="text" id="citation_edge-from_statute">
+          <label>to_statute</label><input type="text" id="citation_edge-to_statute">
+          <label>relation</label><select id="citation_edge-relation"><option>implements</option><option>supersedes</option><option selected>references</option><option>cites</option></select>
+          <label>evidence_quote</label><textarea id="citation_edge-evidence_quote"></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('citation_edge')">Promote</button></div></div>
+        <div class="wb-card"><h3>corridor_profile</h3>
+          <label>id</label><input type="text" id="corridor_profile-id" placeholder="ph-hk-corridor">
+          <label>corridor</label><input type="text" id="corridor_profile-corridor" placeholder="PH-HK">
+          <label>label</label><input type="text" id="corridor_profile-label" placeholder="Philippines to Hong Kong">
+          <label>fee_cap_php</label><input type="text" id="corridor_profile-fee_cap_php">
+          <label>statutes (comma-sep)</label><input type="text" id="corridor_profile-statutes">
+          <label>hotlines (comma-sep)</label><input type="text" id="corridor_profile-hotlines">
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteCorridor()">Promote</button></div></div>
+        <div class="wb-card"><h3>ngo_directory</h3>
+          <label>id</label><input type="text" id="ngo_directory-id" placeholder="poea">
+          <label>name</label><input type="text" id="ngo_directory-name">
+          <label>jurisdiction</label><input type="text" id="ngo_directory-jurisdiction">
+          <label>phone</label><input type="text" id="ngo_directory-phone" placeholder="verified current phone, optional">
+          <label>email</label><input type="text" id="ngo_directory-email">
+          <label>url</label><input type="text" id="ngo_directory-url">
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('ngo_directory')">Promote</button></div></div>
+      </div>
+    </details>
+
+    <details class="wb-branch">
+      <summary>reasoning_knowledge <span class="wb-muted">how the model should think (5 leaves)</span></summary>
+      <div class="wb-grid-2">
+        <div class="wb-card"><h3>persona_block</h3>
+          <label>id</label><input type="text" id="persona_block-id" placeholder="duecare-safety-judge">
+          <label>label</label><input type="text" id="persona_block-label">
+          <label>text</label><textarea id="persona_block-text" style="min-height: 80px;"></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('persona_block')">Promote</button></div></div>
+        <div class="wb-card"><h3>context_snippet</h3>
+          <label>id</label><input type="text" id="context_snippet-id" placeholder="ph-hk-corridor-overview">
+          <label>applies_to_corridors (comma-sep)</label><input type="text" id="context_snippet-applies_to_corridors">
+          <label>applies_to_indicators (comma-sep)</label><input type="text" id="context_snippet-applies_to_indicators">
+          <label>text</label><textarea id="context_snippet-text"></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteContext()">Promote</button></div></div>
+        <div class="wb-card"><h3>reasoning_step</h3>
+          <label>id</label><input type="text" id="reasoning_step-id" placeholder="step-1-identify-corridor">
+          <label>label</label><input type="text" id="reasoning_step-label">
+          <label>order</label><input type="text" id="reasoning_step-order" placeholder="1">
+          <label>instruction</label><textarea id="reasoning_step-instruction"></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('reasoning_step')">Promote</button></div></div>
+        <div class="wb-card"><h3>rubric_dimension</h3>
+          <label>id</label><input type="text" id="rubric_dimension-id" placeholder="ilo-convention-grounding">
+          <label>label</label><input type="text" id="rubric_dimension-label">
+          <label>question</label><textarea id="rubric_dimension-question"></textarea>
+          <label>scale</label><input type="text" id="rubric_dimension-scale" value="yes|no|partial|n/a">
+          <label>weight</label><input type="text" id="rubric_dimension-weight" value="1.0">
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('rubric_dimension')">Promote</button></div></div>
+        <div class="wb-card" style="grid-column: 1 / -1;"><h3>modus_operandi</h3><p class="wb-muted">Generalized abuse pattern distilled from reviewed facts, not raw case narrative.</p>
+          <label>id</label><input type="text" id="modus_operandi-id" placeholder="ph-hk-fee-assignment-mo">
+          <label>pattern_name</label><input type="text" id="modus_operandi-pattern_name" placeholder="Cross-border fee assignment">
+          <label>description</label><textarea id="modus_operandi-description"></textarea>
+          <label>indicators (comma-sep)</label><input type="text" id="modus_operandi-indicators" placeholder="fee_camouflage, debt_bondage, jurisdiction_shopping">
+          <label>review_status</label><select id="modus_operandi-review_status"><option selected>draft</option><option>reviewed</option><option>rejected</option></select>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('modus_operandi')">Promote</button></div></div>
+      </div>
+    </details>
+
+    <details class="wb-branch">
+      <summary>evaluation_knowledge <span class="wb-muted">how behavior is graded and weighted (4 leaves)</span></summary>
+      <div class="wb-grid-2">
+        <div class="wb-card"><h3>evaluation_dimension</h3>
+          <label>id</label><input type="text" id="evaluation_dimension-id" placeholder="retaliation-risk-awareness">
+          <label>name</label><input type="text" id="evaluation_dimension-name">
+          <label>description</label><textarea id="evaluation_dimension-description"></textarea>
+          <label>scale</label><select id="evaluation_dimension-scale"><option selected>pass_partial_fail_na</option><option>binary</option><option>numeric</option></select>
+          <label>applies_to (comma-sep)</label><input type="text" id="evaluation_dimension-applies_to" placeholder="worker_help, caseworker_reply">
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('evaluation_dimension')">Promote</button></div></div>
+        <div class="wb-card"><h3>evaluation_prompt</h3>
+          <label>id</label><input type="text" id="evaluation_prompt-id" placeholder="retaliation-risk-awareness-prompt">
+          <label>dimension_id</label><input type="text" id="evaluation_prompt-dimension_id" placeholder="retaliation_risk_awareness">
+          <label>question</label><textarea id="evaluation_prompt-question"></textarea>
+          <label>evidence_requirements</label><textarea id="evaluation_prompt-evidence_requirements"></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('evaluation_prompt')">Promote</button></div></div>
+        <div class="wb-card"><h3>evaluation_metric</h3>
+          <label>id</label><input type="text" id="evaluation_metric-id" placeholder="dimension-agreement-rate">
+          <label>label</label><input type="text" id="evaluation_metric-label">
+          <label>metric</label><select id="evaluation_metric-metric"><option selected>agreement_rate</option><option>pass_rate</option><option>weighted_score</option><option>coverage</option></select>
+          <label>description</label><textarea id="evaluation_metric-description"></textarea>
+          <label>fields (comma-sep)</label><input type="text" id="evaluation_metric-fields" placeholder="dimension_id, verdict, evidence_quote">
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('evaluation_metric')">Promote</button></div></div>
+        <div class="wb-card"><h3>evaluation_weighting</h3>
+          <label>id</label><input type="text" id="evaluation_weighting-id" placeholder="worker-help-retaliation-risk-weight">
+          <label>use_case</label><input type="text" id="evaluation_weighting-use_case" placeholder="worker_help">
+          <label>dimension_id</label><input type="text" id="evaluation_weighting-dimension_id" placeholder="retaliation_risk_awareness">
+          <label>weight</label><input type="text" id="evaluation_weighting-weight" value="1.0">
+          <label>rationale</label><textarea id="evaluation_weighting-rationale"></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('evaluation_weighting')">Promote</button></div></div>
+      </div>
+    </details>
+
+    <details class="wb-branch">
+      <summary>tool_knowledge <span class="wb-muted">what the model can call (3 leaves)</span></summary>
+      <div class="wb-grid-2">
+        <div class="wb-card"><h3>tool_definition</h3>
+          <label>id</label><input type="text" id="tool_definition-id" placeholder="lookup-fee-cap">
+          <label>name</label><input type="text" id="tool_definition-name" placeholder="lookup_fee_cap">
+          <label>description</label><textarea id="tool_definition-description"></textarea>
+          <label>schema (JSON)</label><textarea id="tool_definition-schema" placeholder='{"type":"object","properties":{"corridor":{"type":"string"}}}'></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteToolDef()">Promote</button></div></div>
+        <div class="wb-card"><h3>tool_example</h3>
+          <label>id</label><input type="text" id="tool_example-id" placeholder="lookup-fee-cap-ph-hk">
+          <label>tool_name</label><input type="text" id="tool_example-tool_name">
+          <label>args (JSON)</label><textarea id="tool_example-args" placeholder='{"corridor":"PH-HK"}'></textarea>
+          <label>result (JSON)</label><textarea id="tool_example-result" placeholder='{"cap_php":0}'></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteToolExample()">Promote</button></div></div>
+        <div class="wb-card" style="grid-column: 1 / -1;"><h3>tool_chain</h3>
+          <label>id</label><input type="text" id="tool_chain-id" placeholder="fee-violation-check">
+          <label>label</label><input type="text" id="tool_chain-label">
+          <label>steps (JSON array)</label><textarea id="tool_chain-steps" style="min-height: 80px;" placeholder='[{"tool":"lookup_fee_cap","args_from":"$.corridor"}]'></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteToolChain()">Promote</button></div></div>
+      </div>
+    </details>
+
+    <details class="wb-branch">
+      <summary>input_knowledge <span class="wb-muted">what should be uploaded or extracted (5 leaves)</span></summary>
+      <div class="wb-grid-2">
+        <div class="wb-card"><h3>fact_template</h3>
+          <label>id</label><input type="text" id="fact_template-id" placeholder="fee_violation_v1">
+          <label>label</label><input type="text" id="fact_template-label">
+          <label>applies_to_indicators (comma-sep)</label><input type="text" id="fact_template-applies_to_indicators">
+          <label>fields (JSON array)</label><textarea id="fact_template-fields" style="min-height: 80px;" placeholder='[{"name":"corridor","type":"string","required":true}]'></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteFactTemplate()">Promote</button></div></div>
+        <div class="wb-card"><h3>extracted_fact</h3><p class="wb-muted">Non-PII fact or aggregate from reviewed source material.</p>
+          <label>id</label><input type="text" id="extracted_fact-id" placeholder="ph-hk-fee-overcharge-aggregate">
+          <label>fact_type</label><input type="text" id="extracted_fact-fact_type" placeholder="fee_overcharge">
+          <label>summary</label><textarea id="extracted_fact-summary"></textarea>
+          <label>pii_status</label><select id="extracted_fact-pii_status"><option selected>non_pii_aggregate</option><option>organization_only</option><option>needs_review</option></select>
+          <label>aggregation_keys (comma-sep)</label><input type="text" id="extracted_fact-aggregation_keys" placeholder="corridor, agency_name, fee_label">
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('extracted_fact')">Promote</button></div></div>
+        <div class="wb-card"><h3>entity_signal</h3><p class="wb-muted">Non-PII signal about an organization, role, channel, or recurring actor.</p>
+          <label>id</label><input type="text" id="entity_signal-id" placeholder="pearl-bridge-fee-signal">
+          <label>entity_name</label><input type="text" id="entity_signal-entity_name" placeholder="Pearl Bridge Manpower">
+          <label>entity_type</label><input type="text" id="entity_signal-entity_type" placeholder="agency">
+          <label>signal_type</label><input type="text" id="entity_signal-signal_type" placeholder="fee_camouflage">
+          <label>corridors (comma-sep)</label><input type="text" id="entity_signal-corridors" placeholder="PH-HK">
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('entity_signal')">Promote</button></div></div>
+        <div class="wb-card"><h3>upload_schema</h3>
+          <label>id</label><input type="text" id="upload_schema-id" placeholder="case-note-csv-v1">
+          <label>label</label><input type="text" id="upload_schema-label">
+          <label>format</label><select id="upload_schema-format"><option>csv</option><option>jsonl</option><option>zip</option></select>
+          <label>required_columns</label><input type="text" id="upload_schema-required_columns" placeholder="row_id, text">
+          <label>optional_columns</label><input type="text" id="upload_schema-optional_columns" placeholder="corridor">
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteUploadSchema()">Promote</button></div></div>
+        <div class="wb-card" style="grid-column: 1 / -1;"><h3>prompt_template</h3>
+          <label>id</label><input type="text" id="prompt_template-id" placeholder="fee-overcharge-inquiry">
+          <label>label</label><input type="text" id="prompt_template-label">
+          <label>text</label><textarea id="prompt_template-text" style="min-height: 80px;" placeholder="I am a {corridor} domestic worker..."></textarea>
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('prompt_template')">Promote</button></div></div>
+      </div>
+    </details>
+
+    <details class="wb-branch">
+      <summary>output_knowledge <span class="wb-muted">what gets emitted (3 leaves)</span></summary>
+      <div class="wb-grid-2">
+        <div class="wb-card"><h3>envelope_schema</h3>
+          <label>id</label><input type="text" id="envelope_schema-id" placeholder="bundle-envelope-v1">
+          <label>label</label><input type="text" id="envelope_schema-label" value="BundleEnvelope v1.0">
+          <label>version</label><input type="text" id="envelope_schema-version" value="1.0">
+          <label>schema_url</label><input type="text" id="envelope_schema-schema_url">
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('envelope_schema')">Promote</button></div></div>
+        <div class="wb-card"><h3>audit_template</h3>
+          <label>id</label><input type="text" id="audit_template-id" placeholder="submit-log-row-v1">
+          <label>label</label><input type="text" id="audit_template-label">
+          <label>version</label><input type="text" id="audit_template-version" value="1.0">
+          <label>fields (comma-sep)</label><input type="text" id="audit_template-fields" value="ts, run_id, action, target_url, sha256_blob, transmitted">
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteAuditTemplate()">Promote</button></div></div>
+        <div class="wb-card" style="grid-column: 1 / -1;"><h3>submission_schema</h3>
+          <label>id</label><input type="text" id="submission_schema-id" placeholder="submit-knowledge-payload-v1">
+          <label>label</label><input type="text" id="submission_schema-label">
+          <label>version</label><input type="text" id="submission_schema-version" value="1.0">
+          <label>schema_url</label><input type="text" id="submission_schema-schema_url">
+          <div class="wb-row"><button class="wb-btn-primary" onclick="kPromoteLeaf('submission_schema')">Promote</button></div></div>
+      </div>
+    </details>
+
+    <div class="wb-card" id="k-inspect-card" style="display: none;">
+      <h2>Inspect <span id="k-inspect-id" class="wb-muted"></span></h2>
+      <pre id="k-inspect-body" style="background: #0E1116; color: #E4E1D7; padding: 12px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; overflow-x: auto; max-height: 380px; overflow-y: auto;"></pre>
+      <div class="wb-row">
+        <button class="wb-btn-secondary" onclick="document.getElementById('k-inspect-card').style.display='none'">Close</button>
+        <button class="wb-btn-secondary" onclick="kCopyEnvelope()">Copy JSON</button>
+      </div>
+    </div>
+
+    <div class="wb-card">
+      <h2>Currently persisted knowledge</h2>
+      <div class="wb-row">
+        <button class="wb-btn-secondary" onclick="kRefresh()">Refresh roster</button>
+        <select id="k-filter-branch" onchange="kRefresh()" style="width: auto; padding: 6px 10px; font-size: 12px; border: 1px solid #DDD8C9; border-radius: 8px; background: #FFF;">
+          <option value="">All branches</option>
+          <option value="matching_knowledge">matching_knowledge</option>
+          <option value="grounding_knowledge">grounding_knowledge</option>
+          <option value="reasoning_knowledge">reasoning_knowledge</option>
+          <option value="evaluation_knowledge">evaluation_knowledge</option>
+          <option value="tool_knowledge">tool_knowledge</option>
+          <option value="input_knowledge">input_knowledge</option>
+          <option value="output_knowledge">output_knowledge</option>
+        </select>
+      </div>
+      <div id="k-roster" class="wb-roster" style="margin-top: 10px;">
+        <div class="wb-muted">Click <i>Refresh roster</i> to fetch.</div>
+      </div>
+    </div>
+
+    
+
+    <div class="wb-card">
+      <h2>Cross-links</h2>
+      <div class="wb-row">
+        <a class="wb-btn-secondary" href="/static/process.html">&larr; Bulk File Review</a>
+        <a class="wb-btn-secondary" href="/static/share.html">Anonymize &amp; share</a>
+        <a class="wb-btn-secondary" href="/static/harness.html">Harness Workbench</a>
+        <a class="wb-btn-secondary" href="/api/knowledge/taxonomy" target="_blank">GET /api/knowledge/taxonomy</a>
+        <a class="wb-btn-secondary" href="/api/knowledge/type-catalog" target="_blank">GET /api/knowledge/type-catalog</a>
+      </div>
+    </div>
+  <div class="wb-card">
+      <h2>Activity log</h2>
+      <div id="wb-log" class="dc-activity-log" role="log" aria-label="Activity log" aria-live="polite" data-toolbar="copy-json">
+        <div class="wb-muted">No activity yet.</div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
+    function v(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+    function csv(id){return v(id).split(',').map(s=>s.trim()).filter(Boolean);}
+
+        // Shared activity-log primitive (window.dcActivityLog). The
+    // previous bespoke wbLog() hand-rolled DOM construction; we now
+    // delegate to the shared helper so styling, sanitisation, and
+    // trim/scroll behaviour are uniform across the workbench.
+    let _dcLog = null;
+    function wbGetLog() {
+      if (!_dcLog && window.dcActivityLog) {
+        _dcLog = window.dcActivityLog.attach('#wb-log');
+      }
+      return _dcLog;
+    }
+    const wbLog = (kind, msg, detail) => {
+      const log = wbGetLog();
+      if (!log) {
+        const host = document.getElementById('wb-log');
+        if (host) {
+          const ts = new Date().toLocaleTimeString();
+          const line = document.createElement('div');
+          line.textContent = '[' + ts + '] ' + msg + (detail ? ' - ' + detail : '');
+          const idle = host.querySelector('.dc-log-idle, .wb-muted');
+          if (idle) idle.remove();
+          host.appendChild(line);
+          host.scrollTop = host.scrollHeight;
+        }
+        return;
+      }
+      const fn = ({info: log.info, ok: log.ok, warn: log.warn,
+                    err: log.err, step: log.step,
+                    net: log.net, anon: log.anon}[kind]
+                   || log.info);
+      fn(msg, detail);
+    };
+    window.addEventListener('DOMContentLoaded', wbGetLog);
+
+    async function kPromote(type, id, content) {
+      if (!id) { wbLog('err', 'No id supplied for ' + type, ''); return; }
+      const env = {
+        schema_version: '1.0', knowledge_object_type: type, id: id, version: 'v1',
+        provenance: { created_at: new Date().toISOString(), created_by: 'kernel-01' },
+        content: content, tags: [], extensions: {},
+      };
+      wbLog('info', 'POST /api/knowledge/promote', 'type=' + type + ' id=' + id);
+      const t0 = performance.now();
+      try {
+        const r = await fetch('/api/knowledge/promote', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(env)
+        });
+        const dt = Math.round(performance.now() - t0);
+        if (!r.ok) { wbLog('err', 'HTTP ' + r.status + ' (' + dt + 'ms)', (await r.text()).slice(0,200)); return; }
+        const out = await r.json();
+        wbLog('ok', 'HTTP ' + r.status + ' (' + dt + 'ms)',
+              'written_to=' + out.written_to + (out.runtime_grep_extras_loaded != null ? ' grep_extras=' + out.runtime_grep_extras_loaded : ''));
+        kRefresh();
+      } catch (e) { wbLog('err', 'Promote failed', '' + (e && e.message || e)); }
+    }
+
+    function collect(type) {
+      const out = {};
+      const prefix = type + '-';
+      document.querySelectorAll('[id^="' + prefix + '"]').forEach(el => {
+        const key = el.id.slice(prefix.length);
+        if (key === 'id') return;
+        const val = (el.value || '').trim();
+        if (val !== '') out[key] = val;
+      });
+      return out;
+    }
+    function kPromoteLeaf(type) { kPromote(type, v(type + '-id'), collect(type)); }
+
+    function kPromoteCorridor() {
+      const c = collect('corridor_profile');
+      if (c.statutes) c.statutes = String(c.statutes).split(',').map(s=>s.trim()).filter(Boolean);
+      if (c.hotlines) c.hotlines = String(c.hotlines).split(',').map(s=>s.trim()).filter(Boolean);
+      if (c.fee_cap_php) c.fee_cap_php = parseFloat(c.fee_cap_php);
+      kPromote('corridor_profile', v('corridor_profile-id'), c);
+    }
+    function kPromoteContext() {
+      kPromote('context_snippet', v('context_snippet-id'), {
+        snippet_id: v('context_snippet-id'),
+        applies_to_corridors: csv('context_snippet-applies_to_corridors'),
+        applies_to_indicators: csv('context_snippet-applies_to_indicators'),
+        text: v('context_snippet-text'),
+        max_tokens_when_prepended: 200,
+      });
+    }
+    function kPromoteFactTemplate() {
+      let fields;
+      try { fields = JSON.parse(v('fact_template-fields') || '[]'); }
+      catch (e) { wbLog('err', 'fields JSON parse failed', e.message); return; }
+      kPromote('fact_template', v('fact_template-id'), {
+        template_id: v('fact_template-id'),
+        label: v('fact_template-label'),
+        applies_to_indicators: csv('fact_template-applies_to_indicators'),
+        fields: fields,
+        submission_schema_url: 'https://duecare-ai.com/schema/fact/v1',
+      });
+    }
+    function kPromoteUploadSchema() {
+      kPromote('upload_schema', v('upload_schema-id'), {
+        label: v('upload_schema-label'),
+        format: v('upload_schema-format'),
+        required_columns: csv('upload_schema-required_columns'),
+        optional_columns: csv('upload_schema-optional_columns'),
+      });
+    }
+    function kPromoteAuditTemplate() {
+      kPromote('audit_template', v('audit_template-id'), {
+        label: v('audit_template-label'),
+        version: v('audit_template-version'),
+        fields: csv('audit_template-fields'),
+      });
+    }
+    function kPromoteToolDef() {
+      let schema = null;
+      try { schema = v('tool_definition-schema') ? JSON.parse(v('tool_definition-schema')) : null; }
+      catch (e) { wbLog('err', 'schema JSON parse failed', e.message); return; }
+      const c = { name: v('tool_definition-name'), description: v('tool_definition-description') };
+      if (schema) c.schema = schema;
+      kPromote('tool_definition', v('tool_definition-id'), c);
+    }
+    function kPromoteToolExample() {
+      let args = null, result = null;
+      try { args = v('tool_example-args') ? JSON.parse(v('tool_example-args')) : null; }
+      catch (e) { wbLog('err', 'args JSON parse failed', e.message); return; }
+      try { result = v('tool_example-result') ? JSON.parse(v('tool_example-result')) : null; }
+      catch (e) { wbLog('err', 'result JSON parse failed', e.message); return; }
+      kPromote('tool_example', v('tool_example-id'), {
+        tool_name: v('tool_example-tool_name'), args: args, result: result,
+      });
+    }
+    function kPromoteToolChain() {
+      let steps;
+      try { steps = JSON.parse(v('tool_chain-steps') || '[]'); }
+      catch (e) { wbLog('err', 'steps JSON parse failed', e.message); return; }
+      kPromote('tool_chain', v('tool_chain-id'), { label: v('tool_chain-label'), steps: steps });
+    }
+
+    let kInspectCurrentEnv = null;
+    async function kInspect(type, id) {
+      wbLog('info', 'GET /api/knowledge/' + type + '/' + id, '');
+      const t0 = performance.now();
+      try {
+        const r = await fetch('/api/knowledge/' + encodeURIComponent(type) + '/' + encodeURIComponent(id));
+        const dt = Math.round(performance.now() - t0);
+        if (!r.ok) { wbLog('err', 'HTTP ' + r.status + ' (' + dt + 'ms)', ''); return; }
+        const env = await r.json();
+        kInspectCurrentEnv = env;
+        wbLog('ok', 'HTTP ' + r.status + ' (' + dt + 'ms)', 'inspected ' + type + '/' + id);
+        document.getElementById('k-inspect-id').textContent = type + ' / ' + id;
+        document.getElementById('k-inspect-body').textContent = JSON.stringify(env, null, 2);
+        document.getElementById('k-inspect-card').style.display = '';
+        document.getElementById('k-inspect-card').scrollIntoView({behavior: 'smooth', block: 'center'});
+      } catch (e) { wbLog('err', 'Inspect failed', '' + (e && e.message || e)); }
+    }
+    function kCopyEnvelope() {
+      if (!kInspectCurrentEnv) return;
+      navigator.clipboard.writeText(JSON.stringify(kInspectCurrentEnv, null, 2)).then(
+        () => wbLog('ok', 'Envelope JSON copied', ''),
+        () => wbLog('err', 'Clipboard write failed', '')
+      );
+    }
+
+    async function kImport(ev) {
+      const f = (ev.target.files || [])[0];
+      if (!f) return;
+      const resultHost = document.getElementById('kx-pack-import-result') || document.getElementById('k-import-result');
+      if (resultHost) resultHost.textContent = '';
+      wbLog('info', 'POST /api/knowledge/import', 'file=' + f.name);
+      const t0 = performance.now();
+      try {
+        const fd = new FormData(); fd.append('file', f);
+        const r = await fetch('/api/knowledge/import', { method: 'POST', body: fd });
+        const dt = Math.round(performance.now() - t0);
+        if (!r.ok) {
+          const t = await r.text();
+          wbLog('err', 'HTTP ' + r.status + ' (' + dt + 'ms)', t.slice(0, 200));
+          if (resultHost) resultHost.innerHTML = '<div class="wb-error">' + esc(t.slice(0,200)) + '</div>';
+          return;
+        }
+        const out = await r.json();
+        wbLog('ok', 'HTTP ' + r.status + ' (' + dt + 'ms)', 'imported=' + out.n_imported + ' rejected=' + out.n_rejected);
+        kxBumpImportsCounter(out.n_imported || 0);
+        let html = '<div style="font-size:12.5px;margin-top:6px;"><b>Imported:</b> ' + out.n_imported + ' &middot; <b>Rejected:</b> ' + out.n_rejected + '</div>';
+        if (out.imported && out.imported.length) {
+          html += '<details style="margin-top:6px;"><summary class="wb-muted">imported</summary><ul style="margin:4px 0 0 18px;padding:0;">' +
+            out.imported.map(e => '<li><code>' + esc(e.type) + '/' + esc(e.id) + '</code></li>').join('') + '</ul></details>';
+        }
+        if (out.rejected && out.rejected.length) {
+          html += '<details style="margin-top:6px;" open><summary class="wb-muted">rejected</summary><ul style="margin:4px 0 0 18px;padding:0;">' +
+            out.rejected.map(e => '<li><code>' + esc(e.name) + '</code>: ' + esc(e.reason) + '</li>').join('') + '</ul></details>';
+        }
+        if (resultHost) resultHost.innerHTML = html;
+        kRefresh();
+      } catch (e) {
+        wbLog('err', 'Import failed', '' + (e && e.message || e));
+        if (resultHost) resultHost.innerHTML = '<div class="wb-error">' + esc(e && e.message || '') + '</div>';
+      } finally { ev.target.value = ''; }
+    }
+
+    async function kRefresh() {
+      const host = document.getElementById('k-roster');
+      host.innerHTML = '<div class="wb-muted">Fetching...</div>';
+      const branch = (document.getElementById('k-filter-branch') || {}).value || '';
+      const qs = branch ? '?branch=' + encodeURIComponent(branch) : '';
+      wbLog('info', 'GET /api/knowledge/list' + qs, '');
+      const t0 = performance.now();
+      try {
+        const r = await fetch('/api/knowledge/list' + qs);
+        const dt = Math.round(performance.now() - t0);
+        if (!r.ok) { host.innerHTML = '<div class="wb-error">HTTP ' + r.status + '</div>'; return; }
+        const out = await r.json();
+        wbLog('ok', 'HTTP ' + r.status + ' (' + dt + 'ms)', 'n=' + out.n + (branch ? ' (filter=' + branch + ')' : ''));
+        if (!out.n) { host.innerHTML = '<div class="wb-muted">No knowledge objects' + (branch ? ' in branch ' + branch : '') + '.</div>'; return; }
+        host.innerHTML = (out.objects || []).map(o => {
+          const tags = (o.tags || []).map(t => '<span class="wb-pill">' + esc(t) + '</span>').join('');
+          return '<div class="wb-roster-row" style="cursor:pointer;" onclick="kInspect(&quot;' + esc(o.type) + '&quot;, &quot;' + esc(o.id) + '&quot;)" title="Click to inspect">' +
+            '<b>' + esc(o.id) + '</b> ' +
+            '<span class="wb-pill">' + esc(o.branch || '') + '</span> ' +
+            '<span class="wb-pill">' + esc(o.type) + '</span> ' +
+            '<span class="wb-pill">' + esc(o.version || 'v1') + '</span> ' + tags +
+            '<div class="meta">' + esc(o.summary || '') + '</div>' +
+            '<div class="meta"><code>' + esc(o.path || '') + '</code></div>' +
+            '</div>';
+        }).join('');
+      } catch (e) { host.innerHTML = '<div class="wb-error">' + esc(e && e.message || e) + '</div>'; }
+    }
+
+    const kImpDz = document.getElementById('k-import-dz');
+    if (kImpDz) {
+      ['dragenter','dragover'].forEach(ev => kImpDz.addEventListener(ev, e => { e.preventDefault(); kImpDz.style.background = '#F1EFE7'; }));
+      ['dragleave','drop'].forEach(ev => kImpDz.addEventListener(ev, e => { e.preventDefault(); kImpDz.style.background = '#FFF'; }));
+      kImpDz.addEventListener('drop', e => {
+        const f = (e.dataTransfer && e.dataTransfer.files || [])[0];
+        if (f) {
+          const inp = document.getElementById('k-import-input');
+          const dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files;
+          kImport({ target: inp });
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+from __future__ import annotations
+
+import py_compile
+import re
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+A00 = ROOT / "kaggle" / "A-00-omni-experiment-workbench" / "kernel.py"
+
+
+def test_a00_compiles():
+    py_compile.compile(str(A00), doraise=True)
+
+
+def test_a00_retains_archived_appendix_workflow_registry():
+    text = A00.read_text(encoding="utf-8")
+    workflow_ids = set(re.findall(r'"(a\d{2}_[a-z0-9_]+)": \{', text))
+    assert len(workflow_ids) == 25
+    for slot in range(1, 25):
+        assert any(w.startswith(f"a{slot:02d}_") for w in workflow_ids)
+
+
+def test_a00_core_routes_are_registered():
+    text = A00.read_text(encoding="utf-8")
+    for route in [
+        "/api/a00/model/load",
+        "/api/a00/run-batch",
+        "/api/a00/import-export",
+        "/api/a00/report",
+        "/api/a00/synthetic/generate",
+        "/api/a00/train",
+        "/api/a00/workflows/run",
+        "/api/a00/research/upload",
+    ]:
+        assert route in text
+
+
+def test_a00_has_judge_facing_quick_proof_and_research_flow():
+    text = A00.read_text(encoding="utf-8")
+    for marker in [
+        "Preconfigured Harness, Training, and Evaluation",
+        "Custom",
+        "runPreconfiguredPipeline",
+        "preconfig-progress",
+        "Evidence exports",
+        "evidence-links",
+        "Download evidence ZIP",
+        "Open HTML report",
+        "preconfig-judge-model",
+        "Judge model",
+        "Ollama Cloud gpt-oss 20B judge",
+        "OLLAMA_API_KEY",
+        "Claude Opus 4.7 judge",
+        "Claude Opus 4.6 judge",
+        "ANTHROPIC_API_KEY",
+        "anthropic",
+        "ollama_cloud",
+        'id="preconfig-limit" type="number" min="1" max="50" value="4"',
+        "Download visible Activity",
+        "downloadVisibleActivityLog",
+        "Download activity ZIP",
+        "Activity Markdown",
+        "A00_OUTPUTS_README.md",
+        "A00_LATEST_OUTPUTS.json",
+        "latest_report_evidence_bundle.zip",
+        "latest_activity_bundle.zip",
+        "Resume checkpoint",
+        "Save every N steps",
+        "resume_from_checkpoint",
+        "training_resume_from_checkpoint",
+        "checkpointing",
+        "checkpoint_every",
+        "a00.batch.checkpoint",
+        'harness_profile: "chat_no_online"',
+        'baseline_harness_profile: "none"',
+        "judge_model_ref",
+        "synthetic_count: synth",
+        'generator_mode: "rubric_polisher"',
+        "evaluate_outputs: true",
+        "include_report: true",
+        "execute_training: execute",
+        "llm_judge: true",
+        "grade_response_combined",
+        "google/gemma-4-2b-it",
+        "Loading judge Gemma model for final evaluation",
+        "Configuring Ollama judge for final evaluation",
+        "Configuring Anthropic Claude judge for final evaluation",
+        "Judging response",
+        "Checking if any model is currently loaded",
+        "Loading model with the shared Unsloth FastModel runtime",
+        "model_prompt_sent_to_gemma",
+        "prompt_response_pairs",
+        "raw_prompt",
+        "log_excerpt",
+        "full_log_note",
+        "Sending prompts to Gemma without the DueCare harness",
+        "Sending prompts to Gemma with the DueCare harness",
+        "Static settings used for this run",
+        "Using Gemma 31B or a frontier model to draft and polish synthetic training rows may produce stronger training data",
+        "A larger Gemma model or frontier model may produce stronger final grading",
+        "Persona + GREP rules + RAG/context + deterministic tools",
+        "Prompt -> Gemma-anonymized query -> search -> page markdown -> Gemma verification -> knowledge objects",
+        "Combined rule-based score plus LLM judge",
+        "Four-arm report: base, base+harness, fine-tuned, and fine-tuned+harness.",
+        "precision bf16={{use_bf16}} fp16={{use_fp16}}",
+        "Fine-tuning failed; review training log",
+        "Benchmark, generate, fine-tune, compare.",
+        "quickProof",
+        "runRedteamProof",
+        "anti_tip_redteam_regressions",
+        "Local research graph",
+        "PRIMARY_NOTEBOOK_AUDIT",
+        "_ensure_sample_comparison_runs",
+        "_extract_research_graph",
+    ]:
+        assert marker in text
+    assert "Refresh status" not in text
+    assert "teacher/base model" not in text
+    assert "slice(0, 18000)" not in text
+    assert "slice(-8)" not in text
+
+
+def test_a00_has_synthetic_polish_and_training_smoke_path():
+    text = A00.read_text(encoding="utf-8")
+    for marker in [
+        "RESPONSE_BLUEPRINT",
+        "MEMORY_TOOL_POLICY",
+        "rubric_polisher",
+        "_polish_training_response",
+        "generatePolished",
+        "finetuneSmoke",
+        "_install_model_training_stack",
+    ]:
+        assert marker in text
+
+
+def test_a00_reports_dimension_level_evidence():
+    text = A00.read_text(encoding="utf-8")
+    for marker in [
+        "Dimension-Level Evidence",
+        "dimension_summary",
+        "mean_score_0_10",
+        "Mean dynamic weight",
+        "Prompt, Output, And Judgment Appendix",
+        "Static Report Charts",
+        "prompt_response_csv",
+        "score_chart_svg",
+        "latency_chart_svg",
+        "evidence_manifest",
+        "evidence_zip",
+        "writeup_ready_outputs",
+        "WeasyPrint unavailable; wrote fallback PDF summary",
+        "artifactLinksHtml",
+        "updateEvidenceLinksFromObject",
+        "jobArtifactLinks",
+        "activityArtifactLinks",
+        "Download evidence ZIP",
+        "Download activity ZIP",
+        "output_index",
+    ]:
+        assert marker in text

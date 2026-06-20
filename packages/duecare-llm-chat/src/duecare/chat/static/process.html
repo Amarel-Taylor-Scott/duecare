@@ -1,0 +1,2322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Bulk File Review | DueCare Workbench</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/_chrome.css">
+  <script src="/static/_nav.js" defer></script>
+  <script src="/static/_activity_log.js" defer></script>
+  <script src="/static/_workflow.js" defer></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #F7F6F1; color: #0E1116; margin: 0; padding: 0; }
+    .wb-page { max-width: 1120px; margin: 0 auto; padding: 24px 22px 80px; }
+    .wb-h1 { font-size: 26px; font-weight: 600; margin: 6px 0 6px; }
+    .wb-lede { font-size: 13.5px; line-height: 1.6; color: #2A2D34; margin: 0 0 22px; }
+    .wb-card { background: #FFF; border: 1px solid #DDD8C9; border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
+    .wb-card h2 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+    .wb-pill { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #2A2D34;
+               background: #EFEDE4; border-radius: 4px; padding: 2px 7px; margin: 0 6px 4px 0;
+               max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+    .wb-btn-primary { background: oklch(0.52 0.08 195); color: #F7F6F1; border: 0; padding: 9px 18px;
+                       border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .wb-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .wb-btn-secondary { background: #EFEDE4; color: #0E1116; border: 1px solid #DDD8C9; padding: 8px 14px;
+                         border-radius: 8px; font-size: 12.5px; cursor: pointer; text-decoration: none; display: inline-block; }
+    .wb-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+    .wb-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 760px) { .wb-grid-2 { grid-template-columns: 1fr; } }
+    .wb-muted { color: #5B5F68; font-size: 11.5px; }
+    .wb-status-pill { background: oklch(0.92 0.06 155); color: oklch(0.32 0.07 155);
+                       padding: 6px 12px; border-radius: 999px; font-size: 11px; }
+    .wb-pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+    .wb-step { border: 1px solid #DDD8C9; border-radius: 8px; padding: 10px 11px; background: #FAF9F4; min-height: 76px; min-width: 0; }
+    .wb-guide { grid-template-columns: 1fr; }
+    .wb-guide .wb-step { padding: 0 11px; min-height: 0; }
+    .wb-guide .wb-step summary { cursor: pointer; list-style: none; padding: 10px 0; }
+    .wb-guide .wb-step summary::-webkit-details-marker { display: none; }
+    .wb-guide .wb-step summary::before { content: "+ "; color: oklch(0.32 0.07 195); }
+    .wb-guide .wb-step[open] summary::before { content: "- "; }
+    .wb-guide .wb-step .detail { padding: 0 0 10px 18px; }
+    .wb-step .num { font-family: var(--mono); font-size: 10px; color: #5B5F68; text-transform: uppercase; letter-spacing: 0.07em; overflow-wrap: anywhere; }
+    .wb-step .name { font-size: 12.5px; font-weight: 700; margin: 5px 0 3px; overflow-wrap: anywhere; }
+    .wb-step .detail { font-size: 11px; color: #5B5F68; line-height: 1.4; overflow-wrap: anywhere; word-break: break-word; }
+    .wb-step.complete { border-color: oklch(0.72 0.08 155); background: oklch(0.97 0.02 155); }
+    .wb-step.deferred { border-color: oklch(0.78 0.06 80); background: oklch(0.98 0.02 80); opacity: 1; }
+    .wb-step.skipped { opacity: 0.72; }
+    .wb-workflow { display: grid; gap: 16px; margin: 18px 0 0; }
+    #wb-results { display: grid; gap: 16px; }
+    .wb-hero { background: #FFF; border: 1px solid #DDD8C9; border-left: 4px solid oklch(0.52 0.08 195);
+               border-radius: 12px; padding: 18px 20px; margin: 0 0 16px; }
+    .wb-hero h2 { font-size: 17px; margin: 0 0 6px; }
+    .wb-hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+    .wb-hero-item { background: #FAF9F4; border: 1px solid #EFEDE4; border-radius: 8px; padding: 10px 12px; }
+    .wb-hero-item b { display: block; font-size: 12.5px; margin-bottom: 3px; }
+    .wb-hero-item span { color: #5B5F68; font-size: 11.5px; line-height: 1.45; }
+    .wb-progress-box { background: #FAF9F4; border: 1px solid #EFEDE4; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    .wb-progress-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 8px; }
+    .wb-progress-track { height: 8px; background: #EFEDE4; border-radius: 999px; overflow: hidden; }
+    .wb-progress-fill { display: block; height: 100%; width: 0%; background: oklch(0.52 0.08 195); transition: width 220ms ease; }
+    .wb-progress-box.active .wb-progress-fill {
+      background: linear-gradient(90deg, oklch(0.45 0.08 195), oklch(0.70 0.11 155), oklch(0.45 0.08 195));
+      background-size: 220% 100%;
+      animation: wb-progress-sheen 1.2s linear infinite;
+    }
+    @keyframes wb-progress-sheen {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 220% 50%; }
+    }
+    .wb-progress-note { color: #5B5F68; font-size: 11.5px; line-height: 1.45; margin-top: 9px; }
+    .wb-progress-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .wb-progress-substeps { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin-top: 10px; }
+    .wb-progress-substep { border: 1px solid #EFEDE4; border-radius: 7px; background: #FFF; color: #5B5F68;
+                           padding: 7px 8px; font-size: 11px; line-height: 1.3; min-width: 0;
+                           overflow-wrap: anywhere; word-break: break-word; }
+    .wb-progress-substep.done { border-color: oklch(0.76 0.08 155); color: oklch(0.32 0.08 155); }
+    .wb-progress-substep.active { border-color: oklch(0.52 0.08 195); color: #0E1116; background: oklch(0.97 0.02 195); }
+    .wb-progress-substep.deferred { border-color: oklch(0.78 0.06 80); color: oklch(0.36 0.06 80); background: oklch(0.98 0.02 80); }
+    .wb-inline-guard { margin-top: 10px; border: 1px solid oklch(0.78 0.06 80); background: oklch(0.98 0.02 80); color: oklch(0.34 0.07 80); border-radius: 8px; padding: 9px 10px; font-size: 12px; line-height: 1.45; }
+    .wb-action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .wb-action-card { border: 1px solid #EFEDE4; border-radius: 8px; padding: 12px; background: #FAF9F4; }
+    .wb-action-card h3 { font-size: 13px; margin: 0 0 5px; }
+    .wb-action-card p { color: #5B5F68; font-size: 11.5px; line-height: 1.45; margin: 0 0 10px; }
+    .wb-mode-panel { border: 1px solid #EFEDE4; border-radius: 10px; padding: 12px; background: #FAF9F4; margin-top: 12px; }
+    .wb-mode-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; margin-top: 8px; }
+    .wb-mode-card { border: 1px solid #DDD8C9; border-radius: 8px; background: #FFF; padding: 10px 11px; cursor: pointer; text-align: left; }
+    .wb-mode-card.active { border-color: oklch(0.52 0.08 195); background: oklch(0.97 0.02 195); box-shadow: inset 0 0 0 1px oklch(0.52 0.08 195); }
+    .wb-mode-card b { display: block; font-size: 12.5px; margin-bottom: 3px; }
+    .wb-mode-card span { display: block; color: #5B5F68; font-size: 11px; line-height: 1.38; }
+    .wb-advanced-settings { margin-top: 10px; border-top: 1px solid #EFEDE4; padding-top: 10px; }
+    .wb-advanced-settings summary { cursor: pointer; color: oklch(0.32 0.07 195); font-size: 12px; font-weight: 600; }
+    .wb-settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+    .wb-setting label { display: block; color: #5B5F68; font-size: 11px; margin-bottom: 4px; }
+    .wb-setting input, .wb-setting select { width: 100%; box-sizing: border-box; border: 1px solid #DDD8C9; border-radius: 7px; padding: 7px 8px; font-size: 12px; background: #FFF; }
+    .wb-review-checks { display: grid; gap: 6px; margin: 10px 0; }
+    .wb-review-checks label { display: flex; gap: 8px; align-items: flex-start; color: #2A2D34; font-size: 12px; line-height: 1.45; }
+    .wb-review-checks input { margin-top: 2px; }
+    .wb-workflow-step { background: #FFF; border: 1px solid #DDD8C9; border-left: 4px solid #DDD8C9;
+                        border-radius: 12px; overflow: hidden; }
+    .wb-workflow-step[open] { border-left-color: oklch(0.52 0.08 195); box-shadow: 0 10px 24px rgba(14,17,22,0.06); }
+    .wb-workflow-step.complete { border-left-color: oklch(0.62 0.10 155); }
+    .wb-workflow-step > summary { cursor: pointer; list-style: none; display: grid;
+                                  grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px;
+                                  align-items: center; padding: 15px 18px; }
+    .wb-workflow-step > summary > span { min-width: 0; }
+    .wb-workflow-step > summary::-webkit-details-marker { display: none; }
+    .wb-workflow-step:not([open]) > summary { border-bottom: 0; }
+    .wb-workflow-step[open] > summary { border-bottom: 1px solid #EFEDE4; }
+    .wb-step-index { width: 34px; height: 34px; border-radius: 999px; display: inline-grid;
+                     place-items: center; background: #EFEDE4; color: #2A2D34;
+                     font-family: var(--mono); font-size: 11px; font-weight: 700; }
+    .wb-workflow-step[open] .wb-step-index { background: oklch(0.52 0.08 195); color: #F7F6F1; }
+    .wb-workflow-step.complete .wb-step-index { background: oklch(0.62 0.10 155); color: #F7F6F1; }
+    .wb-step-title { display: block; font-size: 15.5px; font-weight: 700; color: #0E1116; }
+    .wb-step-summary { display: block; color: #5B5F68; font-size: 11.5px; line-height: 1.4; margin-top: 2px; overflow-wrap: anywhere; }
+    .wb-step-state { color: #5B5F68; font-size: 10.5px; font-family: var(--mono);
+                     text-transform: uppercase; letter-spacing: 0.06em; justify-self: end;
+                     max-width: 150px; text-align: right; overflow-wrap: anywhere; }
+    .wb-step-body { padding: 16px 18px 18px; }
+    .wb-dropzone { border: 2px dashed #DDD8C9; border-radius: 10px; padding: 36px 18px;
+                   text-align: center; background: #FFF; color: #5B5F68; font-size: 13px; cursor: pointer; }
+    .wb-dropzone:hover { border-color: oklch(0.52 0.08 195); background: #FAF9F4; }
+    .wb-intel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .wb-metric { background: #FAF9F4; border: 1px solid #EFEDE4; border-radius: 8px; padding: 12px; }
+    .wb-metric .value { font-size: 24px; font-weight: 700; color: #0E1116; }
+    .wb-metric .label { color: #5B5F68; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-family: var(--mono); }
+    .wb-person-card { border: 1px solid #DDD8C9; border-radius: 8px; padding: 10px 12px; background: #FFF; }
+    .wb-riskbar { height: 6px; border-radius: 999px; background: #EFEDE4; overflow: hidden; margin-top: 6px; }
+    .wb-riskbar span { display:block; height:100%; background: oklch(0.52 0.12 35); }
+    .wb-chip-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .wb-small-table td, .wb-small-table th { font-size: 11.5px; }
+    .wb-graph-shell { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.8fr); gap: 12px; align-items: stretch; }
+    .wb-graph-panel { border: 1px solid #EFEDE4; border-radius: 8px; background: #FAF9F4; min-height: 420px; overflow: hidden; }
+    .wb-graph-detail { border: 1px solid #EFEDE4; border-radius: 8px; background: #FFF; padding: 12px; min-height: 420px; max-height: 420px; overflow: auto; font-size: 12px; }
+    .wb-edge-table { max-height: 220px; overflow: auto; border: 1px solid #EFEDE4; border-radius: 8px; margin-top: 10px; }
+    .wb-node { cursor: pointer; }
+    .wb-node text { pointer-events: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #EFEDE4; overflow-wrap: anywhere; vertical-align: top; }
+    thead tr { background: #EFEDE4; }
+    code { background: #F1EFE7; padding: 1px 5px; border-radius: 3px; font-size: 11.5px; font-family: 'JetBrains Mono', monospace; overflow-wrap: anywhere; white-space: normal; }
+    pre { overflow-wrap: anywhere; white-space: pre-wrap; }
+    .wb-error { background: oklch(0.94 0.04 25); color: oklch(0.32 0.10 25); padding: 10px 12px; border-radius: 6px; font-size: 12.5px; }
+    .wb-log { background: #0E1116; color: #E4E1D7; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+               border-radius: 8px; padding: 10px 12px; max-height: 200px; overflow-y: auto;
+               overflow-x: hidden; overflow-wrap: anywhere; word-break: break-word; }
+    .wb-log .ts { color: #8A8E97; }
+    .wb-log .ok { color: oklch(0.78 0.14 155); }
+    .wb-log .err { color: oklch(0.72 0.16 25); }
+    #wb-log.dc-activity-log { overflow-x: hidden; overflow-wrap: anywhere; word-break: break-word; }
+    #wb-log.dc-activity-log .dc-log-event,
+    #wb-log.dc-activity-log .dc-log-detail {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
+    }
+    a { color: oklch(0.32 0.07 195); }
+  
+    @media (max-width: 620px) {
+      .wb-page { padding: 0 12px !important; }
+      .wb-h1 { font-size: 22px !important; }
+      .wb-graph-shell { grid-template-columns: 1fr; }
+      .wb-workflow-step > summary { grid-template-columns: auto minmax(0, 1fr); }
+      .wb-step-state { grid-column: 2; justify-self: start; text-align: left; max-width: 100%; }
+    }
+</style>
+</head>
+<body data-nav="process">
+  <main class="wb-page">
+    <h1 class="wb-h1">Bulk File Review</h1>
+    <div class="dc-trust-row is-private" role="note" aria-label="Trust boundary" style="margin-bottom: 14px;">
+      <span class="dc-trust-pill"><span class="dot"></span>LOCAL</span>
+      <span class="dc-trust-pill"><span class="dot"></span>NO REMOTE CALLS</span>
+      <span class="dc-trust-pill"><span class="dot"></span>REVIEWER GATED</span>
+      <span class="dc-trust-text">Rows stay in <code>/kaggle/working/process-staging/</code> until you explicitly export or share.</span>
+    </div>
+
+    <p class="wb-lede">
+      Drop a ZIP, CSV, JSONL, Office document, PDF, image, email, or text bundle of case material:
+      chat exports, scans, recruitment ads, court excerpts, recorded testimony
+      transcripts, and document photos.
+      Each row goes through the process harness: GREP, entity extraction,
+      document typing, person linking, hierarchy construction, and a local
+      deterministic case brief. Optional Gemma 4 passes are explicit follow-up
+      jobs for typed-edge proposals, graph synthesis, and privacy-safe review,
+      so the upload path stays fast for recording. When available, a fine-tuned Gemma 4
+      adapter trained on reviewed document-classification and graph-edge
+      examples can improve page-item routing, edge typing, and bulk
+      file edge generation quality.
+    </p>
+
+    <section class="wb-hero" aria-label="Bulk file review overview">
+      <h2>What this workflow does</h2>
+      <p class="wb-muted" style="font-size:12.5px; line-height:1.55; margin:0;">
+        This page is a local document-review workbench. Upload a case folder,
+        let the process harness parse and link the evidence, review the extracted
+        intelligence, confirm it, then ask focused investigative questions or
+        export the bundle for the appendix notebooks.
+      </p>
+      <div class="wb-hero-grid">
+        <div class="wb-hero-item"><b>Local only by default</b><span>No cloud API calls are required. Rows, media queue, graph edges, and notes stay in the Kaggle kernel until you explicitly export or share.</span></div>
+        <div class="wb-hero-item"><b>Deterministic plus Gemma</b><span>Parsing, GREP, entity extraction, folder edges, and journey mapping run deterministically. Local Gemma 4 can add typed edge and RAG candidates when loaded.</span></div>
+        <div class="wb-hero-item"><b>Fine-tuned model ready</b><span>A fine-tuned Gemma 4 adapter can be used for document classification, page-item routing, and graph-edge generation while preserving the local review gate.</span></div>
+        <div class="wb-hero-item"><b>Reviewer controlled</b><span>Step 3 is a review gate. Confirm extracted intelligence before graph questions or downstream export.</span></div>
+        <div class="wb-hero-item"><b>Evidence oriented</b><span>Every answer should point back to row IDs, folders, files, people, payments, dates, or queued media work.</span></div>
+      </div>
+    </section>
+
+    <section class="wb-card" aria-label="Guided demo path">
+      <h2>Guided demo path</h2>
+      <p class="wb-muted" style="font-size:12.5px; line-height:1.55; margin:0 0 10px;">
+        Use the streamlined five-document bundle for a short live demo:
+        upload documents, watch processing, inspect the entity graph, run the
+        optional Gemma 4 edge pass, then ask conversational questions against
+        the confirmed graph. Deterministic graph chat remains available even if
+        no Gemma model is loaded.
+      </p>
+      <div class="wb-progress-substeps" aria-label="Demo sequence">
+        <div class="wb-progress-substep"><b>1. Load demo ZIP</b><div class="wb-muted">Five synthetic PH-HK documents.</div></div>
+        <div class="wb-progress-substep"><b>2. Process bundle</b><div class="wb-muted">Server-side progress and activity events.</div></div>
+        <div class="wb-progress-substep"><b>3. Inspect graph</b><div class="wb-muted">People, payments, documents, and edges.</div></div>
+        <div class="wb-progress-substep"><b>4. Gemma edge pass</b><div class="wb-muted">Optional local model job with its own timeline.</div></div>
+        <div class="wb-progress-substep"><b>5. Ask graph</b><div class="wb-muted">Deterministic first, Gemma only when needed.</div></div>
+      </div>
+    </section>
+
+    <div class="wb-workflow" aria-label="Bulk file review workflow">
+      <details class="wb-workflow-step" id="wb-step-upload" open>
+        <summary>
+          <span class="wb-step-index">1</span>
+          <span>
+            <span class="wb-step-title">Drop a bundle or use the sample</span>
+            <span class="wb-step-summary">Upload ZIP, CSV, JSONL, Office, PDF, image, email, or text evidence. Folder names are preserved as graph edges.</span>
+          </span>
+          <span class="wb-step-state dc-pill is-ready" id="wb-step-upload-state"><span class="dot"></span><span class="dc-pill-label">Ready</span></span>
+        </summary>
+        <div class="wb-step-body">
+          <div class="wb-grid-2">
+            <div>
+              <h2>Sample case bundles</h2>
+              <p class="wb-muted" style="font-size:12px; margin:4px 0 10px;">
+                Use the streamlined demo for a short, reliable presentation.
+                Use the media-rich bundle as the full judge demo: it shows
+                Messenger and WhatsApp screenshots, receipt photos, passport
+                photos, DOCX, PDF, XLSX, email, and queued Office artifacts.
+                The broad bundle is available when you want graph scale across
+                30 synthetic people.
+              </p>
+              <div class="wb-row" style="gap:8px;">
+                <a class="wb-btn-primary" href="/static/samples/case_files_streamlined_demo.zip"
+                   download="case_files_streamlined_demo.zip"
+                   title="Download the streamlined five-document demo bundle ZIP">
+                  Download streamlined demo
+                </a>
+                <button class="wb-btn-secondary" type="button" onclick="wbUseSample('streamlined')"
+                   title="Fetch the streamlined sample ZIP into the file picker so you can press Start processing">
+                  Use streamlined demo
+                </button>
+              </div>
+              <div class="wb-row" style="gap:8px; margin-top:8px;">
+                <a class="wb-btn-primary" href="/static/samples/case_files_media_rich_sample.zip"
+                   download="case_files_media_rich_sample.zip"
+                   title="Download the primary media-rich synthetic case bundle ZIP">
+                  Download primary media-rich bundle
+                </a>
+                <button class="wb-btn-secondary" type="button" onclick="wbUseSample('media')"
+                   title="Fetch the media-rich sample ZIP into the file picker so you can press Start processing">
+                  Use primary sample
+                </button>
+              </div>
+              <div class="wb-row" style="gap:8px; margin-top:8px;">
+                <a class="wb-btn-secondary" href="/static/samples/case_files_sample.zip"
+                   download="case_files_sample.zip"
+                   title="Download the broad synthetic case bundle ZIP">
+                  Download broad bundle
+                </a>
+                <button class="wb-btn-secondary" type="button" onclick="wbUseSample('broad')"
+                   title="Fetch the broad sample ZIP into the file picker so you can press Start processing">
+                  Use broad bundle
+                </button>
+                <span class="wb-muted" id="wb-sample-status"></span>
+              </div>
+            </div>
+            <div>
+              <h2>Upload evidence bundle</h2>
+              <p>Accepted: <span class="wb-pill">.zip</span> <span class="wb-pill">.csv</span>
+              <span class="wb-pill">.jsonl</span> <span class="wb-pill">.txt</span>
+              <span class="wb-pill">.doc/.docx</span> <span class="wb-pill">.xlsx</span>
+              <span class="wb-pill">.eml/.html/.rtf</span> <span class="wb-pill">.pdf</span>
+              <span class="wb-pill">images</span></p>
+              <div id="wb-dropzone" class="wb-dropzone" onclick="document.getElementById('wb-file-input').click()">
+                <div style="font-size: 24px; margin-bottom: 6px;">+</div>
+                <div>Drop a bundle or <span style="color: oklch(0.32 0.07 195); text-decoration: underline;">browse</span></div>
+                <div class="wb-muted" style="margin-top: 6px;">Up to 300 rows / request. Excess rows are flagged.</div>
+              </div>
+              <input type="file" id="wb-file-input" style="display: none;"
+                     accept=".zip,.csv,.jsonl,.txt,.md,.log,.rtf,.html,.htm,.eml,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.msg,.pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff,.bmp" onchange="wbHandle(event)">
+              <div id="wb-file-info" class="wb-row"></div>
+              <div class="wb-row">
+                <button class="wb-btn-primary wb-step-cta" id="wb-process-btn" disabled onclick="wbProcess()">Start processing</button>
+                <span class="wb-muted" id="wb-process-hint">Drop a file first.</span>
+              </div>
+              <div id="wb-error" class="wb-error" style="display: none; margin-top: 10px;" role="alert"></div>
+            </div>
+          </div>
+          <div class="wb-mode-panel" aria-label="Processing configuration">
+            <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap;">
+              <div>
+                <h2 style="margin:0 0 4px;">Processing configuration</h2>
+                <div class="wb-muted" id="wb-settings-summary">
+                  Default: Standard review. Deterministic extraction runs first;
+                  Gemma 4 is budgeted for high-signal page items and knowledge candidates.
+                </div>
+              </div>
+              <span class="wb-pill">recommended default selected</span>
+            </div>
+            <div class="wb-mode-row" role="radiogroup" aria-label="Review depth">
+              <button class="wb-mode-card" type="button" data-mode="quick_triage" onclick="wbSetReviewMode('quick_triage')" role="radio" aria-checked="false">
+                <b>Quick triage</b>
+                <span>Deterministic only. No Gemma during upload. Fastest path; explicit Gemma edge pass available after review.</span>
+              </button>
+              <button class="wb-mode-card active" type="button" data-mode="standard_review" onclick="wbSetReviewMode('standard_review')" role="radio" aria-checked="true">
+                <b>Standard review <span style="display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:oklch(0.92 0.03 195); color:oklch(0.32 0.07 195); font-size:9.5px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase;">Recommended for demo</span></b>
+                <span>Gemma 4 entity and edge detection on up to 5 page items, deterministic everywhere else. Finishes in a few minutes on Kaggle T4.</span>
+              </button>
+              <button class="wb-mode-card" type="button" data-mode="exhaustive_review" onclick="wbSetReviewMode('exhaustive_review')" role="radio" aria-checked="false">
+                <b>Exhaustive review</b>
+                <span>Gemma 4 on every classified item up to 60 calls. Plan for a long-running session.</span>
+              </button>
+            </div>
+            <div class="wb-muted" id="wb-gemma-paths-hint"
+                 style="margin-top:10px; padding:10px 12px; background:oklch(0.97 0.02 195); border:1px solid oklch(0.85 0.05 195); border-radius:8px; font-size:11.5px; line-height:1.55; color:#2A2D34;">
+              <b style="color:oklch(0.32 0.07 195);">Where Gemma 4 runs on this page:</b>
+              <ol style="margin:4px 0 0 18px; padding:0;">
+                <li><b>During upload (Step 2)</b> &mdash; inline Gemma 4 reads up to N page items (N = Max Gemma calls). Writes per-row case briefs and typed edges. Only fires when "Run Gemma text brief/edge synthesis inside the upload job" is checked.</li>
+                <li><b>Explicit edge pass (Step 3)</b> &mdash; click "Run local Gemma edge pass" after review. Gemma reviews the consolidated graph and proposes NEW edges between entities the rules missed.</li>
+                <li><b>Graph chat (Step 4)</b> &mdash; ask questions against the confirmed case graph. Each answer is a Gemma call.</li>
+              </ol>
+              <div style="margin-top:6px; color:#5B5F68;">Standard review enables path 1 with a 5-call cap so the demo finishes fast. Quick triage skips path 1 entirely.</div>
+            </div>
+            <div class="wb-muted" style="margin-top:10px; line-height:1.5;">
+              <b>Model fit:</b> Deterministic extraction works without Gemma.
+              Smaller text models are best for text-grounded edge proposals and
+              graph chat. OCR quality depends on local OCR, and image/audio/video
+              edge extraction requires local preprocessing plus a multimodal-capable
+              model/runtime.
+            </div>
+            <details class="wb-advanced-settings">
+              <summary>Advanced processing settings</summary>
+              <div class="wb-settings-grid">
+                <div class="wb-setting">
+                  <label for="wb-runtime-budget">Runtime budget</label>
+                  <select id="wb-runtime-budget" onchange="wbUpdateSettingsSummary()">
+                    <option value="5">5 minutes</option>
+                    <option value="15" selected>15 minutes</option>
+                    <option value="60">60 minutes</option>
+                    <option value="240">Unlimited local session</option>
+                  </select>
+                </div>
+                <div class="wb-setting">
+                  <label for="wb-max-gemma-calls">Max Gemma calls</label>
+                  <input id="wb-max-gemma-calls" type="number" min="0" max="1000" value="5" onchange="wbUpdateSettingsSummary()">
+                </div>
+                <div class="wb-setting">
+                  <label for="wb-calls-per-item">Gemma calls per page item</label>
+                  <select id="wb-calls-per-item" onchange="wbUpdateSettingsSummary()">
+                    <option value="0" selected>0 - deterministic upload</option>
+                    <option value="1">1 - targeted inline pass</option>
+                    <option value="2">2 - classification + target</option>
+                    <option value="3">3 - deeper branch review</option>
+                  </select>
+                </div>
+                <div class="wb-setting">
+                  <label for="wb-edge-strictness">Edge strictness</label>
+                  <select id="wb-edge-strictness" onchange="wbUpdateSettingsSummary()">
+                    <option value="conservative">Conservative</option>
+                    <option value="balanced" selected>Balanced</option>
+                    <option value="exploratory">Exploratory</option>
+                  </select>
+                </div>
+              </div>
+              <div class="wb-review-checks" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <label><input type="checkbox" class="wb-page-item-type" value="text_block" checked onchange="wbUpdateSettingsSummary()"> Text blocks</label>
+                <label><input type="checkbox" class="wb-page-item-type" value="table" checked onchange="wbUpdateSettingsSummary()"> Tables</label>
+                <label><input type="checkbox" class="wb-page-item-type" value="image_or_screenshot" checked onchange="wbUpdateSettingsSummary()"> Images and screenshots</label>
+                <label><input type="checkbox" class="wb-page-item-type" value="receipt" checked onchange="wbUpdateSettingsSummary()"> Receipts and payment records</label>
+                <label><input type="checkbox" class="wb-page-item-type" value="contract_or_form" checked onchange="wbUpdateSettingsSummary()"> Contracts and forms</label>
+                <label><input type="checkbox" class="wb-page-item-type" value="signature_or_stamp" checked onchange="wbUpdateSettingsSummary()"> Signatures and stamps</label>
+                <label><input type="checkbox" class="wb-page-item-type" value="audio_segment" checked onchange="wbUpdateSettingsSummary()"> Audio segments</label>
+                <label><input type="checkbox" class="wb-page-item-type" value="video_frame_or_scene" checked onchange="wbUpdateSettingsSummary()"> Video frames/scenes</label>
+              </div>
+              <div class="wb-review-checks">
+                <label><input type="checkbox" id="wb-run-inline-gemma" onchange="wbUpdateSettingsSummary()"> Run Gemma text brief / edge synthesis inside the upload job. Gemma 4 can take 1-15 minutes per call on Kaggle; the Max Gemma calls cap above keeps the total bounded.</label>
+                <label><input type="checkbox" id="wb-generate-knowledge" checked onchange="wbUpdateSettingsSummary()"> Generate reviewable knowledge-object candidates from repeated patterns.</label>
+                <label><input type="checkbox" id="wb-include-knowledge" checked onchange="wbUpdateSettingsSummary()"> Use imported local knowledge files as context for Gemma edge/RAG prompts.</label>
+              </div>
+              <div class="wb-inline-guard" id="wb-inline-gemma-guard" hidden>
+                Inline Gemma upload calls are locked off for this browser after a stalled model phase.
+                <button class="wb-btn-secondary" type="button" onclick="wbClearInlineGemmaBreaker()">Clear lock</button>
+              </div>
+            </details>
+          </div>
+        </div>
+      </details>
+
+    
+
+      <div id="wb-results">
+        <details class="wb-workflow-step" id="wb-step-process">
+          <summary>
+            <span class="wb-step-index">2</span>
+            <span>
+              <span class="wb-step-title">Process bundle and review trace</span>
+              <span class="wb-step-summary">See parser counts, GREP hits, OCR queue status, Gemma 4 case-brief status, and any errors.</span>
+            </span>
+            <span class="wb-step-state dc-pill is-waiting" id="wb-step-process-state"><span class="dot"></span><span class="dc-pill-label">Waiting</span></span>
+          </summary>
+          <div class="wb-step-body">
+            <div class="wb-progress-box" id="wb-process-progress-box">
+              <div class="wb-progress-head">
+                <div>
+                  <b id="wb-process-stage">Waiting for upload</b>
+                  <div class="wb-muted" id="wb-process-progress-detail">Drop a bundle, then click Start processing.</div>
+                </div>
+                <span class="wb-pill" id="wb-process-progress-label">0%</span>
+              </div>
+              <div class="wb-progress-track" aria-hidden="true">
+                <span class="wb-progress-fill" id="wb-process-progress-fill"></span>
+              </div>
+              <div class="wb-progress-note" id="wb-process-progress-note">
+                Progress is estimated while the in-kernel request is running. The
+                actual parser counts and graph metrics appear as soon as the local
+                harness returns.
+              </div>
+              <div class="wb-progress-actions">
+                <button class="wb-btn-secondary" id="wb-process-cancel-btn" type="button" onclick="wbCancelProcessJob()" disabled>Abandon polling</button>
+                <button class="wb-btn-secondary" id="wb-process-deterministic-retry-btn" type="button" onclick="wbRetryDeterministicProcess()" disabled>Retry deterministic</button>
+              </div>
+              <div class="wb-progress-substeps" id="wb-process-substeps" aria-label="Processing stages"></div>
+            </div>
+            <div class="wb-card">
+              <h2>Harness trace</h2>
+              <div class="wb-pipeline" id="wb-trace"></div>
+            </div>
+            <div class="dc-deferred-tile" id="wb-media-deferred-tile" aria-label="OCR and multimodal queue status">
+              <div class="dc-deferred-head">
+                <span class="dc-pill is-deferred"><span class="dot"></span><span class="dc-pill-label">Deferred</span></span>
+                <span>OCR / multimodal queue</span>
+              </div>
+              <div>
+                Images, scans, and PDFs become explicit media work items.
+                When local OCR or Gemma 4 vision is not wired in this kernel,
+                the queue stays here labeled <b>rule-based fallback (no Gemma)</b>.
+                Nothing here is implied to have run.
+              </div>
+              <div style="font-family: var(--mono); font-size: 11.5px; color: var(--ink-2);">
+                items queued: <span id="wb-media-deferred-count">0</span>
+              </div>
+            </div>
+            <div class="wb-card">
+              <h2>Advanced processing plan</h2>
+              <p class="wb-muted" style="margin-top:0;">
+                Bulk review separates implemented deterministic passes from queued
+                OCR and multimodal extraction work. Images, scans, and PDFs become
+                explicit media work items. When OCR/Gemma 4 vision is not wired,
+                the queue is labeled as deterministic fallback rather than hidden.
+              </p>
+              <div id="wb-processing-plan"></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="wb-workflow-step" id="wb-step-intelligence">
+          <summary>
+            <span class="wb-step-index">3</span>
+            <span>
+              <span class="wb-step-title">Inspect extracted intelligence</span>
+              <span class="wb-step-summary">Review people, folders, documents, journey stages, payments, locations, graph edges, and row-level evidence.</span>
+            </span>
+            <span class="wb-step-state dc-pill is-waiting" id="wb-step-intelligence-state"><span class="dot"></span><span class="dc-pill-label">Waiting</span></span>
+          </summary>
+          <div class="wb-step-body">
+      <div class="wb-card">
+        <h2>Review gate</h2>
+        <p class="wb-muted" style="margin-top:0;">
+          Inspect the metrics, graph, people, timeline, journey points, and row table below.
+          This step only records your review decision and unlocks graph chat/export;
+          it does not run Gemma or reprocess the bundle.
+        </p>
+        <div class="wb-review-checks" aria-label="Reviewer verification checklist">
+          <label><input type="checkbox" class="wb-review-check" onchange="wbUpdateReviewReady()"> People, case IDs, and folder-derived links look reasonable.</label>
+          <label><input type="checkbox" class="wb-review-check" onchange="wbUpdateReviewReady()"> Payments, currencies, dates, and journey-stage labels have been spot checked.</label>
+          <label><input type="checkbox" class="wb-review-check" onchange="wbUpdateReviewReady()"> OCR, scan, image, PDF, and Gemma 4 media queue status has been reviewed.</label>
+        </div>
+        <textarea id="wb-review-notes" rows="2"
+          style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #DDD8C9; border-radius:8px; font-size:12.5px;"
+          placeholder="Optional reviewer notes, corrections, or data-quality concerns. These notes are included in the downloaded JSON export."></textarea>
+        <div class="wb-row">
+          <button class="wb-btn-primary wb-step-cta" id="wb-confirm-intel-btn" type="button" onclick="wbConfirmIntelligence()" disabled>
+            Mark review complete
+          </button>
+          <span class="wb-muted" id="wb-review-status">Process a bundle first.</span>
+        </div>
+      </div>
+      <div class="wb-card">
+        <h2>Extracted intelligence</h2>
+        <div class="wb-intel-grid" id="wb-intel-metrics"></div>
+      </div>
+      <div class="wb-card">
+        <div style="display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0 0 4px;">Intelligence graph</h2>
+            <div class="wb-muted">
+              Bundle, folders, documents, journey stages, people, and risk signals.
+              Click a node to inspect edge details.
+            </div>
+          </div>
+          <button class="wb-btn-secondary" type="button" onclick="wbDownloadGraphSvg()">Download graph SVG</button>
+        </div>
+        <div class="wb-graph-shell" style="margin-top:12px;">
+          <div class="wb-graph-panel" id="wb-graph-viz"></div>
+          <div class="wb-graph-detail" id="wb-graph-detail">
+            <div class="wb-muted">Process a bundle, then click a graph node.</div>
+          </div>
+        </div>
+        <div id="wb-edge-details" class="wb-edge-table"></div>
+      </div>
+      <div class="wb-card">
+        <div style="display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0 0 4px;">Typed edges and RAG candidates</h2>
+            <div class="wb-muted">
+              Deterministic edges use a stable source-node, target-node,
+              evidence, extractor, confidence, and review-status schema.
+              Run the local Gemma 4 edge pass after review to propose
+              additional edges and candidate knowledge objects.
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button class="wb-btn-secondary" id="wb-gemma-edge-btn" type="button" onclick="wbRunGemmaEdgePass()">
+              Run local Gemma edge pass
+            </button>
+            <button class="wb-btn-secondary" id="wb-gemma-edge-cancel-btn" type="button" onclick="wbCancelEdgePass()" hidden
+                    style="background:#FFF7F3; border-color:oklch(0.78 0.10 45); color:oklch(0.40 0.16 25);">
+              Cancel edge pass
+            </button>
+            <span class="dc-gemma-mark is-optional" id="wb-gemma-edge-mark">Optional · Gemma</span>
+          </div>
+        </div>
+        <div id="wb-typed-edges" style="margin-top:10px;"></div>
+        <div id="wb-rag-candidates" style="margin-top:10px;"></div>
+        <div id="wb-gemma-edge-pass" style="margin-top:10px;"></div>
+      </div>
+      <div class="wb-card">
+        <h2>People and risk signals</h2>
+        <div class="wb-intel-grid" id="wb-people"></div>
+      </div>
+      <div class="wb-grid-2">
+        <div class="wb-card"><h2>Document hierarchy</h2><div id="wb-hierarchy"></div></div>
+        <div class="wb-card"><h2>Location and payment intelligence</h2><div id="wb-intel-side"></div></div>
+      </div>
+      <div class="wb-card">
+        <h2>Timeline</h2>
+        <div id="wb-timeline" style="max-height: 260px; overflow-y: auto;"></div>
+      </div>
+      <div class="wb-card">
+        <h2>Migrant worker journey: critical points</h2>
+        <p class="wb-muted" style="margin-top:0;">
+          The process harness maps extracted facts onto journey stages so fee,
+          document-control, travel, placement, employment-control, and complaint
+          signals are easier to inspect before graph chat.
+        </p>
+        <div id="wb-journey"></div>
+      </div>
+      <div class="wb-card">
+        <h2>Gemma 4 case brief <span class="dc-gemma-mark is-optional" id="wb-gemma-brief-mark">Optional · Gemma</span></h2>
+        <p class="wb-muted" style="font-size:12px; margin:4px 0 8px;">
+          Not started automatically. The rule-based graph above is already usable.
+          The brief flips to <code>Gemma active</code> when the model is loaded
+          and inference begins, and to <code>Gemma done</code> only after a real
+          token stream completes.
+        </p>
+        <div id="wb-gemma-brief"></div>
+      </div>
+      <div class="wb-grid-2">
+        <div class="wb-card"><h2>Summary</h2><div id="wb-summary"></div></div>
+        <div class="wb-card"><h2>Top indicators</h2><div id="wb-top-indicators"></div></div>
+      </div>
+      <div class="wb-card"><h2>Top statutes</h2><div id="wb-top-statutes"></div></div>
+      <div class="wb-card">
+        <h2>Per-row table</h2>
+        <div style="max-height: 480px; overflow-y: auto;">
+          <table id="wb-rows-table">
+            <thead><tr><th>row_id</th><th>chars</th><th>GREP hits</th><th>entities</th></tr></thead>
+            <tbody id="wb-rows-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+          </div>
+        </details>
+      </div>
+  
+      <details class="wb-workflow-step" id="wb-graph-chat">
+        <summary>
+          <span class="wb-step-index">4</span>
+          <span>
+            <span class="wb-step-title">Interrogate the confirmed case graph</span>
+            <span class="wb-step-summary">Ask focused review questions after Step 3 is confirmed. Answers should cite row IDs and evidence edges.</span>
+          </span>
+          <span class="wb-step-state dc-pill is-waiting" id="wb-step-chat-state"><span class="dot"></span><span class="dc-pill-label">Waiting</span></span>
+        </summary>
+        <div class="wb-step-body">
+      <p class="wb-muted" style="font-size:12px; margin-top:0;">
+        After confirmation, ask Gemma 4 and the deterministic graph analyst
+        targeted questions about fees, strongest cases, grouped patterns,
+        missing evidence, media queues, and folder-derived links.
+      </p>
+      <div class="wb-row" style="gap:6px;">
+        <button class="wb-btn-secondary" type="button" onclick="pgUseQuestion('Which individuals have the strongest cases to move forward first, and what row IDs support that ranking?')">Strongest cases</button>
+        <button class="wb-btn-secondary" type="button" onclick="pgUseQuestion('Which people have the strongest evidence of placement fees above the legal cap? Cite row IDs.')">Fee risk</button>
+        <button class="wb-btn-secondary" type="button" onclick="pgUseQuestion('Which entities or folders are associated with the highest overcharging amounts? Group by recruiter, agency, employer, or source folder when available.')">Overcharging entities</button>
+        <button class="wb-btn-secondary" type="button" onclick="pgUseQuestion('Which people could plausibly be grouped into a class-style or pattern case, and what common agency, fee, folder, document, or journey-stage links connect them?')">Grouped action</button>
+        <button class="wb-btn-secondary" type="button" onclick="pgUseQuestion('What missing evidence would strengthen this case before escalation?')">Missing evidence</button>
+        <button class="wb-btn-secondary" type="button" onclick="pgUseQuestion('Which rows show passport retention or identity document control?')">Document control</button>
+        <button class="wb-btn-secondary" type="button" onclick="pgUseQuestion('Build a PH to HK timeline across travel, payments, and complaints.')">Timeline</button>
+        <button class="wb-btn-secondary" type="button" onclick="pgUseQuestion('What does the file and folder structure suggest about clients, agencies, stages, or evidence sources? Cite the folder-derived edges and row IDs.')">Folder clues</button>
+        <button class="wb-btn-secondary" type="button" onclick="pgUseQuestion('Which media, scan, image, or PDF items still need OCR or Gemma 4 vision review, and what questions should be asked of each page?')">Media queue</button>
+      </div>
+      <div class="wb-row" style="gap: 8px; align-items: stretch;">
+        <textarea id="pg-question" rows="2"
+          style="flex:1; min-width: 280px; padding: 10px; border: 1px solid #DDD8C9;
+                  border-radius: 8px; font-size: 13px; background: #FFF;"
+          placeholder="Ask a question about the uploaded bundle..."></textarea>
+        <button id="pg-ask-btn" class="wb-btn-primary" onclick="pgAsk()" style="align-self: stretch; padding: 0 18px;" disabled>Ask graph</button>
+      </div>
+      <div id="pg-status" class="wb-muted" style="font-size:11.5px; margin-top:8px;">Confirm Step 3 before asking graph questions.</div>
+      <div class="wb-progress-box" id="pg-progress-box" style="display:none; margin-top:10px;">
+        <div class="wb-progress-head">
+          <div>
+            <b id="pg-progress-stage">Graph analyst idle</b>
+            <div class="wb-muted" id="pg-progress-detail">No graph question is running.</div>
+          </div>
+          <span class="wb-pill" id="pg-progress-label">0%</span>
+        </div>
+        <div class="wb-progress-track" aria-hidden="true">
+          <span class="wb-progress-fill" id="pg-progress-fill"></span>
+        </div>
+        <div class="wb-progress-note" id="pg-progress-note">
+          Common questions are answered by the deterministic graph analyst. Other
+          questions use local Gemma 4 only if a model is already loaded.
+        </div>
+      </div>
+      <div id="pg-answer" style="margin-top:10px; font-family:var(--mono); font-size:12px; white-space:pre-wrap; padding:0;"></div>
+      <p class="wb-muted" style="font-size:11px; margin-top:14px; padding-top:10px; border-top:1px solid #EFEDE4;">
+        The graph stays in <code>/kaggle/working/process-staging/</code>.
+        Deterministic answers and any Gemma 4 graph calls stay local; no remote call. Anonymize and submit via
+        <a href="/static/share.html">Anonymization &amp; Sharing</a>.
+      </p>
+        </div>
+      </details>
+
+    <script>
+      function pgUseQuestion(q){
+        document.getElementById("pg-question").value = q;
+        if (wbIntelligenceConfirmed) wbSetWorkflow(3);
+        else wbSetWorkflow(2);
+      }
+      function pgSetPipeline(active){
+        wbSetWorkflow(3);
+        const state = document.getElementById('wb-step-chat-state');
+        if (state) state.textContent = active >= 3 ? 'Answered' : 'Active';
+      }
+      function pgSetProgress(pct, stage, detail, note) {
+        const box = document.getElementById('pg-progress-box');
+        const fill = document.getElementById('pg-progress-fill');
+        const label = document.getElementById('pg-progress-label');
+        const stageEl = document.getElementById('pg-progress-stage');
+        const detailEl = document.getElementById('pg-progress-detail');
+        const noteEl = document.getElementById('pg-progress-note');
+        if (box) {
+          box.style.display = '';
+          box.classList.toggle('active', pct > 0 && pct < 100);
+        }
+        if (fill) fill.style.width = Math.max(0, Math.min(100, pct || 0)) + '%';
+        if (label) label.textContent = Math.max(0, Math.min(100, pct || 0)) + '%';
+        if (stageEl) stageEl.textContent = stage || 'Graph analyst';
+        if (detailEl) detailEl.textContent = detail || '';
+        if (noteEl) noteEl.textContent = note || 'The server may answer deterministically without a model, or call local Gemma 4 when needed and available.';
+      }
+      async function pgAsk(){
+        const q=(document.getElementById("pg-question").value||"").trim();
+        const statusEl=document.getElementById("pg-status");
+        const ansEl=document.getElementById("pg-answer");
+        if(!q){ statusEl.textContent="Type a question first."; return; }
+        if(!wbIntelligenceConfirmed){
+          wbSetWorkflow(2);
+          statusEl.textContent="Confirm Step 3 before asking graph questions.";
+          return;
+        }
+        const btn=document.getElementById("pg-ask-btn");
+        btn.disabled=true; const origTxt=btn.textContent; btn.textContent="Asking...";
+        pgSetPipeline(1);
+        statusEl.textContent="Graph analyst running...";
+        pgSetProgress(18, 'Preparing graph question', 'Sending question and cached local graph to the process harness.');
+        ansEl.textContent="";
+        if (typeof wbLog === 'function') {
+          wbLog('net', 'POST /api/process/graph-chat', q.slice(0, 180));
+        }
+        const t0 = performance.now();
+        let pgTimer = setInterval(() => {
+          const elapsed = Math.round((performance.now() - t0) / 1000);
+          const pct = Math.min(88, 18 + elapsed * 6);
+          pgSetProgress(pct, 'Graph analyst running', 'Waiting for deterministic answer or local Gemma 4 response. Elapsed ' + elapsed + 's.');
+        }, 1000);
+        try{
+          const r=await fetch("/api/process/graph-chat",{
+            method:"POST",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({question:q})
+          });
+          clearInterval(pgTimer);
+          const dt = Math.round(performance.now() - t0);
+          const out=await r.json();
+          pgSetPipeline(3);
+          if(!r.ok){
+            statusEl.textContent="Graph-chat failed: HTTP "+r.status;
+            ansEl.textContent=JSON.stringify(out,null,2);
+            pgSetProgress(100, 'Graph chat failed', 'HTTP ' + r.status);
+            if (typeof wbLog === 'function') {
+              wbLog('err', 'HTTP ' + r.status + ' (' + dt + 'ms)', JSON.stringify(out).slice(0, 240));
+            }
+            return;
+          }
+          const text=out.answer||out.response_text||JSON.stringify(out);
+          ansEl.textContent=text;
+          let extra="";
+          if(out.cited_rows && Array.isArray(out.cited_rows)) extra+=" cited rows: "+out.cited_rows.length;
+          if(out.evidence_edges!=null) extra+=" | evidence edges: "+out.evidence_edges;
+          else if(out.grep_hits!=null) extra+=" | GREP rules: "+out.grep_hits;
+          statusEl.textContent="Answered."+extra;
+          pgSetProgress(100, 'Graph answer ready', 'Answered in ' + dt + 'ms.' + extra,
+            out.fallback ? 'Fallback: ' + out.fallback : 'Answer returned from the local graph analyst path.');
+          if (typeof wbLog === 'function') {
+            wbLog('ok', 'Graph-chat answered (' + dt + 'ms)',
+              'chars=' + text.length + extra + (out.fallback ? ' | fallback=' + out.fallback : ''));
+          }
+        }catch(e){
+          clearInterval(pgTimer);
+          statusEl.textContent="Graph-chat failed: "+String(e).slice(0,200);
+          pgSetProgress(100, 'Graph chat failed', String(e).slice(0, 200));
+          if (typeof wbLog === 'function') {
+            wbLog('err', 'Graph-chat failed', String(e).slice(0, 240));
+          }
+        }finally{ btn.disabled=false; btn.textContent=origTxt; }
+      }
+    </script>
+      <details class="wb-workflow-step" id="wb-step-export">
+        <summary>
+          <span class="wb-step-index">5</span>
+          <span>
+            <span class="wb-step-title">Export, promote, or share</span>
+            <span class="wb-step-summary">Choose the right downstream path after the graph has been reviewed and confirmed.</span>
+          </span>
+          <span class="wb-step-state dc-pill is-waiting" id="wb-step-export-state"><span class="dot"></span><span class="dc-pill-label">Waiting</span></span>
+        </summary>
+        <div class="wb-step-body">
+          <div class="wb-action-grid">
+            <div class="wb-action-card">
+              <h3>Download processed bundle</h3>
+              <p>Use this for appendix notebooks, offline review, reproducibility, and comparing future model or harness runs.</p>
+              <button class="wb-btn-secondary" onclick="wbDownloadBundle()">Download JSON</button>
+            </div>
+            <div class="wb-action-card">
+              <h3>Promote to knowledge extraction</h3>
+              <p>Use this when a finding should become a reusable GREP rule, RAG citation, context snippet, contact, or rubric dimension.</p>
+              <a class="wb-btn-secondary" href="/static/knowledge.html"
+                 onclick="return wbRequireConfirmedNavigation(event, 'Knowledge Extraction')">Open Knowledge Extraction</a>
+            </div>
+            <div class="wb-action-card">
+              <h3>Anonymize and share</h3>
+              <p>Use this only after review when you want to submit redacted facts or knowledge objects to the hub.</p>
+              <a class="wb-btn-secondary" href="/static/share.html"
+                 onclick="return wbRequireConfirmedNavigation(event, 'Anonymization and Sharing')">Open Anonymization &amp; Sharing</a>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="wb-card" id="wb-activity-card" style="margin-top:14px;">
+      <h2>Activity log <span class="wb-muted" style="font-weight: normal;">every API call and response is transparent</span></h2>
+      <div id="wb-log" class="dc-activity-log" role="log" aria-label="Activity log" aria-live="polite" data-toolbar="copy-json">
+        <div class="wb-muted">No activity yet. Click <i>Start processing</i> to begin.</div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const WB_INLINE_GEMMA_BREAKER_KEY = 'duecare.process.inline_gemma_disabled';
+    let wbFile = null, wbBundle = null, wbIntelligenceConfirmed = false;
+    let wbProcessProgressTimer = null;
+    let wbActiveProcessJobId = '';
+    let wbActiveProcessAbort = false;
+    let _wbProcessWatchPhase = '';
+    let _wbProcessPhaseStartedAt = 0;
+    let _wbGemmaWatchdogWarned = false;
+    let _wbGemmaLastHeartbeatSec = 0;
+    const WB_PROCESS_STAGES = [
+      {
+        pct: 6,
+        stage: 'Uploading bundle to Kaggle kernel',
+        detail: 'The browser is transferring the file through the Cloudflare tunnel to the FastAPI process harness.'
+      },
+      {
+        pct: 18,
+        stage: 'Receiving multipart upload',
+        detail: 'The kernel is reading the request body. This is still upload/transfer time, before ZIP extraction starts.'
+      },
+      {
+        pct: 30,
+        stage: 'Unpacking archive and inventorying paths',
+        detail: 'ZIP entries, file names, and folder labels are being read; folder names become graph context edges.'
+      },
+      {
+        pct: 42,
+        stage: 'Extracting text and file metadata',
+        detail: 'Text, CSV, JSONL, DOCX, XLSX, email, HTML, RTF, and extractable PDF text are chunked locally.'
+      },
+      {
+        pct: 54,
+        stage: 'Detecting media and queued work',
+        detail: 'Images, screenshots, scans, binary Office files, and scanned PDFs are counted and queued; OCR and Gemma 4 vision do not run in the upload request.'
+      },
+      {
+        pct: 66,
+        stage: 'Running GREP and entity extraction',
+        detail: 'Rules are firing and the harness is extracting amounts, people, agencies, locations, dates, statutes, and corridors.'
+      },
+      {
+        pct: 78,
+        stage: 'Classifying documents and linking graph edges',
+        detail: 'Rows are being mapped to document types, journey stages, people, folders, payments, and risk signals.'
+      },
+      {
+        pct: 88,
+        stage: 'Building deterministic case brief',
+        detail: 'The upload job returns a deterministic brief by default. Inline Gemma text passes run only when explicitly enabled in advanced settings.'
+      },
+      {
+        pct: 94,
+        stage: 'Finalizing response payload',
+        detail: 'The local bundle, trace, graph metrics, media queue, and row-level evidence are being serialized for this page.'
+      }
+    ];
+    const WB_PROCESS_FOLLOWUP_STAGES = [
+      {
+        stage: 'OCR/layout extraction deferred',
+        detail: 'Media assets are queued for a separate OCR/page-review worker; the ZIP upload does not run OCR.'
+      },
+      {
+        stage: 'Gemma 4 media vision deferred',
+        detail: 'Image/page vision remains queued contract work on this page; text brief and edge synthesis run only when a model is loaded.'
+      }
+    ];
+    function wbSetProcessProgress(percent, stage, detail, note) {
+      const pct = Math.max(0, Math.min(100, Number(percent) || 0));
+      const fill = document.getElementById('wb-process-progress-fill');
+      const label = document.getElementById('wb-process-progress-label');
+      const stageEl = document.getElementById('wb-process-stage');
+      const detailEl = document.getElementById('wb-process-progress-detail');
+      const noteEl = document.getElementById('wb-process-progress-note');
+      if (fill) fill.style.width = pct + '%';
+      if (label) label.textContent = pct + '%';
+      if (stageEl) stageEl.textContent = stage || 'Waiting';
+      if (detailEl) detailEl.textContent = detail || '';
+      if (noteEl) noteEl.textContent = note || 'Progress is estimated while the in-kernel request is running. Actual parser counts appear when the local harness returns.';
+    }
+    function wbRenderProcessSubsteps(activeIndex, complete) {
+      const host = document.getElementById('wb-process-substeps');
+      if (!host) return;
+      host.innerHTML = '';
+      WB_PROCESS_STAGES.forEach((item, idx) => {
+        const el = document.createElement('div');
+        el.className = 'wb-progress-substep' + (
+          complete || idx < activeIndex ? ' done' : (idx === activeIndex ? ' active' : '')
+        );
+        // DOM-construct (no innerHTML) so item.stage/item.detail cannot inject markup.
+        const stageB = document.createElement('b');
+        stageB.textContent = item.stage;
+        el.appendChild(stageB);
+        if (complete && item.detail) {
+          const detailDiv = document.createElement('div');
+          detailDiv.className = 'wb-muted';
+          detailDiv.textContent = item.detail;
+          el.appendChild(detailDiv);
+        }
+        host.appendChild(el);
+      });
+      if (complete) {
+        WB_PROCESS_FOLLOWUP_STAGES.forEach((item) => {
+          const el = document.createElement('div');
+          el.className = 'wb-progress-substep deferred';
+          // DOM-construct (no innerHTML) so item.stage/item.detail cannot inject markup.
+          const stageB2 = document.createElement('b');
+          stageB2.textContent = item.stage;
+          el.appendChild(stageB2);
+          const detailDiv2 = document.createElement('div');
+          detailDiv2.className = 'wb-muted';
+          detailDiv2.textContent = item.detail;
+          el.appendChild(detailDiv2);
+          host.appendChild(el);
+        });
+      }
+    }
+    function wbSetProcessActive(active) {
+      const box = document.getElementById('wb-process-progress-box');
+      if (box) box.classList.toggle('active', !!active);
+      const cancel = document.getElementById('wb-process-cancel-btn');
+      if (cancel) cancel.disabled = !(active && wbActiveProcessJobId);
+      const retry = document.getElementById('wb-process-deterministic-retry-btn');
+      if (retry) retry.disabled = !!active || !wbFile;
+    }
+    function wbSetProcessJob(jobId) {
+      wbActiveProcessJobId = jobId || '';
+      wbSetProcessActive(!!wbActiveProcessJobId);
+    }
+    function wbStopProcessProgressLoop() {
+      if (wbProcessProgressTimer) {
+        clearInterval(wbProcessProgressTimer);
+        wbProcessProgressTimer = null;
+      }
+      wbSetProcessActive(false);
+    }
+    function wbStartProcessProgressLoop() {
+      wbStopProcessProgressLoop();
+      const startedAt = Date.now();
+      wbSetProcessActive(true);
+      const tick = () => {
+        const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+        const activeIndex = Math.min(WB_PROCESS_STAGES.length - 1, Math.floor(elapsed / 5));
+        const item = WB_PROCESS_STAGES[activeIndex];
+        const waitHint = elapsed >= 35
+          ? ' Still working locally after ' + elapsed + 's. The async endpoint keeps the browser connected through polling while the in-kernel job finishes.'
+          : ' Elapsed: ' + elapsed + 's.';
+        wbSetProcessProgress(
+          item.pct,
+          item.stage,
+          item.detail,
+          'Estimated stage ' + (activeIndex + 1) + ' of ' + WB_PROCESS_STAGES.length + '.' + waitHint
+        );
+        wbRenderProcessSubsteps(activeIndex, false);
+      };
+      tick();
+      wbProcessProgressTimer = setInterval(tick, 1000);
+    }
+    let wbWorkflowStepper = null;
+    function wbGetWorkflowStepper() {
+      if (!wbWorkflowStepper && window.dcWorkflow) {
+        wbWorkflowStepper = window.dcWorkflow.createStepper({
+          ids: ['wb-step-upload', 'wb-step-process', 'wb-step-intelligence',
+                'wb-graph-chat', 'wb-step-export'],
+          stateIdFor: (id) => id === 'wb-graph-chat' ? 'wb-step-chat-state' : id + '-state',
+          // Step 5 (export) is a terminal hand-off: download / promote /
+          // anonymize-and-share. Two of the three actions navigate away
+          // from this page, so the workflow rarely advances active to
+          // index 4. After Step 3 confirms, surface Step 5 as Ready so
+          // the pill matches the fact that the actions are unlocked.
+          readyWhen: (idx, activeIdx) =>
+            idx === 4 && (wbIntelligenceConfirmed === true
+              || activeIdx >= 3),
+        });
+      }
+      return wbWorkflowStepper;
+    }
+    function wbSetWorkflow(active) {
+      const stepper = wbGetWorkflowStepper();
+      if (stepper) stepper.set(active);
+    }
+    function wbSetGuide(active) {
+      wbSetWorkflow(Math.max(0, Math.min(4, active)));
+    }
+    // Fetch the bundled sample ZIP, convert to a File object, and feed
+    // it into wbHandle as if the user had dropped it. The sample is
+    // shipped under /static/samples/ (built by scripts/build_static_samples.py).
+    async function wbUseSample(kind) {
+      const sample = kind === 'streamlined'
+        ? {
+            path: '/static/samples/case_files_streamlined_demo.zip',
+            name: 'case_files_streamlined_demo.zip',
+            label: 'Streamlined five-document demo bundle'
+          }
+        : kind === 'media'
+          ? {
+            path: '/static/samples/case_files_media_rich_sample.zip',
+            name: 'case_files_media_rich_sample.zip',
+            label: 'Media-rich sample bundle'
+          }
+          : {
+            path: '/static/samples/case_files_sample.zip',
+            name: 'case_files_sample.zip',
+            label: 'Broad sample bundle'
+          };
+      const statusEl = document.getElementById('wb-sample-status');
+      statusEl.textContent = 'Fetching sample...';
+      try {
+        const r = await fetch(sample.path);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const blob = await r.blob();
+        const file = new File([blob], sample.name, {type: 'application/zip'});
+        wbHandle({target: {files: [file]}});
+        wbSetWorkflow(0);
+        statusEl.textContent = 'Sample loaded. Click Start processing.';
+        wbLog('ok', sample.label + ' attached',
+              sample.name + ' | ' + blob.size + ' bytes');
+      } catch (e) {
+        statusEl.textContent = 'Failed: ' + e;
+      }
+    }
+        // Shared activity-log primitive (window.dcActivityLog). The
+    // previous bespoke wbLog() hand-rolled DOM construction; we now
+    // delegate to the shared helper so styling, sanitisation, and
+    // trim/scroll behaviour are uniform across the workbench.
+    let _dcLog = null;
+    function wbGetLog() {
+      if (!_dcLog && window.dcActivityLog) {
+        _dcLog = window.dcActivityLog.attach('#wb-log');
+      }
+      return _dcLog;
+    }
+    const wbLog = (kind, msg, detail) => {
+      const log = wbGetLog();
+      if (!log) return;
+      const fn = ({info: log.info, ok: log.ok, warn: log.warn,
+                    err: log.err, step: log.step,
+                    net: log.net, anon: log.anon}[kind]
+                   || log.info);
+      const cleanDetail = detail == null ? detail : String(detail).replace(/\u00c2\u00b7/g, ' | ');
+      fn(msg, cleanDetail);
+    };
+    function wbInlineGemmaBreakerReason() {
+      try { return window.localStorage.getItem(WB_INLINE_GEMMA_BREAKER_KEY) || ''; }
+      catch (_) { return ''; }
+    }
+    function wbInlineGemmaDisabled() {
+      return !!wbInlineGemmaBreakerReason();
+    }
+    function wbSetInlineGemmaBreaker(reason) {
+      const msg = reason || 'A previous inline Gemma upload phase exceeded the recording watchdog.';
+      try { window.localStorage.setItem(WB_INLINE_GEMMA_BREAKER_KEY, msg); } catch (_) {}
+      const inline = document.getElementById('wb-run-inline-gemma');
+      if (inline) inline.checked = false;
+      wbRefreshInlineGemmaGuard();
+      wbUpdateSettingsSummary();
+    }
+    function wbClearInlineGemmaBreaker() {
+      try { window.localStorage.removeItem(WB_INLINE_GEMMA_BREAKER_KEY); } catch (_) {}
+      wbRefreshInlineGemmaGuard();
+      wbUpdateSettingsSummary();
+      wbLog('ok', 'Inline Gemma upload lock cleared', 'Inline upload calls remain opt-in from advanced settings.');
+    }
+    function wbRefreshInlineGemmaGuard() {
+      const guard = document.getElementById('wb-inline-gemma-guard');
+      if (!guard) return;
+      const reason = wbInlineGemmaBreakerReason();
+      guard.hidden = !reason;
+      if (reason) {
+        guard.firstChild.textContent = 'Inline Gemma upload calls are locked off for this browser: ' + reason + ' ';
+      }
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      wbGetLog();
+      wbSetReviewMode('standard_review');
+      wbRefreshInlineGemmaGuard();
+    });
+    function wbEsc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function wbPill(s) {
+      return '<span class="wb-pill">' + wbEsc(s) + '</span>';
+    }
+    function wbBriefStatusLabel(status) {
+      return ({
+        ok: 'Gemma brief ready',
+        unparsed_text: 'Gemma text brief',
+        deterministic_no_model: 'Deterministic brief',
+        deterministic_deferred_model: 'Deterministic brief; Gemma/media deferred',
+        model_error_deterministic_fallback: 'Deterministic fallback',
+      })[status] || (status || 'not run');
+    }
+    function wbStatusLabel(status) {
+      return ({
+        implemented: 'implemented',
+        implemented_basic: 'implemented',
+        implemented_for_text_and_extractable_pdfs: 'text/PDF implemented',
+        implemented_post_process: 'post-review',
+        queued_contract: 'queued',
+        deterministic_no_model: 'deterministic',
+        deterministic_deferred_model: 'deferred',
+        model_unparsed_deterministic_fallback: 'fallback',
+        model_error_deterministic_fallback: 'fallback',
+        not_run: 'not run',
+        ok: 'complete',
+      })[status] || String(status || 'pending').replace(/_/g, ' ');
+    }
+    // Review modes preset the four most important settings: runtime
+    // budget, max Gemma calls, Gemma calls per page item, and whether
+    // the inline upload-job Gemma path is on. Standard review is the
+    // demo default: inline Gemma 4 ON, capped at 5 calls, so the
+    // bundle still finishes in a few minutes on Kaggle T4 while
+    // showing Gemma at work on real entity and edge proposals. Quick
+    // triage stays deterministic-only for cases where Gemma timing is
+    // unaffordable. Exhaustive runs Gemma broadly for final prep.
+    const WB_REVIEW_MODES = {
+      quick_triage: {
+        label: 'Quick triage',
+        runtime: 5,
+        calls: 0,
+        perItem: 0,
+        inlineGemma: false,
+        strictness: 'conservative',
+        detail: 'Deterministic only. No Gemma calls during upload. Fastest path. Use the explicit Gemma edge pass after Step 3 to add model-proposed edges.'
+      },
+      standard_review: {
+        label: 'Standard review',
+        runtime: 15,
+        calls: 5,
+        perItem: 1,
+        inlineGemma: true,
+        strictness: 'balanced',
+        detail: 'Recommended for the demo. Runs Gemma 4 on up to 5 page items for entity/edge detection during upload; deterministic extraction covers the rest. Finishes in a few minutes on Kaggle T4.'
+      },
+      exhaustive_review: {
+        label: 'Exhaustive review',
+        runtime: 60,
+        calls: 60,
+        perItem: 1,
+        inlineGemma: true,
+        strictness: 'exploratory',
+        detail: 'Deep local pass for final case prep. Runs Gemma 4 on every classified page item up to 60 calls. Plan for a long-running session.'
+      }
+    };
+    let wbReviewMode = 'standard_review';
+    function wbPageItemTypes() {
+      return Array.from(document.querySelectorAll('.wb-page-item-type'))
+        .filter(el => el.checked)
+        .map(el => el.value);
+    }
+    function wbSetReviewMode(mode) {
+      wbReviewMode = WB_REVIEW_MODES[mode] ? mode : 'standard_review';
+      const cfg = WB_REVIEW_MODES[wbReviewMode];
+      document.querySelectorAll('.wb-mode-card').forEach(el => {
+        const active = el.getAttribute('data-mode') === wbReviewMode;
+        el.classList.toggle('active', active);
+        el.setAttribute('aria-checked', active ? 'true' : 'false');
+      });
+      const runtime = document.getElementById('wb-runtime-budget');
+      const calls = document.getElementById('wb-max-gemma-calls');
+      const perItem = document.getElementById('wb-calls-per-item');
+      const inline = document.getElementById('wb-run-inline-gemma');
+      const strict = document.getElementById('wb-edge-strictness');
+      if (runtime) runtime.value = String(cfg.runtime);
+      if (calls) calls.value = String(cfg.calls);
+      if (perItem) perItem.value = String(cfg.perItem);
+      // Each mode declares whether it wants the inline Gemma path on.
+      // If a prior phase tripped the browser-side lock, leave it off
+      // and surface the existing wb-inline-gemma-guard banner so the
+      // user can clear it explicitly.
+      if (inline) {
+        const wantInline = !!cfg.inlineGemma && !wbInlineGemmaDisabled();
+        inline.checked = wantInline;
+      }
+      if (strict) strict.value = cfg.strictness;
+      wbUpdateSettingsSummary();
+    }
+    function wbProcessSettings() {
+      const inlineEl = document.getElementById('wb-run-inline-gemma');
+      if (inlineEl && inlineEl.checked && wbInlineGemmaDisabled()) {
+        inlineEl.checked = false;
+        wbLog('warn', 'Inline Gemma upload stayed off', wbInlineGemmaBreakerReason());
+      }
+      const inlineGemma = !!inlineEl?.checked && !wbInlineGemmaDisabled();
+      const rawPerItem = parseInt(document.getElementById('wb-calls-per-item')?.value || '0', 10);
+      return {
+        review_mode: wbReviewMode,
+        runtime_budget_minutes: parseInt(document.getElementById('wb-runtime-budget')?.value || '15', 10),
+        max_gemma_calls: parseInt(document.getElementById('wb-max-gemma-calls')?.value || '75', 10),
+        gemma_calls_per_item: inlineGemma && rawPerItem === 0 ? 1 : rawPerItem,
+        run_inline_gemma_text: inlineGemma,
+        edge_strictness: document.getElementById('wb-edge-strictness')?.value || 'balanced',
+        generate_knowledge_candidates: !!document.getElementById('wb-generate-knowledge')?.checked,
+        include_imported_knowledge: !!document.getElementById('wb-include-knowledge')?.checked,
+        page_item_types: wbPageItemTypes()
+      };
+    }
+    function wbUpdateSettingsSummary() {
+      const host = document.getElementById('wb-settings-summary');
+      if (!host) return;
+      const cfg = WB_REVIEW_MODES[wbReviewMode] || WB_REVIEW_MODES.standard_review;
+      const settings = wbProcessSettings();
+      host.textContent = cfg.label + ': ' + cfg.detail + ' Budget: ' +
+        settings.runtime_budget_minutes + ' min, max ' + settings.max_gemma_calls +
+        ' Gemma call(s), ' + settings.gemma_calls_per_item + ' call(s) per page item, ' +
+        (settings.run_inline_gemma_text ? 'inline Gemma upload ON, ' : 'inline Gemma upload OFF, ') +
+        settings.edge_strictness + ' edges. Page-item types: ' +
+        (settings.page_item_types.length ? settings.page_item_types.join(', ') : 'none') + '.';
+    }
+    function wbReviewChecklist() {
+      return Array.from(document.querySelectorAll('.wb-review-check')).map((el, idx) => ({
+        index: idx + 1,
+        label: (el.parentElement ? el.parentElement.textContent : '').trim(),
+        checked: !!el.checked,
+      }));
+    }
+    function wbResetReview() {
+      document.querySelectorAll('.wb-review-check').forEach(el => { el.checked = false; });
+      const notes = document.getElementById('wb-review-notes');
+      if (notes) notes.value = '';
+      const btn = document.getElementById('wb-confirm-intel-btn');
+      if (btn) btn.disabled = true;
+      const status = document.getElementById('wb-review-status');
+      if (status) status.textContent = 'Process a bundle first.';
+    }
+    function wbUpdateReviewReady() {
+      const status = document.getElementById('wb-review-status');
+      const btn = document.getElementById('wb-confirm-intel-btn');
+      if (!wbBundle) {
+        if (btn) btn.disabled = true;
+        if (status) status.textContent = 'Process a bundle first.';
+        return;
+      }
+      const checks = wbReviewChecklist();
+      const checked = checks.filter(c => c.checked).length;
+      if (btn) btn.disabled = false;
+      if (status) {
+        status.textContent = checked
+          ? checked + ' of ' + checks.length + ' review checks marked. Confirm when ready.'
+          : 'Review the extracted intelligence, then confirm when ready.';
+      }
+    }
+    function wbAttachReviewMetadata() {
+      if (!wbBundle) return;
+      wbBundle.reviewer_confirmation = {
+        confirmed: wbIntelligenceConfirmed,
+        confirmed_at: wbIntelligenceConfirmed ? new Date().toISOString() : null,
+        notes: (document.getElementById('wb-review-notes').value || '').trim(),
+        checklist: wbReviewChecklist(),
+      };
+    }
+    let _wbLastProcessPollPhase = '';
+    let _wbSeenProcessEventKeys = new Set();
+    let _wbSeenEdgeEventKeys = new Set();
+    let _wbEdgeAbort = false;
+    let _wbActiveEdgeJobId = '';
+    function wbCancelEdgePass() {
+      _wbEdgeAbort = true;
+      wbLog('warn', 'Cancel requested for Gemma edge pass',
+        _wbActiveEdgeJobId ? ('job_id=' + _wbActiveEdgeJobId) : 'no active job');
+    }
+    async function wbSleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+    function wbIsModelPhase(phase) {
+      return /\bgemma\b|gemma_|model_pass/i.test(String(phase || ''));
+    }
+    async function wbAbandonProcessJob(jobId, silent) {
+      if (!jobId) return null;
+      wbActiveProcessAbort = true;
+      const url = '/api/process/batch/cancel/' + encodeURIComponent(jobId);
+      try {
+        const r = await fetch(url, {method: 'POST'});
+        const text = await r.text();
+        let job = null;
+        try { job = JSON.parse(text); } catch (_) {}
+        if (!r.ok || !job) throw new Error('HTTP ' + r.status);
+        if (!silent) {
+          wbLog('warn', 'Process job polling abandoned', 'job_id=' + jobId + ' | status=' + (job.status || 'unknown'));
+        }
+        return job;
+      } catch (e) {
+        if (!silent) wbLog('err', 'Process job cancel failed', String(e));
+        return null;
+      }
+    }
+    async function wbCancelProcessJob() {
+      const jobId = wbActiveProcessJobId;
+      if (!jobId) return;
+      await wbAbandonProcessJob(jobId, false);
+      wbStopProcessProgressLoop();
+      wbSetProcessProgress(
+        0,
+        'Polling abandoned',
+        'Browser-side polling stopped. The Kaggle worker may still finish in the background.',
+        'Retry deterministic mode for a fast recording path, or refresh this page after the kernel settles.'
+      );
+    }
+    async function wbRetryDeterministicProcess() {
+      if (!wbFile || wbActiveProcessJobId) return;
+      const inline = document.getElementById('wb-run-inline-gemma');
+      const perItem = document.getElementById('wb-calls-per-item');
+      const maxCalls = document.getElementById('wb-max-gemma-calls');
+      wbSetReviewMode('quick_triage');
+      if (inline) inline.checked = false;
+      if (perItem) perItem.value = '0';
+      if (maxCalls) maxCalls.value = '0';
+      wbUpdateSettingsSummary();
+      wbLog('info', 'Retrying deterministic process path', 'inline_gemma_text=false | max_gemma_calls=0 | calls_per_item=0');
+      await wbProcess();
+    }
+    async function wbPollProcessJob(jobId, t0, settings) {
+      const pollUrl = '/api/process/batch/status/' + encodeURIComponent(jobId);
+      const runtimeBudgetMs = Math.max(
+        5 * 60 * 1000,
+        (Number(settings?.runtime_budget_minutes || 15) * 60 * 1000) + (2 * 60 * 1000)
+      );
+      const maxAttempts = Math.ceil(runtimeBudgetMs / 1200);
+      wbSetProcessJob(jobId);
+      wbActiveProcessAbort = false;
+      _wbProcessWatchPhase = '';
+      _wbProcessPhaseStartedAt = Date.now();
+      _wbGemmaWatchdogWarned = false;
+      _wbGemmaLastHeartbeatSec = 0;
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        if (wbActiveProcessAbort) {
+          throw new Error('Process job polling abandoned by operator. Retry deterministic mode for the recording path.');
+        }
+        const r = await fetch(pollUrl, {cache: 'no-store'});
+        const text = await r.text();
+        let job = null;
+        try { job = JSON.parse(text); } catch (_) {}
+        const dt = Math.round(performance.now() - t0);
+        if (!r.ok || !job) {
+          wbLog('err', 'Process job poll failed HTTP ' + r.status + ' (' + dt + 'ms)', text.slice(0, 220));
+          throw new Error('Process job polling failed: HTTP ' + r.status);
+        }
+        const phase = job.phase || job.status || 'running';
+        if (phase !== _wbProcessWatchPhase) {
+          _wbProcessWatchPhase = phase;
+          _wbProcessPhaseStartedAt = Date.now();
+          _wbGemmaWatchdogWarned = false;
+          _wbGemmaLastHeartbeatSec = 0;
+        }
+        const phaseAgeMs = Date.now() - _wbProcessPhaseStartedAt;
+        const phaseSeconds = Math.floor(phaseAgeMs / 1000);
+        // Heartbeat: while in a Gemma model phase, emit an honest
+        // "still running" log entry roughly every 60 seconds. Gemma 4
+        // on a Kaggle T4 can legitimately take 5-15 minutes per call
+        // (especially with 26B-A4B or 31B variants), so the previous
+        // 90s hard breaker was firing on healthy runs. The heartbeat
+        // makes long Gemma work observable instead of looking frozen,
+        // and escalates the log level at 5 and 15 minutes so the
+        // operator can decide whether to cancel.
+        if (
+          settings?.run_inline_gemma_text &&
+          wbIsModelPhase(phase) &&
+          phaseSeconds >= 60 &&
+          phaseSeconds - _wbGemmaLastHeartbeatSec >= 60
+        ) {
+          _wbGemmaLastHeartbeatSec = phaseSeconds;
+          const mins = Math.floor(phaseSeconds / 60);
+          let lvl = 'info';
+          let note = 'Gemma still working. Larger variants can take several minutes per call.';
+          if (phaseSeconds >= 15 * 60) {
+            lvl = 'warn';
+            note = 'Phase has run over 15 minutes. Consider Cancel and use Quick triage, or load a smaller variant (E4B-it / E2B-it).';
+          } else if (phaseSeconds >= 5 * 60) {
+            lvl = 'warn';
+            note = 'Phase has run over 5 minutes. Larger variants (26B-A4B, 31B) often take 5-15 minutes per Gemma call. Cancel from the progress box if needed.';
+          }
+          wbLog(lvl, 'Gemma phase still running: ' + phase + ' (' + mins + 'm ' + (phaseSeconds % 60) + 's)', note);
+        }
+        // Hard breaker: only fire when a single phase has exceeded the
+        // generous absolute deadline (default 25 minutes, scaled up if
+        // the operator set an even larger runtime budget). This keeps
+        // the lock as a safety net for truly stuck phases while
+        // letting realistic 5-15 minute Gemma calls complete.
+        const phaseHardDeadlineMs = Math.max(
+          25 * 60 * 1000,
+          (Number(settings?.runtime_budget_minutes || 15) * 60 * 1000)
+        );
+        if (
+          settings?.run_inline_gemma_text &&
+          wbIsModelPhase(phase) &&
+          phaseAgeMs > phaseHardDeadlineMs &&
+          !_wbGemmaWatchdogWarned
+        ) {
+          _wbGemmaWatchdogWarned = true;
+          const breakerMin = Math.round(phaseHardDeadlineMs / 60000);
+          wbSetInlineGemmaBreaker(
+            'Inline Gemma upload phase "' + phase + '" exceeded ' + breakerMin + ' minutes. '
+            + 'Try a smaller Gemma variant or raise the Runtime budget.'
+          );
+          wbLog(
+            'warn',
+            'Inline Gemma watchdog tripped after ' + breakerMin + ' min',
+            'Inline upload calls are auto-disabled for this browser. Clear lock in advanced settings to re-enable.'
+          );
+        }
+        const pct = Math.max(0, Math.min(100, Number(job.pct || 0)));
+        const detail = job.detail || ('status=' + (job.status || 'unknown'));
+        wbSetProcessProgress(pct, phase, detail,
+          'Server-side job ' + jobId + ' | ' + (job.status || 'running') + ' | elapsed ' + Math.round(dt / 1000) + 's');
+        const stageIndex = Math.max(0, Math.min(WB_PROCESS_STAGES.length - 1, Math.floor((pct / 100) * (WB_PROCESS_STAGES.length - 1))));
+        wbRenderProcessSubsteps(stageIndex, job.status === 'complete');
+        (job.events || []).forEach((evt, idx) => {
+          const key = [evt.ts, evt.phase, evt.pct, idx].join('|');
+          if (_wbSeenProcessEventKeys.has(key)) return;
+          _wbSeenProcessEventKeys.add(key);
+          wbLog(evt.status === 'error' ? 'err' : 'step',
+            'Process job ' + jobId + ': ' + (evt.phase || evt.status || 'event'),
+            (evt.pct != null ? evt.pct + '% | ' : '') + (evt.detail || ''));
+        });
+        if (phase !== _wbLastProcessPollPhase && !(job.events || []).length) {
+          _wbLastProcessPollPhase = phase;
+          wbLog(job.status === 'error' ? 'err' : 'step',
+            'Process job ' + jobId + ': ' + phase,
+            detail);
+        }
+        if (job.status === 'complete') {
+          if (!job.result) throw new Error('Process job completed without a result payload.');
+          return job.result;
+        }
+        if (job.status === 'abandoned' || job.status === 'cancelled') {
+          throw new Error(job.detail || 'Process job polling abandoned. Retry deterministic mode for the recording path.');
+        }
+        if (job.status === 'error') {
+          throw new Error(job.error || job.detail || 'Process job failed.');
+        }
+        await wbSleep(1200);
+      }
+      if (settings?.run_inline_gemma_text) {
+        wbSetInlineGemmaBreaker('Inline Gemma upload polling timed out after ' + Math.round(runtimeBudgetMs / 1000) + ' seconds.');
+      }
+      await wbAbandonProcessJob(jobId, true);
+      throw new Error(
+        'Process job polling timed out locally after ' + maxAttempts +
+        ' attempts (' + Math.round(runtimeBudgetMs / 1000) + 's budget).'
+      );
+    }
+    function wbHandle(ev) {
+      const f = (ev.target.files || [])[0];
+      if (!f) return;
+      wbStopProcessProgressLoop();
+      wbSetProcessJob('');
+      wbFile = f;
+      wbBundle = null;
+      wbIntelligenceConfirmed = false;
+      wbResetReview();
+      // audit-allow:innerHTML-safe: f.name is wbEsc-escaped; size is a rounded number
+      const wbFileInfoEl = document.getElementById('wb-file-info');
+      while (wbFileInfoEl.firstChild) wbFileInfoEl.removeChild(wbFileInfoEl.firstChild);
+      const wbFileInfoPill = document.createElement('span');
+      wbFileInfoPill.className = 'wb-pill';
+      wbFileInfoPill.textContent = f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
+      wbFileInfoEl.appendChild(wbFileInfoPill);
+      document.getElementById('wb-process-btn').disabled = false;
+      document.getElementById('wb-process-hint').textContent = 'Click Start processing.';
+      document.getElementById('wb-error').style.display = 'none';
+      document.getElementById('wb-review-status').textContent = 'Process the bundle, then review extracted intelligence.';
+      document.getElementById('pg-ask-btn').disabled = true;
+      document.getElementById('pg-status').textContent = 'Confirm Step 3 before asking graph questions.';
+      wbSetProcessProgress(0, 'Ready to process', 'Click Start processing to parse, score, link, and brief the bundle.');
+      wbRenderProcessSubsteps(-1, false);
+      wbLog('info', 'File attached: ' + f.name + ' (' + f.size + ' bytes)');
+      wbSetWorkflow(0);
+    }
+    async function wbProcess() {
+      if (!wbFile) return;
+      const btn = document.getElementById('wb-process-btn');
+      btn.disabled = true; btn.textContent = 'Processing...';
+      document.getElementById('wb-error').style.display = 'none';
+      wbIntelligenceConfirmed = false;
+      wbResetReview();
+      document.getElementById('pg-ask-btn').disabled = true;
+      _wbLastProcessPollPhase = '';
+      _wbSeenProcessEventKeys = new Set();
+      wbActiveProcessAbort = false;
+      wbSetProcessJob('');
+      const settings = wbProcessSettings();
+      wbLog('info', 'POST /api/process/batch/start',
+        'multipart upload, file=' + wbFile.name + ' | mode=' + settings.review_mode +
+        ' | max_gemma_calls=' + settings.max_gemma_calls +
+        ' | inline_gemma_text=' + settings.run_inline_gemma_text);
+      wbSetProcessActive(true);
+      wbSetProcessProgress(5, 'Uploading bundle to Kaggle kernel', 'Sending the source bundle to the local workbench server.');
+      wbSetWorkflow(1);
+      const fd = new FormData();
+      fd.append('file', wbFile);
+      fd.append('review_mode', settings.review_mode);
+      fd.append('runtime_budget_minutes', String(settings.runtime_budget_minutes));
+      fd.append('max_gemma_calls', String(settings.max_gemma_calls));
+      fd.append('gemma_calls_per_item', String(settings.gemma_calls_per_item));
+      fd.append('run_inline_gemma_text', settings.run_inline_gemma_text ? 'true' : 'false');
+      fd.append('edge_strictness', settings.edge_strictness);
+      fd.append('generate_knowledge_candidates', settings.generate_knowledge_candidates ? 'true' : 'false');
+      fd.append('include_imported_knowledge', settings.include_imported_knowledge ? 'true' : 'false');
+      fd.append('page_item_types', JSON.stringify(settings.page_item_types));
+      const t0 = performance.now();
+      try {
+        const start = await fetch('/api/process/batch/start', { method: 'POST', body: fd });
+        const dt = Math.round(performance.now() - t0);
+        // Inference-queue 503 envelope handled BEFORE the generic
+        // HTTP-error path so the reviewer sees a structured "queue
+        // full — N running, M waiting" message instead of "HTTP 503".
+        if (window.dcInferenceError) {
+          const handled = await window.dcInferenceError.handle(start, wbGetLog());
+          if (handled) {
+            throw new Error('queue 503');
+          }
+        }
+        const startText = await start.text();
+        let startJob = null;
+        try { startJob = JSON.parse(startText); } catch (_) {}
+        if (!start.ok || !startJob || !startJob.job_id) {
+          wbLog('err', 'HTTP ' + start.status + ' (' + dt + 'ms)', startText.slice(0, 220));
+          const hint = start.status === 524
+            ? 'HTTP 524: Cloudflare timed out before the Kaggle kernel acknowledged the upload. Try the media-rich sample first or reduce the ZIP size.'
+            : 'HTTP ' + start.status;
+          throw new Error(hint);
+        }
+        wbLog('ok', 'Process job accepted (' + dt + 'ms)',
+              'job_id=' + startJob.job_id + ' | bytes=' + (startJob.bytes || wbFile.size));
+        wbBundle = await wbPollProcessJob(startJob.job_id, t0, settings);
+        wbSetProcessJob('');
+        wbStopProcessProgressLoop();
+        wbSetProcessProgress(96, 'Response received', 'Parsing the returned JSON and rendering the intelligence graph.');
+        wbLog('ok', 'Process job complete',
+              'run_id=' + wbBundle.run_id + ' | rows_processed=' + wbBundle.summary.n_rows_processed +
+              ' | grep_rules_fired=' + wbBundle.summary.n_grep_rules_fired +
+              ' | entities=' + wbBundle.summary.n_entities_extracted);
+        wbRender(wbBundle);
+        wbUpdateReviewReady();
+        const procSummary = wbBundle.summary || {};
+        const gemmaCalls = Number(procSummary.n_gemma_calls_attempted || 0);
+        const edgeStatus = procSummary.gemma_edge_pass_status || 'not_run';
+        const finalNote = gemmaCalls > 0
+          ? ('Gemma text passes ran during processing: calls=' + gemmaCalls +
+             ', edge_pass=' + edgeStatus + '. OCR/media vision remains explicit queued work.')
+          : 'No Gemma model call ran during processing. Load a model and keep max Gemma calls above zero, then run the explicit edge pass after review.';
+        wbSetProcessProgress(
+          100,
+          'Processing complete',
+          'Local deterministic extraction, graph linking, and queued-media accounting are complete.',
+          finalNote
+        );
+        wbRenderProcessSubsteps(WB_PROCESS_STAGES.length - 1, true);
+        wbSetWorkflow(2);
+      } catch (e) {
+        wbStopProcessProgressLoop();
+        const err = document.getElementById('wb-error');
+        const msg = (e && e.message) || String(e);
+        err.textContent = 'Process failed: ' + msg + ' Use Retry deterministic to bypass inline model work.';
+        err.style.display = '';
+        wbSetProcessProgress(0, 'Processing failed', msg, 'Use Retry deterministic to rerun without inline Gemma calls.');
+      } finally {
+        wbStopProcessProgressLoop();
+        wbSetProcessJob('');
+        btn.disabled = false; btn.textContent = 'Start processing';
+      }
+    }
+    function wbConfirmIntelligence() {
+      if (!wbBundle) return;
+      wbIntelligenceConfirmed = true;
+      const notes = (document.getElementById('wb-review-notes').value || '').trim();
+      wbAttachReviewMetadata();
+      document.getElementById('wb-review-status').textContent =
+        notes ? 'Confirmed with reviewer notes.' : 'Confirmed. Graph chat and export actions are ready.';
+      document.getElementById('pg-ask-btn').disabled = false;
+      document.getElementById('pg-status').textContent = 'Ready. Choose an example question or write your own.';
+      wbLog('ok', 'Review gate marked complete', notes ? notes.slice(0, 180) : 'no notes; no processing or model call was started');
+      wbSetWorkflow(3);
+    }
+    function wbRender(b) {
+      const s = b.summary || {};
+      const intel = b.intelligence || {};
+      wbRenderTrace(intel.harness_trace || []);
+      wbRenderProcessingPlan(intel.processing_plan || {});
+      wbRenderIntelligence(intel, s);
+      wbRenderGraph(intel.graph || {}, intel);
+      wbRenderTypedEdges(intel);
+      wbRenderJourney(intel);
+      // audit-allow:innerHTML-safe: summary fields are numeric counts from /api/process/batch
+      document.getElementById('wb-summary').innerHTML =
+        '<div><b>Rows:</b> ' + s.n_rows_processed + ' / ' + s.n_rows_total +
+        (s.truncated ? ' <span class="wb-pill" style="background:oklch(0.94 0.04 45); color:oklch(0.32 0.07 45);">truncated</span>' : '') +
+        '</div><div style="margin-top:4px;"><b>GREP rules fired:</b> ' + s.n_grep_rules_fired + '</div>' +
+        '<div style="margin-top:4px;"><b>Entities extracted:</b> ' + s.n_entities_extracted + '</div>' +
+        '<div style="margin-top:4px;"><b>People detected:</b> ' + (s.n_people_detected || 0) + '</div>' +
+        '<div style="margin-top:4px;"><b>Evidence edges:</b> ' + (s.n_evidence_edges || 0) + '</div>' +
+        '<div style="margin-top:4px;"><b>Typed edges:</b> ' + (s.n_typed_edges || intel.n_typed_edges || 0) + '</div>' +
+        '<div style="margin-top:4px;"><b>Upload staged:</b> ' + (b.staging && b.staging.saved ? 'yes' : 'not saved') +
+        (b.staging && b.staging.path ? ' <code>' + wbEsc(b.staging.path) + '</code>' : '') + '</div>' +
+        '<div style="margin-top:4px;"><b>RUN_ID:</b> <code>' + wbEsc(b.run_id) + '</code></div>';
+      const topSignals = (intel.top_risk_signals || []).map(g => ({rule_id: g.signal, count: g.count}));
+      const indicatorRows = (s.top_grep || []).length ? (s.top_grep || []) : topSignals;
+      document.getElementById('wb-top-indicators').innerHTML = indicatorRows.length ?
+        indicatorRows.map(g => '<div style="margin-bottom:4px;"><span class="wb-pill">' + wbEsc(g.rule_id) + '</span> x ' + wbEsc(g.count) + '</div>').join('') :
+        '<div class="wb-muted">No GREP or keyword risk signals detected.</div>';
+      document.getElementById('wb-top-statutes').innerHTML = (s.top_statutes || []).length ?
+        (s.top_statutes || []).map(t => '<div style="margin-bottom:4px;"><span class="wb-pill">' + t.statute + '</span> x ' + t.count + '</div>').join('') :
+        '<div class="wb-muted">No statute citations detected.</div>';
+      // audit-allow:innerHTML-safe: row IDs and rule IDs are escaped before rendering
+      document.getElementById('wb-rows-tbody').innerHTML = (b.results || []).map(r =>
+        '<tr><td><code>' + wbEsc(r.row_id) + '</code></td><td>' + r.char_count + '</td>' +
+        '<td>' + ((r.grep_hits || []).map(h => wbPill(h.rule_id)).join('') || '<span class="wb-muted">none</span>') + '</td>' +
+        '<td>' + (Object.entries(r.entities || {}).length ?
+                   Object.entries(r.entities).map(([k, v]) => wbPill(k + ' x ' + v.length)).join('') :
+                   '<span class="wb-muted">none</span>') + '</td></tr>'
+      ).join('');
+    }
+    function wbRenderTrace(trace) {
+      const host = document.getElementById('wb-trace');
+      const rows = trace.length ? trace : [
+        {label: 'Upload', status: 'complete', detail: 'file accepted'},
+        {label: 'Parse', status: 'complete', detail: 'rows created'},
+        {label: 'GREP', status: 'complete', detail: 'rules scanned'},
+        {label: 'Attributes', status: 'complete', detail: 'intelligence extracted'},
+      ];
+      host.innerHTML = rows.map((step, idx) =>
+        {
+          const detail = step.detail || wbStatusLabel(step.status || '');
+          return (
+        '<div class="wb-step ' + wbEsc(step.status || '') + '">' +
+        '<div class="num">Step ' + (idx + 1) + '</div>' +
+        '<div class="name">' + wbEsc(step.label || step.id || 'Step') + '</div>' +
+        '<div class="detail">' + wbEsc(detail) + '</div>' +
+        '</div>');
+        }
+      ).join('');
+    }
+    function wbRenderProcessingPlan(plan) {
+      const host = document.getElementById('wb-processing-plan');
+      const passes = plan.passes || [];
+      const media = plan.media_assets || [];
+      // Mirror the deferred-queue count into the persistent OCR/multimodal tile
+      // so reviewers can never mistake "queued" for "done".
+      const deferredCountEl = document.getElementById('wb-media-deferred-count');
+      if (deferredCountEl) deferredCountEl.textContent = String(media.length || 0);
+      const parentDocs = plan.parent_documents || [];
+      const methods = plan.analysis_methods || [];
+      const local = plan.local_processing_contract || {};
+      const queue = plan.scalable_queue_contract || {};
+      const mode = plan.review_mode || {};
+      const budget = plan.gemma_budget || {};
+      const promptTree = plan.page_item_prompt_tree || [];
+      const knowledgeContext = plan.knowledge_context || {};
+      const modelNotes = plan.model_capability_notes || [];
+      const passHtml = passes.length ? passes.map(p =>
+        '<div class="wb-step ' + (String(p.status || '').includes('implemented') ? 'complete' : '') + '">' +
+        '<div class="num">' + wbEsc(wbStatusLabel(p.status || 'planned')) + '</div>' +
+        '<div class="name">' + wbEsc(p.label || p.id) + '</div>' +
+        '<div class="detail">' + wbEsc(p.detail || '') + '</div>' +
+        '</div>'
+      ).join('') : '<div class="wb-muted">No processing plan returned.</div>';
+      const mediaHtml = media.length ? media.slice(0, 10).map(m =>
+        '<tr><td><code>' + wbEsc(m.row_id) + '</code></td><td>' + wbEsc(m.media_type) +
+        '</td><td>' + wbEsc(m.bytes || 0) + '</td><td>' + wbEsc(m.status) + '</td></tr>'
+      ).join('') : '<tr><td colspan="4" class="wb-muted">No image, scan, or PDF assets detected in this upload.</td></tr>';
+      const methodHtml = methods.length ? methods.map(m =>
+        '<div class="wb-metric"><div class="label">' + wbEsc(m.label || m.id) + '</div><div style="font-size:12px; line-height:1.45; margin-top:6px;">' + wbEsc(m.detail || '') + '</div></div>'
+      ).join('') : '';
+      const localHtml = local.local_only ? (
+        '<div class="wb-card" style="background:#FAF9F4; margin:0 0 12px; padding:12px;">' +
+        '<h3 style="font-size:13px; margin:0 0 6px;">Local-only processing contract</h3>' +
+        '<div class="wb-muted" style="font-size:12px; line-height:1.5;">No cloud API calls: ' +
+        wbEsc(local.remote_api_calls === false ? 'yes' : 'check config') +
+        '. Staging roots: ' + wbEsc((local.staging_roots || []).join(', ')) +
+        '. Optional local engines: ' + wbEsc((local.optional_local_engines || []).map(e => e.id + ':' + e.status).join(' | ')) +
+        '</div></div>'
+      ) : '';
+      const queueHtml = queue.schema_version ? (
+        '<div class="wb-card" style="background:#FAF9F4; margin:0 0 12px; padding:12px;">' +
+        '<h3 style="font-size:13px; margin:0 0 6px;">Large-archive queue contract</h3>' +
+        '<div class="wb-muted" style="font-size:12px; line-height:1.5;">' + wbEsc(queue.purpose || '') + '</div>' +
+        '<div class="wb-chip-list" style="margin-top:8px;">' + (queue.recommended_phases || []).slice(0, 12).map(wbPill).join('') + '</div>' +
+        '</div>'
+      ) : '';
+      const modeHtml = (
+        '<div class="wb-card" style="background:#FAF9F4; margin:0 0 12px; padding:12px;">' +
+        '<h3 style="font-size:13px; margin:0 0 6px;">Selected review mode and Gemma budget</h3>' +
+        '<div class="wb-muted" style="font-size:12px; line-height:1.5;">' +
+        '<b>' + wbEsc(mode.label || mode.id || 'Standard review') + '</b>: ' +
+        wbEsc(mode.description || '') + '</div>' +
+        '<div class="wb-chip-list" style="margin-top:8px;">' +
+        wbPill('runtime ' + (budget.runtime_budget_minutes || 15) + ' min') +
+        wbPill('max Gemma calls ' + (budget.max_gemma_calls || 75)) +
+        wbPill('calls per item ' + (budget.gemma_calls_per_item || 1)) +
+        wbPill('strictness ' + (budget.edge_strictness || 'balanced')) +
+        wbPill('knowledge candidates ' + (budget.knowledge_candidates_enabled === false ? 'off' : 'on')) +
+        wbPill('imported knowledge ' + (budget.include_imported_knowledge === false ? 'off' : 'on')) +
+        '</div></div>'
+      );
+      const promptTreeHtml = promptTree.length ? (
+        '<div class="wb-card" style="background:#FAF9F4; margin:0 0 12px; padding:12px;">' +
+        '<h3 style="font-size:13px; margin:0 0 6px;">Page-item prompt tree</h3>' +
+        '<div class="wb-muted" style="font-size:12px; line-height:1.5;">The harness starts with page-item classification, then branches into targeted Gemma prompts for receipts, chats, contracts, cross-document links, and knowledge candidates.</div>' +
+        '<div style="max-height:240px; overflow:auto; margin-top:8px;"><table class="wb-small-table"><thead><tr><th>phase</th><th>prompt</th><th>branch</th><th>outputs</th></tr></thead><tbody>' +
+        promptTree.map(p => '<tr><td>' + wbEsc(p.phase || '') + '</td><td><code>' + wbEsc(p.prompt_id || '') + '</code></td><td>' +
+          wbEsc((p.branch_when || p.applies_to || []).slice(0, 3).join(' | ')) + '</td><td>' +
+          wbEsc((p.outputs || []).slice(0, 5).join(', ')) + '</td></tr>').join('') +
+        '</tbody></table></div></div>'
+      ) : '';
+      const knowledgeHtml = (
+        '<div class="wb-card" style="background:#FAF9F4; margin:0 0 12px; padding:12px;">' +
+        '<h3 style="font-size:13px; margin:0 0 6px;">Imported knowledge-file context</h3>' +
+        '<div class="wb-muted" style="font-size:12px; line-height:1.5;">' +
+        wbEsc((knowledgeContext.disabled_by_settings ? 'Disabled by settings. ' : '') +
+          ((knowledgeContext.n_objects || 0) + ' local KnowledgeObject(s) available for Gemma edge/RAG prompts.')) +
+        '</div>' +
+        ((knowledgeContext.objects || []).length ? '<div class="wb-chip-list" style="margin-top:8px;">' +
+          (knowledgeContext.objects || []).slice(0, 10).map(o => wbPill((o.type || 'object') + '/' + (o.id || 'id'))).join('') +
+          '</div>' : '') +
+        '</div>'
+      );
+      const modelNotesHtml = modelNotes.length ? (
+        '<div class="wb-card" style="background:#FAF9F4; margin:0 0 12px; padding:12px;">' +
+        '<h3 style="font-size:13px; margin:0 0 6px;">Model capability notes</h3>' +
+        '<div class="wb-muted" style="font-size:12px; line-height:1.5;">Some local Gemma variants are better suited for text-only graph work than media-heavy review. The harness keeps deterministic edges visible when model support is limited.</div>' +
+        '<div style="max-height:180px; overflow:auto; margin-top:8px;"><table class="wb-small-table"><thead><tr><th>capability</th><th>status</th><th>note</th></tr></thead><tbody>' +
+        modelNotes.map(n => '<tr><td>' + wbEsc(n.capability || '') + '</td><td>' + wbEsc(n.status || '') + '</td><td>' + wbEsc(n.detail || '') + '</td></tr>').join('') +
+        '</tbody></table></div></div>'
+      ) : '';
+      host.innerHTML =
+        '<div class="wb-intel-grid" style="margin-bottom:10px;">' +
+        '<div class="wb-metric"><div class="label">Parent documents</div><div class="value">' + wbEsc(plan.n_parent_documents || parentDocs.length || 0) + '</div></div>' +
+        '<div class="wb-metric"><div class="label">PDF pages extracted</div><div class="value">' + wbEsc(plan.n_pages || 0) + '</div></div>' +
+        '<div class="wb-metric"><div class="label">Chunks / rows</div><div class="value">' + wbEsc(plan.n_chunks || 0) + '</div></div>' +
+        '<div class="wb-metric"><div class="label">Media assets queued</div><div class="value">' + wbEsc(plan.n_media_assets || media.length || 0) + '</div></div>' +
+        '</div>' +
+        modeHtml + localHtml + queueHtml + modelNotesHtml + promptTreeHtml + knowledgeHtml +
+        (methodHtml ? '<h3 style="font-size:13px; margin:0 0 6px;">Extraction and graph-building methods</h3><div class="wb-intel-grid" style="margin-bottom:12px;">' + methodHtml + '</div>' : '') +
+        '<div class="wb-pipeline" style="margin-bottom:12px;">' + passHtml + '</div>' +
+        '<h3 style="font-size:13px; margin:0 0 6px;">OCR and multimodal queue</h3>' +
+        '<div style="max-height:220px; overflow:auto;"><table class="wb-small-table"><thead><tr><th>asset</th><th>type</th><th>bytes</th><th>status</th></tr></thead><tbody>' + mediaHtml + '</tbody></table></div>';
+    }
+    function wbRenderIntelligence(intel, summary) {
+      const people = intel.people || [];
+      const docCounts = intel.document_type_counts || {};
+      const folderCounts = intel.folder_counts || [];
+      const metrics = [
+        ['People', intel.n_people || 0],
+        ['Documents', intel.n_documents || (summary.n_rows_processed || 0)],
+        ['Evidence edges', intel.n_evidence_edges || 0],
+        ['Typed edges', intel.n_typed_edges || 0],
+        ['Journey points', (intel.journey_points || []).length],
+        ['Gemma brief', wbBriefStatusLabel((intel.gemma_case_brief || {}).status)],
+      ];
+      document.getElementById('wb-intel-metrics').innerHTML = metrics.map(m =>
+        '<div class="wb-metric"><div class="label">' + wbEsc(m[0]) + '</div><div class="value">' + wbEsc(m[1]) + '</div></div>'
+      ).join('');
+      document.getElementById('wb-people').innerHTML = people.length ? people.slice(0, 12).map(p => {
+        const risk = Math.max(0, Math.min(100, parseInt(p.risk_score || 0, 10)));
+        return '<div class="wb-person-card">' +
+          '<div style="display:flex; justify-content:space-between; gap:8px;"><b>' + wbEsc(p.name || p.case_id) + '</b><span class="wb-pill">risk ' + risk + '</span></div>' +
+          '<div class="wb-muted" style="margin-top:3px;">' + wbEsc(p.case_id) + ' | docs ' + wbEsc(p.n_documents || 0) + ' | payments ' + wbEsc(p.n_payments || 0) + '</div>' +
+          '<div class="wb-riskbar"><span style="width:' + risk + '%"></span></div>' +
+          '<div class="wb-chip-list">' + (p.risk_signals || []).slice(0, 5).map(wbPill).join('') + '</div>' +
+        '</div>';
+      }).join('') : '<div class="wb-muted">No person-level identifiers detected.</div>';
+      const docHtml = Object.entries(docCounts).length ? Object.entries(docCounts).map(([k, v]) =>
+          '<div style="display:flex; justify-content:space-between; border-bottom:1px solid #EFEDE4; padding:6px 0;"><span>' + wbEsc(k.replace(/_/g, ' ')) + '</span><b>' + v + '</b></div>'
+        ).join('') : '<div class="wb-muted">No document hierarchy available.</div>';
+      const folderHtml = folderCounts.length ? '<h3 style="font-size:13px; margin:12px 0 6px;">Folder-derived edges</h3>' + folderCounts.slice(0, 10).map(f =>
+        '<div style="display:flex; justify-content:space-between; border-bottom:1px solid #EFEDE4; padding:6px 0;"><code>' + wbEsc(f.folder) + '</code><b>' + wbEsc(f.count) + '</b></div>'
+      ).join('') : '';
+      // audit-allow:innerHTML-safe: docHtml + folderHtml are built above from wbEsc-escaped fields
+      document.getElementById('wb-hierarchy').innerHTML = docHtml + folderHtml;
+      const locs = (intel.locations || []).slice(0, 8).map(l => wbPill(l.name + ' x ' + l.count)).join('');
+      const pays = (intel.top_payments || []).slice(0, 8).map(p =>
+        '<tr><td><code>' + wbEsc(p.case_id) + '</code></td><td>' + wbEsc(p.amount) + '</td><td>' + wbEsc(p.document_type) + '</td></tr>'
+      ).join('');
+      document.getElementById('wb-intel-side').innerHTML =
+        '<h3 style="font-size:13px; margin:0 0 6px;">Local corridor map</h3>' +
+        wbRenderLocationMap(intel.locations || []) +
+        '<h3 style="font-size:13px; margin:0 0 6px;">Locations</h3>' +
+        '<div class="wb-chip-list">' + (locs || '<span class="wb-muted">No locations detected.</span>') + '</div>' +
+        '<h3 style="font-size:13px; margin:12px 0 6px;">Top payments</h3>' +
+        '<table class="wb-small-table"><tbody>' + (pays || '<tr><td class="wb-muted">No payments detected.</td></tr>') + '</tbody></table>';
+      document.getElementById('wb-timeline').innerHTML = (intel.timeline || []).length ? (intel.timeline || []).slice(0, 30).map(t =>
+        '<div style="display:grid; grid-template-columns:120px 120px minmax(0,1fr); gap:8px; border-bottom:1px solid #EFEDE4; padding:7px 0; font-size:12px;">' +
+        '<code>' + wbEsc(t.date) + '</code><span>' + wbEsc(t.case_id) + '</span><span>' + wbEsc(t.document_type) + ' | ' + wbEsc(t.row_id) + '</span></div>'
+      ).join('') : '<div class="wb-muted">No dates detected.</div>';
+      const brief = intel.gemma_case_brief || {};
+      const briefJson = brief.json || null;
+      const briefStatus = brief.status || 'not run';
+      // Mirror brief lifecycle onto the in-header Gemma marker so reviewers
+      // can read "did the model actually run?" from the heading alone.
+      const briefMark = document.getElementById('wb-gemma-brief-mark');
+      if (briefMark) {
+        if (briefStatus === 'model_error_deterministic_fallback') {
+          briefMark.className = 'dc-gemma-mark is-unavailable';
+          briefMark.textContent = 'Gemma unavailable';
+        } else if (briefJson || brief.text) {
+          briefMark.className = 'dc-gemma-mark is-done';
+          briefMark.textContent = 'Gemma done';
+        } else {
+          briefMark.className = 'dc-gemma-mark is-optional';
+          briefMark.textContent = 'Optional · Gemma';
+        }
+      }
+      const briefHead = briefStatus === 'model_error_deterministic_fallback'
+        ? '<div style="margin-bottom:8px; background:#FAF9F4; border:1px solid #DDD8C9; border-left:3px solid oklch(0.52 0.08 195); border-radius:8px; padding:10px 12px; color:#2A2D34; font-size:12px; line-height:1.45;">Gemma 4 was unavailable for this brief, so the page is showing the deterministic case brief. Loader detail: ' + wbEsc(brief.error || 'model call unavailable') + '</div>'
+        : '<div class="wb-status-pill" style="display:inline-block; margin-bottom:8px;">' + wbEsc(wbBriefStatusLabel(briefStatus)) + '</div>';
+      document.getElementById('wb-gemma-brief').innerHTML =
+        briefJson ? briefHead + '<pre style="white-space:pre-wrap; max-height:300px; overflow:auto; background:#FAF9F4; border:1px solid #EFEDE4; border-radius:8px; padding:10px; font-size:11.5px;">' + wbEsc(JSON.stringify(briefJson, null, 2)) + '</pre>' :
+        brief.text ? briefHead + '<pre style="white-space:pre-wrap; max-height:300px; overflow:auto; background:#FAF9F4; border:1px solid #EFEDE4; border-radius:8px; padding:10px; font-size:11.5px;">' + wbEsc(brief.text) + '</pre>' :
+        '<div class="wb-muted">Gemma case brief status: ' + wbEsc(wbBriefStatusLabel(briefStatus)) + '</div>';
+    }
+    let wbLastGraphSvg = '';
+    function wbGraphColor(group) {
+      return ({
+        root: '#0f766e',
+        folder: '#6d5f2a',
+        document_type: '#2563eb',
+        stage: '#7c3aed',
+        person: '#b45309',
+        signal: '#b91c1c',
+      })[group] || '#5B5F68';
+    }
+    function wbGraphLabel(text, maxLen) {
+      const s = String(text || '');
+      return s.length > maxLen ? s.slice(0, maxLen - 1) + '...' : s;
+    }
+    function wbRenderLocationMap(locations) {
+      const coords = {
+        'Manila': [210, 245], 'Quezon City': [214, 236], 'Makati': [218, 250],
+        'Cebu': [244, 312], 'Iloilo': [226, 330], 'Davao': [282, 404],
+        'Hong Kong': [492, 172], 'Central': [492, 174], 'Mong Kok': [498, 164],
+        'Kowloon': [500, 168], 'Causeway Bay': [505, 176], 'Sha Tin': [503, 154],
+        'Wan Chai': [501, 175], 'Tsuen Wan': [490, 158], 'Yuen Long': [480, 152],
+        'Tuen Mun': [474, 156],
+      };
+      const counts = {};
+      (locations || []).forEach(l => { counts[l.name] = l.count || 1; });
+      const points = Object.entries(counts).filter(([name]) => coords[name]).map(([name, count]) => {
+        const [x, y] = coords[name];
+        const r = Math.max(4, Math.min(14, 3 + Math.sqrt(Number(count || 1))));
+        const color = name === 'Hong Kong' || x > 430 ? '#b45309' : '#2563eb';
+        return '<g><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + color + '" opacity="0.82"><title>' + wbEsc(name + ' x ' + count) + '</title></circle>' +
+          '<text x="' + (x + r + 4) + '" y="' + (y + 4) + '" font-size="10" fill="#0E1116">' + wbEsc(name) + '</text></g>';
+      }).join('');
+      return '<div style="border:1px solid #EFEDE4; border-radius:8px; background:#FAF9F4; padding:8px; margin-bottom:10px; overflow:hidden;">' +
+        '<svg width="100%" height="260" viewBox="120 110 470 330" role="img" aria-label="Schematic PH to HK location map">' +
+        '<rect x="120" y="110" width="470" height="330" fill="#FAF9F4"/>' +
+        '<path d="M190 220 C220 270 210 350 280 420" stroke="#CFC8B8" stroke-width="26" stroke-linecap="round" fill="none" opacity="0.55"/>' +
+        '<path d="M420 150 C470 120 550 145 560 200" stroke="#CFC8B8" stroke-width="20" stroke-linecap="round" fill="none" opacity="0.55"/>' +
+        '<path d="M220 245 C310 210 405 185 492 172" stroke="#0f766e" stroke-width="2" stroke-dasharray="6 5" fill="none"/>' +
+        '<text x="155" y="140" font-size="12" font-weight="700" fill="#5B5F68">Philippines</text>' +
+        '<text x="455" y="132" font-size="12" font-weight="700" fill="#5B5F68">Hong Kong</text>' +
+        (points || '<text x="150" y="260" font-size="12" fill="#5B5F68">No mapped locations detected.</text>') +
+        '</svg>' +
+        '<div class="wb-muted" style="font-size:10.5px;">Offline schematic, no external map tiles or geocoding calls.</div>' +
+        '</div>';
+    }
+    function wbRenderGraph(graph, intel) {
+      const host = document.getElementById('wb-graph-viz');
+      const detail = document.getElementById('wb-graph-detail');
+      const edgeHost = document.getElementById('wb-edge-details');
+      const nodes = graph.nodes || [];
+      const edges = graph.edges || [];
+      window._wbProcessGraph = graph;
+      if (!nodes.length) {
+        host.innerHTML = '<div class="wb-muted" style="padding:14px;">No graph nodes returned.</div>';
+        detail.innerHTML = '<div class="wb-muted">No graph detail available.</div>';
+        edgeHost.innerHTML = '';
+        wbLastGraphSvg = '';
+        return;
+      }
+      const order = ['root', 'folder', 'document_type', 'stage', 'person', 'signal'];
+      const xByGroup = {root:70, folder:220, document_type:360, stage:520, person:700, signal:880};
+      const grouped = {};
+      nodes.forEach(n => {
+        const g = n.group || 'other';
+        if (!grouped[g]) grouped[g] = [];
+        grouped[g].push(n);
+      });
+      const maxGroup = Math.max(1, ...Object.values(grouped).map(a => a.length));
+      const height = Math.max(460, maxGroup * 46 + 86);
+      const pos = {};
+      order.concat(Object.keys(grouped).filter(g => !order.includes(g))).forEach(group => {
+        const rows = grouped[group] || [];
+        const gap = Math.min(52, Math.max(34, (height - 100) / Math.max(1, rows.length)));
+        const top = 54;
+        rows.forEach((node, idx) => {
+          pos[node.id] = {x: xByGroup[group] || 940, y: top + idx * gap};
+        });
+      });
+      const edgeSvg = edges.filter(e => pos[e.source] && pos[e.target]).map(e => {
+        const a = pos[e.source], b = pos[e.target];
+        const weight = Math.max(1, Math.min(5, Number(e.weight || 1)));
+        return '<path d="M' + a.x + ' ' + a.y + ' C' + (a.x + 80) + ' ' + a.y + ' ' + (b.x - 80) + ' ' + b.y + ' ' + b.x + ' ' + b.y + '"' +
+          ' stroke="#CFC8B8" stroke-width="' + weight + '" fill="none" opacity="0.58"><title>' + wbEsc(e.type || 'edge') + '</title></path>';
+      }).join('');
+      const nodeSvg = nodes.map(n => {
+        const p = pos[n.id] || {x:940, y:40};
+        const color = wbGraphColor(n.group);
+        const radius = n.group === 'root' ? 14 : Math.max(7, Math.min(14, 7 + Math.sqrt(Number(n.count || n.risk_score || 1)) / 2));
+        const label = wbGraphLabel(n.label || n.id, n.group === 'person' ? 18 : 16);
+        const meta = n.count != null ? String(n.count) : (n.risk_score != null ? 'risk ' + n.risk_score : '');
+        return '<g class="wb-node" onclick="wbGraphSelect(' + JSON.stringify(n.id).replace(/"/g, '&quot;') + ')">' +
+          '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + radius + '" fill="' + color + '" opacity="0.92"><title>' + wbEsc(n.label || n.id) + '</title></circle>' +
+          '<text x="' + (p.x + radius + 5) + '" y="' + (p.y - 2) + '" font-size="11" fill="#0E1116">' + wbEsc(label) + '</text>' +
+          (meta ? '<text x="' + (p.x + radius + 5) + '" y="' + (p.y + 12) + '" font-size="9" fill="#5B5F68">' + wbEsc(meta) + '</text>' : '') +
+        '</g>';
+      }).join('');
+      const legend = order.filter(g => grouped[g]).map(g =>
+        '<span style="display:inline-flex; align-items:center; gap:4px; margin-right:10px;"><span style="width:9px;height:9px;border-radius:99px;background:' + wbGraphColor(g) + ';display:inline-block;"></span>' + wbEsc(g.replace(/_/g, ' ')) + '</span>'
+      ).join('');
+      wbLastGraphSvg = '<svg id="wb-process-graph-svg" width="100%" height="' + height + '" viewBox="0 0 1000 ' + height + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Process intelligence graph">' +
+        '<rect x="0" y="0" width="1000" height="' + height + '" fill="#FAF9F4"/>' +
+        '<text x="16" y="24" font-size="12" fill="#5B5F68">Edge sources: plain text, file structure, typed-edge schema, queued OCR, local Gemma 4 edge pass</text>' +
+        edgeSvg + nodeSvg + '</svg>';
+      host.innerHTML = '<div style="padding:10px 12px; font-size:11px; border-bottom:1px solid #EFEDE4;">' + legend + '</div>' + wbLastGraphSvg;
+      wbGraphSelect(nodes[0].id);
+      const edgeRows = (intel.evidence_edges || []).slice(0, 80).map(e =>
+        '<tr><td>' + wbEsc(e.edge_type || 'edge') + '</td><td><code>' + wbEsc(e.case_id || '') + '</code></td>' +
+        '<td><code>' + wbEsc(e.row_id || '') + '</code></td><td>' + wbEsc(e.label || e.rule_id || '') + '</td>' +
+        '<td>' + wbEsc((e.modalities || []).join(', ') || 'plain_text') + '</td><td>' + wbEsc((e.methods || []).join(', ')) + '</td></tr>'
+      ).join('');
+      edgeHost.innerHTML =
+        '<table class="wb-small-table"><thead><tr><th>edge</th><th>case</th><th>row</th><th>label</th><th>source</th><th>methods</th></tr></thead><tbody>' +
+        (edgeRows || '<tr><td colspan="6" class="wb-muted">No evidence edges returned.</td></tr>') +
+        '</tbody></table>';
+    }
+    function wbGraphSelect(id) {
+      const graph = window._wbProcessGraph || {};
+      const node = (graph.nodes || []).find(n => n.id === id);
+      const detail = document.getElementById('wb-graph-detail');
+      if (!node) return;
+      const linked = (graph.edges || []).filter(e => e.source === id || e.target === id).slice(0, 20);
+      detail.innerHTML =
+        '<div class="wb-pill">' + wbEsc(node.group || 'node') + '</div>' +
+        '<h3 style="font-size:16px; margin:8px 0 6px;">' + wbEsc(node.label || node.id) + '</h3>' +
+        '<div class="wb-muted" style="margin-bottom:8px;">' + wbEsc(node.id) + '</div>' +
+        '<pre style="white-space:pre-wrap; background:#FAF9F4; border:1px solid #EFEDE4; border-radius:8px; padding:8px; font-size:11px;">' +
+        wbEsc(JSON.stringify(node, null, 2)) + '</pre>' +
+        '<h4 style="font-size:12px; margin:10px 0 6px;">Linked edges</h4>' +
+        (linked.length ? linked.map(e =>
+          '<div style="border-top:1px solid #EFEDE4; padding:6px 0;"><span class="wb-pill">' + wbEsc(e.type || 'edge') + '</span> ' +
+          '<code>' + wbEsc(e.source) + '</code> to <code>' + wbEsc(e.target) + '</code>' +
+          (e.row_id ? '<div class="wb-muted">row: ' + wbEsc(e.row_id) + '</div>' : '') + '</div>'
+        ).join('') : '<div class="wb-muted">No linked edges.</div>');
+    }
+    function wbDownloadGraphSvg() {
+      if (!wbLastGraphSvg) return;
+      const blob = new Blob([wbLastGraphSvg], {type: 'image/svg+xml'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'duecare-process-graph.svg';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      wbLog('info', 'Downloaded process graph SVG', 'duecare-process-graph.svg');
+    }
+    function wbRenderTypedEdges(intel) {
+      const typedHost = document.getElementById('wb-typed-edges');
+      const ragHost = document.getElementById('wb-rag-candidates');
+      const passHost = document.getElementById('wb-gemma-edge-pass');
+      if (!typedHost || !ragHost || !passHost) return;
+      const counts = intel.typed_edge_counts || [];
+      const edges = intel.typed_edges || [];
+      const candidates = intel.rag_candidates || [];
+      const edgeRows = edges.slice(0, 18).map(e =>
+        '<tr><td>' + wbEsc(e.edge_type || 'edge') + '</td>' +
+        '<td><code>' + wbEsc(e.source_node || '') + '</code></td>' +
+        '<td><code>' + wbEsc(e.target_node || '') + '</code></td>' +
+        '<td><code>' + wbEsc(e.row_id || '') + '</code></td>' +
+        '<td>' + wbEsc(((e.evidence || {}).quote || e.label || '').slice(0, 160)) + '</td>' +
+        '<td>' + wbEsc(e.confidence == null ? '' : e.confidence) + '</td></tr>'
+      ).join('');
+      typedHost.innerHTML =
+        '<div class="wb-intel-grid" style="margin-bottom:10px;">' +
+        '<div class="wb-metric"><div class="label">Typed edges</div><div class="value">' + wbEsc(intel.n_typed_edges || edges.length || 0) + '</div></div>' +
+        '<div class="wb-metric"><div class="label">Edge types</div><div class="value">' + wbEsc(counts.length || 0) + '</div></div>' +
+        '<div class="wb-metric"><div class="label">RAG candidates</div><div class="value">' + wbEsc(candidates.length || 0) + '</div></div>' +
+        '</div>' +
+        (counts.length ? '<div class="wb-chip-list" style="margin-bottom:8px;">' +
+          counts.slice(0, 10).map(c => wbPill((c.edge_type || 'edge') + ' x ' + (c.count || 0))).join('') +
+          '</div>' : '') +
+        '<div style="max-height:260px; overflow:auto;"><table class="wb-small-table"><thead><tr><th>edge</th><th>source</th><th>target</th><th>row</th><th>evidence quote</th><th>conf</th></tr></thead><tbody>' +
+        (edgeRows || '<tr><td colspan="6" class="wb-muted">No typed edges returned.</td></tr>') +
+        '</tbody></table></div>';
+      ragHost.innerHTML = candidates.length
+        ? '<h3 style="font-size:13px; margin:0 0 6px;">Reviewable RAG / knowledge candidates</h3>' +
+          candidates.slice(0, 8).map(c =>
+            '<div style="border:1px solid #EFEDE4; border-radius:8px; padding:9px 10px; margin:7px 0; background:#FAF9F4;">' +
+            '<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;"><b>' + wbEsc(c.title || c.candidate_id || 'candidate') + '</b>' +
+            '<span class="wb-pill">' + wbEsc(c.knowledge_object_type || 'knowledge_candidate') + '</span></div>' +
+            '<div class="wb-muted" style="margin-top:4px;">' + wbEsc((c.text || '').slice(0, 360)) + '</div>' +
+            '<div class="wb-muted" style="margin-top:4px;">rows: ' + wbEsc((c.source_row_ids || []).slice(0, 6).join(', ') || 'n/a') + '</div>' +
+            '</div>'
+          ).join('')
+        : '<div class="wb-muted">No RAG candidates returned.</div>';
+      const pass = intel.gemma_edge_pass || {};
+      const passStatus = String(pass.status || 'not_run');
+      const passAttempted = passStatus !== 'not_run';
+      const passTitle = passStatus === 'ok'
+        ? 'Gemma edge pass complete'
+        : (passStatus === 'deterministic_no_model'
+          ? 'Gemma edge pass not run: no model loaded'
+          : (passAttempted ? 'Gemma edge pass returned fallback' : 'Gemma edge pass idle'));
+      const passPct = passAttempted ? '100' : '0';
+      const passDetail = passStatus === 'deterministic_no_model'
+        ? 'No local Gemma 4 model was loaded, so the page returned deterministic seed edges only.'
+        : (passAttempted ? wbStatusLabel(passStatus) : 'No local Gemma edge pass has run yet.');
+      const modelRows = (pass.model_edges || []).slice(0, 12).map(e =>
+        '<tr><td>' + wbEsc(e.edge_type || 'edge') + '</td><td><code>' + wbEsc(e.source_node || '') + '</code></td>' +
+        '<td><code>' + wbEsc(e.target_node || '') + '</code></td><td>' + wbEsc(((e.evidence || {}).quote || '').slice(0, 180)) + '</td></tr>'
+      ).join('');
+      passHost.innerHTML =
+        '<h3 style="font-size:13px; margin:0 0 6px;">Gemma 4 local edge pass</h3>' +
+        '<div class="wb-progress-box" id="wb-edge-progress-box" style="margin:0 0 10px;">' +
+        '<div class="wb-progress-head"><div><b id="wb-edge-progress-stage">' + wbEsc(passTitle) + '</b>' +
+        '<div class="wb-muted" id="wb-edge-progress-detail">' + wbEsc(passDetail) + '</div></div>' +
+        '<span class="wb-pill" id="wb-edge-progress-label">' + wbEsc(passPct + '%') + '</span></div>' +
+        '<div class="wb-progress-track" aria-hidden="true"><span class="wb-progress-fill" id="wb-edge-progress-fill" style="width:' + wbEsc(passPct) + '%"></span></div>' +
+        '<div class="wb-progress-note" id="wb-edge-progress-note">This pass is optional. It uses deterministic seed edges first, then calls local Gemma 4 only if a model is already loaded.</div>' +
+        '<div class="wb-progress-substeps" id="wb-edge-events" aria-label="Gemma edge pass timeline"></div>' +
+        '</div>' +
+        '<div class="wb-muted">Status: ' + wbEsc(passStatus) +
+        ' | model proposed edges: ' + wbEsc((pass.model_edges || []).length || 0) +
+        ' | local_only: ' + wbEsc(pass.local_only === false ? 'false' : 'true') + '</div>' +
+        (modelRows ? '<div style="max-height:220px; overflow:auto; margin-top:8px;"><table class="wb-small-table"><thead><tr><th>edge</th><th>source</th><th>target</th><th>quote</th></tr></thead><tbody>' + modelRows + '</tbody></table></div>' : '');
+    }
+    function wbSetEdgeProgress(pct, stage, detail, note) {
+      const box = document.getElementById('wb-edge-progress-box');
+      const fill = document.getElementById('wb-edge-progress-fill');
+      const label = document.getElementById('wb-edge-progress-label');
+      const stageEl = document.getElementById('wb-edge-progress-stage');
+      const detailEl = document.getElementById('wb-edge-progress-detail');
+      const noteEl = document.getElementById('wb-edge-progress-note');
+      const safePct = Math.max(0, Math.min(100, Number(pct) || 0));
+      if (box) box.classList.toggle('active', safePct > 0 && safePct < 100);
+      if (fill) fill.style.width = safePct + '%';
+      if (label) label.textContent = safePct + '%';
+      if (stageEl) stageEl.textContent = stage || 'Gemma edge pass';
+      if (detailEl) detailEl.textContent = detail || '';
+      if (noteEl) noteEl.textContent = note || 'The edge-pass job runs inside the Kaggle kernel and reports each stage.';
+    }
+    function wbRenderEdgeEvents(events) {
+      const host = document.getElementById('wb-edge-events');
+      if (!host) return;
+      host.innerHTML = (events || []).slice(-8).map(evt =>
+        '<div class="wb-progress-substep ' + (evt.status === 'error' ? '' : 'done') + '">' +
+        '<b>' + wbEsc(wbStatusLabel(evt.phase || evt.status || 'event')) + '</b>' +
+        '<div class="wb-muted">' + wbEsc((evt.pct != null ? evt.pct + '% | ' : '') + (evt.detail || '')) + '</div>' +
+        '</div>'
+      ).join('');
+    }
+    function wbLogEdgeJobEvents(jobId, events) {
+      (events || []).forEach((evt, idx) => {
+        const key = [jobId, evt.ts, evt.phase, evt.pct, idx].join('|');
+        if (_wbSeenEdgeEventKeys.has(key)) return;
+        _wbSeenEdgeEventKeys.add(key);
+        wbLog(evt.status === 'error' ? 'err' : 'step',
+          'Gemma edge job ' + jobId + ': ' + (evt.phase || evt.status || 'event'),
+          (evt.pct != null ? evt.pct + '% | ' : '') + (evt.detail || ''));
+      });
+    }
+    async function wbPollGemmaEdgeJob(jobId, t0) {
+      const pollUrl = '/api/process/graph-extract/status/' + encodeURIComponent(jobId);
+      _wbEdgeAbort = false;
+      _wbActiveEdgeJobId = jobId;
+      let phaseStartedAt = Date.now();
+      let lastPhase = '';
+      let lastHeartbeatSec = 0;
+      // 1200ms sleep between polls; budget the loop at 25 minutes so a
+      // legitimately slow Gemma call has room to finish. The operator
+      // can still abort at any time via the Cancel button.
+      const maxAttempts = Math.ceil((25 * 60 * 1000) / 1200);
+      try {
+        for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+          if (_wbEdgeAbort) {
+            throw new Error('Gemma edge pass abandoned by operator.');
+          }
+          let r;
+          let text = '';
+          try {
+            r = await fetch(pollUrl, {cache: 'no-store'});
+            text = await r.text();
+          } catch (netErr) {
+            wbLog('err', 'Gemma edge poll network error', String(netErr).slice(0, 220));
+            throw new Error('Gemma edge polling network error: ' + String(netErr).slice(0, 120));
+          }
+          let job = null;
+          try { job = JSON.parse(text); } catch (_) {}
+          const dt = Math.round(performance.now() - t0);
+          if (!r.ok || !job) {
+            wbLog('err', 'Gemma edge job poll failed HTTP ' + r.status + ' (' + dt + 'ms)', String(text).slice(0, 220));
+            throw new Error('Gemma edge job polling failed: HTTP ' + r.status);
+          }
+          const phase = job.phase || job.status || 'running';
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            phaseStartedAt = Date.now();
+            lastHeartbeatSec = 0;
+          }
+          const phaseSec = Math.floor((Date.now() - phaseStartedAt) / 1000);
+          if (wbIsModelPhase(phase) && phaseSec >= 60 && phaseSec - lastHeartbeatSec >= 60) {
+            lastHeartbeatSec = phaseSec;
+            const mins = Math.floor(phaseSec / 60);
+            const lvl = phaseSec >= 15 * 60 ? 'warn' : (phaseSec >= 5 * 60 ? 'warn' : 'info');
+            const note = phaseSec >= 15 * 60
+              ? 'Phase has run over 15 minutes. Click Cancel if you want to abort.'
+              : (phaseSec >= 5 * 60
+                  ? 'Phase has run over 5 minutes. Larger Gemma variants (26B-A4B, 31B) often take 5-15 minutes per call.'
+                  : 'Gemma still working. Larger variants can take several minutes per call.');
+            wbLog(lvl, 'Edge-pass phase: ' + phase + ' (' + mins + 'm ' + (phaseSec % 60) + 's)', note);
+          }
+          wbSetEdgeProgress(
+            job.pct || 0,
+            'Gemma edge pass: ' + wbStatusLabel(phase),
+            job.detail || ('status=' + (job.status || 'running')),
+            'job_id=' + jobId + ' | elapsed ' + Math.round(dt / 1000) + 's'
+          );
+          wbRenderEdgeEvents(job.events || []);
+          wbLogEdgeJobEvents(jobId, job.events || []);
+          if (job.status === 'complete') {
+            if (!job.result) throw new Error('Gemma edge job completed without a result payload.');
+            return job.result;
+          }
+          if (job.status === 'abandoned' || job.status === 'cancelled') {
+            throw new Error(job.detail || 'Gemma edge job was cancelled.');
+          }
+          if (job.status === 'error') {
+            throw new Error(job.error || job.detail || 'Gemma edge job failed.');
+          }
+          await wbSleep(1200);
+        }
+        throw new Error('Gemma edge job polling timed out locally after 25 minutes.');
+      } finally {
+        _wbActiveEdgeJobId = '';
+      }
+    }
+    async function wbRunGemmaEdgePass() {
+      if (!wbBundle) {
+        wbLog('warn', 'Gemma edge pass blocked', 'Process a bundle first.');
+        return;
+      }
+      if (!wbIntelligenceConfirmed) {
+        wbSetWorkflow(2);
+        wbLog('warn', 'Gemma edge pass blocked', 'Confirm extracted intelligence before running model edge synthesis.');
+        return;
+      }
+      // Reset the abort flag from any previous run so a stale Cancel
+      // from a prior edge pass does not short-circuit this one.
+      _wbEdgeAbort = false;
+      const btn = document.getElementById('wb-gemma-edge-btn');
+      const cancelBtn = document.getElementById('wb-gemma-edge-cancel-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Running local Gemma...'; }
+      if (cancelBtn) cancelBtn.hidden = false;
+      const edgeMark = document.getElementById('wb-gemma-edge-mark');
+      // Marker honesty: stay Optional with a "Gemma queued" label
+      // until the server actually acknowledges the job. We promote
+      // to is-active only after the start response confirms the job
+      // was accepted (job_id present).
+      if (edgeMark) {
+        edgeMark.className = 'dc-gemma-mark is-optional';
+        edgeMark.textContent = 'Gemma queued';
+      }
+      const settings = (wbBundle.config && wbBundle.config.process_settings) || wbProcessSettings();
+      const rawLimit = settings.max_gemma_calls || 32;
+      const limit = Math.max(4, Math.min(80, parseInt(rawLimit, 10) || 32));
+      const modeLabel = (settings.review_mode && settings.review_mode.id) || settings.review_mode || 'standard_review';
+      _wbSeenEdgeEventKeys = new Set();
+      wbSetEdgeProgress(5, 'Starting Gemma edge pass', 'Submitting a background edge-extraction job.');
+      wbRenderEdgeEvents([]);
+      wbLog('net', 'POST /api/process/graph-extract/start',
+        'prompt_id=case_graph_edges | mode=' + modeLabel + ' | returned edge limit=' + limit);
+      const t0 = performance.now();
+      try {
+        let r;
+        let bodyText = '';
+        try {
+          r = await fetch('/api/process/graph-extract/start', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({prompt_id: 'case_graph_edges', limit: limit})
+          });
+          bodyText = await r.text();
+        } catch (netErr) {
+          throw new Error('Gemma edge start network error: ' + String(netErr).slice(0, 120));
+        }
+        let start = null;
+        try { start = JSON.parse(bodyText); } catch (_) { start = null; }
+        const dt = Math.round(performance.now() - t0);
+        if (!r.ok || !start || !start.job_id) {
+          const snippet = (bodyText || '').slice(0, 240);
+          wbLog('err', 'Gemma edge pass start failed HTTP ' + r.status + ' (' + dt + 'ms)', snippet);
+          // Throw so the catch block below resets the progress box,
+          // flips the gemma-mark to unavailable, and shows a visible
+          // error instead of leaving "Starting..." on screen.
+          throw new Error('Gemma edge start failed: HTTP ' + r.status + (snippet ? ' | ' + snippet.slice(0, 160) : ''));
+        }
+        wbLog('ok', 'Gemma edge job accepted (' + dt + 'ms)', 'job_id=' + start.job_id + ' | limit=' + limit);
+        // Job confirmed; now the marker can honestly show is-active.
+        if (edgeMark) {
+          edgeMark.className = 'dc-gemma-mark is-active';
+          edgeMark.textContent = 'Gemma active';
+        }
+        const out = await wbPollGemmaEdgeJob(start.job_id, t0);
+        wbBundle.intelligence = wbBundle.intelligence || {};
+        wbBundle.intelligence.gemma_edge_pass = out;
+        wbRenderTypedEdges(wbBundle.intelligence);
+        const totalDt = Math.round(performance.now() - t0);
+        const outStatus = String(out.status || 'unknown');
+        const noModel = outStatus === 'deterministic_no_model';
+        wbSetEdgeProgress(
+          100,
+          noModel ? 'Gemma edge pass not run: no model loaded' : 'Gemma edge pass complete',
+          'status=' + outStatus + ' | model_edges=' + ((out.model_edges || []).length || 0),
+          noModel ? 'Load a Gemma 4 text model before running this pass if you want model-proposed graph edges.' : undefined
+        );
+        wbLog(noModel ? 'warn' : 'ok', (noModel ? 'Gemma edge pass skipped model call' : 'Gemma edge pass complete') + ' (' + totalDt + 'ms)',
+          'status=' + (out.status || 'unknown') + ' | model_edges=' + ((out.model_edges || []).length || 0) +
+          ' | rag_candidates=' + ((out.rag_candidates || []).length || 0));
+        if (edgeMark) {
+          if (noModel) {
+            edgeMark.className = 'dc-gemma-mark is-unavailable';
+            edgeMark.textContent = 'Gemma unavailable';
+          } else {
+            edgeMark.className = 'dc-gemma-mark is-done';
+            edgeMark.textContent = 'Gemma done';
+          }
+        }
+      } catch (e) {
+        wbSetEdgeProgress(100, 'Gemma edge pass failed', String(e).slice(0, 200));
+        wbLog('err', 'Gemma edge pass failed', String(e).slice(0, 240));
+        if (edgeMark) {
+          edgeMark.className = 'dc-gemma-mark is-unavailable';
+          edgeMark.textContent = 'Gemma failed';
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Run local Gemma edge pass'; }
+        if (cancelBtn) cancelBtn.hidden = true;
+        _wbEdgeAbort = false;
+      }
+    }
+    function wbRenderJourney(intel) {
+      const host = document.getElementById('wb-journey');
+      const points = intel.journey_points || [];
+      if (!points.length) {
+        host.innerHTML = '<div class="wb-muted">No journey-stage evidence detected.</div>';
+        return;
+      }
+      const groups = {};
+      points.forEach(p => {
+        const stage = p.stage || 'other_evidence';
+        if (!groups[stage]) groups[stage] = [];
+        groups[stage].push(p);
+      });
+      const stageOrder = [
+        'recruitment',
+        'payment_and_debt',
+        'contracting',
+        'documents_and_identity',
+        'travel',
+        'arrival_and_placement',
+        'employment_control',
+        'complaint_and_escalation',
+        'other_evidence',
+      ];
+      host.innerHTML = stageOrder.filter(s => groups[s]).map(stage => {
+        const rows = groups[stage].slice(0, 8);
+        const critical = rows.filter(p => p.is_critical).length;
+        const body = rows.map(p => {
+          const payments = (p.payments || []).slice(0, 3).map(x => wbPill(x.amount || '')).join('');
+          const signals = (p.risk_signals || []).slice(0, 4).map(wbPill).join('');
+          return '<div style="border-top:1px solid #EFEDE4; padding:8px 0;">' +
+            '<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
+            '<b>' + wbEsc(p.case_id || 'UNKNOWN') + '</b>' +
+            '<span class="wb-muted"><code>' + wbEsc(p.row_id || '') + '</code></span></div>' +
+            '<div class="wb-muted" style="margin-top:3px;">' + wbEsc(p.summary || '') + '</div>' +
+            (payments ? '<div class="wb-chip-list"><span class="wb-muted">payments</span>' + payments + '</div>' : '') +
+            (signals ? '<div class="wb-chip-list"><span class="wb-muted">signals</span>' + signals + '</div>' : '') +
+            '</div>';
+        }).join('');
+        return '<section style="margin-bottom:12px; border:1px solid #EFEDE4; border-radius:8px; padding:10px 12px; background:#FAF9F4;">' +
+          '<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
+          '<h3 style="font-size:13px; margin:0;">' + wbEsc(stage.replace(/_/g, ' ')) + '</h3>' +
+          '<span class="wb-pill">' + rows.length + ' points, ' + critical + ' critical</span>' +
+          '</div>' + body + '</section>';
+      }).join('');
+    }
+    function wbDownloadBundle() {
+      if (!wbBundle) return;
+      if (!wbIntelligenceConfirmed) {
+        wbSetWorkflow(2);
+        document.getElementById('wb-review-status').textContent =
+          'Confirm extracted intelligence before downloading the processed bundle.';
+        wbLog('warn', 'Download blocked until review confirmation', 'Confirm Step 3 first.');
+        return;
+      }
+      wbAttachReviewMetadata();
+      wbSetWorkflow(4);
+      const blob = new Blob([JSON.stringify(wbBundle, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = wbBundle.run_id + '_bundle.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      wbLog('info', 'Downloaded bundle JSON', wbBundle.run_id + '_bundle.json');
+    }
+    function wbRequireConfirmedNavigation(event, target) {
+      if (wbIntelligenceConfirmed) return true;
+      if (event) event.preventDefault();
+      wbSetWorkflow(2);
+      document.getElementById('wb-review-status').textContent =
+        'Confirm extracted intelligence before moving to ' + target + '.';
+      wbLog('warn', 'Navigation blocked until review confirmation', target);
+      return false;
+    }
+    const dz = document.getElementById('wb-dropzone');
+    if (dz) {
+      ['dragenter', 'dragover'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.style.background = '#F1EFE7'; }));
+      ['dragleave', 'drop'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.style.background = '#FFF'; }));
+      dz.addEventListener('drop', ev => {
+        const f = (ev.dataTransfer && ev.dataTransfer.files || [])[0];
+        if (f) { wbFile = f; wbHandle({ target: { files: [f] } }); }
+      });
+    }
+  </script>
+</body>
+</html>

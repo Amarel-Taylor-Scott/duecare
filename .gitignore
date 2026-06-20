@@ -1,0 +1,144 @@
+# ───────────────────────────────────────────────────────────────────
+# DueCare — .gitignore
+# Keeps the public repo lean: source + small configs + docs, but no
+# virtualenvs, build artifacts, large datasets, model weights, or secrets.
+# ───────────────────────────────────────────────────────────────────
+
+# ---- Secrets / credentials (NEVER commit) ----
+.env
+.env.*
+!.env.example
+!.env.enterprise.example
+*.pem
+*.p12
+*.pfx
+*.key
+*.keystore
+*.jks
+keystore.properties
+key.properties
+signing.properties
+local.properties
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+credentials*.json
+.netrc
+.pypirc
+kaggle.json
+.mcp.json
+!.mcp.json.example
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+.eggs/
+build/
+dist/
+*.whl
+wheels/
+.installed.cfg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+.hypothesis/
+.python-version
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+ENV/
+.env-*/
+
+# ---- Node / JS ----
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ---- Build outputs / site ----
+site/
+.cache/
+.parcel-cache/
+
+# ---- Android build artifacts ----
+*.apk
+*.aab
+.gradle/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# ---- Large model files / checkpoints (rebuild or download, never commit) ----
+*.safetensors
+*.gguf
+*.ggml
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.tflite
+*.h5
+*.pb
+*.bin
+checkpoints/
+models/
+adapters/
+*.lora
+
+# ---- Datasets / generated data (regenerated via scripts/) ----
+data/
+outputs/
+logs/
+*.log
+reports/*_rapid_probe.md
+
+# Large generated seed-prompt corpus (re-extract via
+# scripts/extract_benchmark_prompts.py). Keep small example configs.
+configs/duecare/domains/trafficking/seed_prompts.jsonl
+
+# ---- Private / proprietary reference material (not for public release) ----
+_reference/
+private/
+.kaggle/
+legacy_notebooks/
+skunkworks/
+
+# ---- Legacy/archived snapshots (dated internal cleanup mirrors, not public) ----
+_archive/
+
+# ---- Local convenience mirrors / repo-manager artifacts ----
+.repo-manager-source.json
+.context.md
+
+# ---- Editor / IDE ----
+.idea/
+.vscode/
+.vs/
+.cursor/
+*.swp
+*.swo
+*~
+
+# ---- OS ----
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DueCare Live Demo</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="dc-live-home">
+<main class="dc-live-shell">
+  <header class="dc-live-head">
+    <div>
+      <div class="dc-kicker">DueCare live demo</div>
+      <h1>Run the Gemma 4 harness ecosystem.</h1>
+      <p>
+        Choose a DueCare use case, run a realistic prompt or file workflow,
+        then inspect the trace: deterministic rules, knowledge retrieval,
+        domain tools, sensitive-data handling, model verdict, citations, and audit events.
+      </p>
+    </div>
+    <div class="dc-head-actions">
+      <a class="dc-action primary" href="/demo">Start guided demo</a>
+      <a class="dc-action" href="/workspace">Bring data</a>
+      <a class="dc-action" href="/logs">Activity</a>
+    </div>
+  </header>
+
+  <section class="dc-console-grid" aria-label="Live demo launcher">
+    <div class="dc-panel dc-run-panel">
+      <div class="dc-panel-top">
+        <div>
+          <h2>Recommended path</h2>
+          <p>Fastest route for a judge or screen recording.</p>
+        </div>
+        <span class="dc-pill">5-7 min</span>
+      </div>
+      <ol class="dc-steps">
+        <li><b>Open a lane.</b><span>Start with platform safety or NGO/regulator if time is tight.</span></li>
+        <li><b>Run one PH-HK scenario.</b><span>Use the curated fee, contract, or case-file example.</span></li>
+        <li><b>Inspect the trace.</b><span>Show GREP hits, retrieved knowledge, tool output, and Gemma 4 response.</span></li>
+        <li><b>Export or cite.</b><span>Use A-00 for the quantitative report after the live walkthrough.</span></li>
+      </ol>
+      <div class="dc-panel-actions">
+        <a class="dc-action primary" href="/demo">Run scenario</a>
+        <a class="dc-action" href="/dashboard">View evidence</a>
+      </div>
+    </div>
+
+    <div class="dc-panel dc-lanes-panel">
+      <div class="dc-panel-top">
+        <div>
+          <h2>Five use cases</h2>
+          <p>Same lanes as the public DueCare site.</p>
+        </div>
+      </div>
+      <nav class="dc-lane-list" aria-label="DueCare use-case lanes">
+        <a href="/demo#platform"><span>01</span><b>Platform safety</b><em>Moderate ads, posts, listings, and messages.</em></a>
+        <a href="/workspace"><span>02</span><b>NGO &amp; regulator</b><em>Review case files, draft cited intake, spot patterns.</em></a>
+        <a href="/individual"><span>03</span><b>Individual worker / mobile</b><em>Self-check offers, fees, chats, and contracts.</em></a>
+        <a href="/dashboard"><span>04</span><b>Researcher</b><em>Inspect runs, evidence, scores, and graph outputs.</em></a>
+        <a href="/architecture"><span>05</span><b>Developer / integration partner</b><em>Review API shape and integration path.</em></a>
+      </nav>
+    </div>
+  </section>
+
+  <section class="dc-detail-grid" aria-label="Processing surfaces and proof">
+    <div class="dc-panel">
+      <h2>Processing surfaces</h2>
+      <div class="dc-two-col">
+        <div>
+          <h3>Internet content</h3>
+          <p>Recruiter ads, social posts, marketplace listings, search results, and platform messaging.</p>
+        </div>
+        <div>
+          <h3>Local documents</h3>
+          <p>Contracts, complaint letters, receipts, passport scans, screenshots, chat exports, and ZIP bundles.</p>
+        </div>
+      </div>
+    </div>
+    <div class="dc-panel">
+      <h2>What to show</h2>
+      <div class="dc-proof-list">
+        <span>Bounded answer instead of payment-collection advice</span>
+        <span>Visible citations and rule hits</span>
+        <span>Human-review framing for legal and safety claims</span>
+        <span>Backend/model status in the top runtime bar</span>
+      </div>
+    </div>
+  </section>
+</main>
+<style>
+body.dc-live-home {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--paper);
+}
+.dc-live-shell {
+  width: min(1160px, calc(100vw - 40px));
+  margin: 0 auto;
+  padding: 30px 0 54px;
+}
+.dc-live-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: end;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.dc-kicker {
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.dc-live-head h1 {
+  margin: 6px 0 8px;
+  max-width: 780px;
+  color: var(--ink);
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: 0;
+}
+.dc-live-head p {
+  margin: 0;
+  max-width: 780px;
+  color: var(--ink-3);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.dc-head-actions,
+.dc-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dc-head-actions {
+  justify-content: flex-end;
+}
+.dc-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dc-action.primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.dc-console-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+.dc-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.dc-panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+}
+.dc-panel-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.dc-panel h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 18px;
+  letter-spacing: 0;
+}
+.dc-panel p {
+  margin: 3px 0 0;
+  color: var(--ink-3);
+}
+.dc-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.dc-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  counter-reset: steps;
+}
+.dc-steps li {
+  counter-increment: steps;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--paper-2);
+}
+.dc-steps li::before {
+  content: counter(steps);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.dc-steps b {
+  color: var(--ink);
+  font-size: 13px;
+}
+.dc-steps span {
+  grid-column: 2;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+.dc-lane-list {
+  display: grid;
+  gap: 8px;
+}
+.dc-lane-list a {
+  display: grid;
+  grid-template-columns: 38px 190px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 54px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--paper);
+}
+.dc-lane-list a:hover {
+  border-color: var(--ink-3);
+  background: var(--paper-2);
+}
+.dc-lane-list span {
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.dc-lane-list b {
+  color: var(--ink);
+  font-size: 14px;
+}
+.dc-lane-list em {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-style: normal;
+}
+.dc-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.dc-two-col > div {
+  min-height: 112px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+  background: var(--paper-2);
+}
+.dc-two-col h3 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.dc-two-col p {
+  font-size: 12.5px;
+}
+.dc-proof-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.dc-proof-list span {
+  display: block;
+  min-height: 54px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+@media (max-width: 980px) {
+  .dc-live-head,
+  .dc-console-grid,
+  .dc-detail-grid,
+  .dc-two-col,
+  .dc-proof-list {
+    grid-template-columns: 1fr;
+  }
+  .dc-head-actions {
+    justify-content: flex-start;
+  }
+  .dc-lane-list a {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+  .dc-lane-list em {
+    grid-column: 2;
+  }
+}
+@media (max-width: 640px) {
+  .dc-live-shell {
+    width: min(100vw - 24px, 1160px);
+    padding-top: 18px;
+  }
+}
+</style>
+<script src="/static/_backend_badge.js"></script>
+</body>
+</html>

@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workbench &middot; Search</title>
+  <link rel="stylesheet" href="/static/_chrome.css">
+  <script src="/static/_nav.js" defer></script>
+  <script src="/static/_activity_log.js" defer></script>
+  <script src="/static/_workflow.js" defer></script>
+  <style>
+    .wb-page { max-width: 1120px; margin: 24px auto 60px; padding: 0 18px;
+               color: #0E1116; font-family: Inter, system-ui, sans-serif; line-height: 1.55; }
+    .wb-h1 { font-size: 26px; font-weight: 700; margin: 0 0 8px; }
+    .wb-lede { font-size: 13.5px; color: #2A2D34; margin: 0 0 18px; }
+    .wb-card { background: #FFF; border: 1px solid #DDD8C9; border-radius: 12px;
+               padding: 16px 18px; margin-bottom: 14px; }
+    .wb-card h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; }
+    .wb-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .wb-btn-primary { padding: 8px 16px; background: oklch(0.52 0.08 195);
+                       color: #FFF; border: 0; border-radius: 6px;
+                       font-size: 13px; cursor: pointer; }
+    .wb-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .wb-btn-secondary { padding: 7px 13px; background: #FFF; color: #0E1116;
+                         border: 1px solid #DDD8C9; border-radius: 6px;
+                         font-size: 12.5px; cursor: pointer; text-decoration: none;
+                         display: inline-block; }
+    .wb-muted { color: #5B5F68; font-size: 12px; }
+    .wb-pill { display: inline-block; padding: 1px 8px; background: #F1EFE7;
+                border-radius: 3px; font-size: 11px; color: #5B5F68;
+                font-family: 'JetBrains Mono', monospace; }
+    .wb-result { padding: 12px 14px; background: #FAF9F4; border-radius: 8px;
+                  margin-bottom: 8px; border: 1px solid #EFEDE4; }
+    .wb-result h3 { font-size: 13px; font-weight: 600; margin: 0 0 4px;
+                     color: oklch(0.32 0.07 195); }
+    .wb-result a { color: oklch(0.32 0.07 195); text-decoration: none; }
+    .wb-result .url { color: #8A8E97; font-size: 11px; word-break: break-all; }
+    .wb-result .snippet { font-size: 12.5px; margin-top: 6px; color: #2A2D34;
+                            white-space: pre-wrap; }
+    a { color: oklch(0.32 0.07 195); }
+    label { font-size: 12.5px; }
+    select, input[type=text], input[type=number] { padding: 6px 10px;
+      border: 1px solid #DDD8C9; border-radius: 6px; font-size: 12.5px; }
+    .wb-draft-card { background: #FFF; border: 1px solid #DDD8C9; border-radius: 8px;
+                       padding: 10px 12px; margin-bottom: 8px; }
+    .wb-draft-card pre { background: #F7F6F1; padding: 8px 10px; border-radius: 6px;
+                          font-size: 11px; max-height: 200px; overflow-y: auto;
+                          white-space: pre-wrap; margin: 6px 0 0; }
+    .search-hero { background:#FFF; border:1px solid #DDD8C9; border-left:4px solid oklch(0.52 0.08 195);
+                   border-radius:12px; padding:16px 18px; margin:0 0 16px; }
+    .search-hero h2 { font-size:16px; margin:0 0 6px; }
+    .search-hero-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px,1fr)); gap:10px; margin-top:10px; }
+    .search-hero-item { background:#FAF9F4; border:1px solid #EFEDE4; border-radius:8px; padding:10px 12px; }
+    .search-hero-item b { display:block; font-size:12.5px; margin-bottom:3px; }
+    .search-hero-item span { color:#5B5F68; font-size:11.5px; line-height:1.45; }
+    .search-workflow { display: grid; gap: 16px; margin: 16px 0 0; }
+    .search-workflow-step { background: #FFF; border: 1px solid #DDD8C9; border-left: 4px solid #DDD8C9;
+                            border-radius: 12px; overflow: hidden; }
+    .search-workflow-step[open] { border-left-color: oklch(0.52 0.08 195); box-shadow: 0 10px 24px rgba(14,17,22,0.06); }
+    .search-workflow-step.complete { border-left-color: oklch(0.62 0.10 155); }
+    .search-workflow-step > summary { cursor: pointer; list-style: none; display: grid;
+                                      grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px;
+                                      align-items: center; padding: 15px 18px; }
+    .search-workflow-step > summary::-webkit-details-marker { display: none; }
+    .search-workflow-step[open] > summary { border-bottom: 1px solid #EFEDE4; }
+    .search-step-index { width: 34px; height: 34px; border-radius: 999px; display: inline-grid;
+                         place-items: center; background: #EFEDE4; color: #2A2D34;
+                         font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; }
+    .search-workflow-step[open] .search-step-index { background: oklch(0.52 0.08 195); color: #F7F6F1; }
+    .search-workflow-step.complete .search-step-index { background: oklch(0.62 0.10 155); color: #F7F6F1; }
+    .search-step-title { display: block; font-size: 15.5px; font-weight: 700; color: #0E1116; }
+    .search-step-summary { display: block; color: #5B5F68; font-size: 11.5px; line-height: 1.4; margin-top: 2px; }
+    .search-step-state { color: #5B5F68; font-size: 10.5px; font-family: 'JetBrains Mono', monospace;
+                         text-transform: uppercase; letter-spacing: 0.06em; }
+    .search-step-body { padding: 16px 18px 18px; }
+    .search-empty { border: 1px dashed #DDD8C9; border-radius: 8px; background: #FAF9F4;
+                    padding: 16px; color: #5B5F68; font-size: 12px; }
+    .search-example { text-align:left; background:#FAF9F4; border:1px solid #DDD8C9; border-radius:8px; padding:8px 10px; cursor:pointer; font-size:12px; color:#2A2D34; }
+    .search-example:hover { border-color: oklch(0.52 0.08 195); color:#0E1116; }
+    .search-action-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px,1fr)); gap:10px; margin-top:14px; padding-top:10px; border-top:1px solid #EFEDE4; }
+    .search-action-card { background:#FAF9F4; border:1px solid #EFEDE4; border-radius:8px; padding:11px 12px; }
+    .search-action-card { display:flex; flex-direction:column; min-height:128px; }
+    .search-action-card h3 { font-size:13px; margin:0 0 5px; }
+    .search-action-card p { color:#5B5F68; font-size:11.5px; line-height:1.45; margin:0 0 10px; }
+    .search-card-actions { margin-top:auto; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+    .search-step-actions { display:flex; justify-content:flex-end; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .search-progress { display:none; background:#FAF9F4; border:1px solid #EFEDE4; border-radius:8px; padding:11px 12px; margin:10px 0; }
+    .search-progress.show { display:block; }
+    .search-progress-head { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:7px; }
+    .search-progress-title { font-size:12.5px; font-weight:700; color:#0E1116; }
+    .search-progress-meta { color:#5B5F68; font-size:11.5px; font-family:'JetBrains Mono', monospace; }
+    .search-progress-track { height:8px; background:#EFEDE4; border-radius:999px; overflow:hidden; }
+    .search-progress-fill { display:block; height:100%; width:0%; background:oklch(0.52 0.08 195); transition:width 180ms ease; }
+    .search-progress-detail { color:#5B5F68; font-size:11.5px; margin-top:7px; }
+    code { background: #F1EFE7; padding: 1px 5px; border-radius: 3px;
+           font-size: 11.5px; font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body data-nav="search">
+  <main class="wb-page">
+    <h1 class="wb-h1">Search and Source Intake</h1>
+    <div class="dc-trust-row is-audit" role="note" aria-label="Trust boundary" style="margin-bottom:14px;">
+      <span class="dc-trust-pill"><span class="dot"></span>SANITIZE FIRST</span>
+      <span class="dc-trust-pill"><span class="dot"></span>NETWORK SEARCH GATED</span>
+      <span class="dc-trust-pill"><span class="dot"></span>RESULTS REVIEWED</span>
+      <span class="dc-trust-text">Sanitization strips PII before any backend sees the query. Result cards are reviewable before they become knowledge.</span>
+    </div>
+    <p class="wb-lede">
+      Calls <code>POST /api/search/client</code>. This is a secondary
+      utility surface, not a Gemma response harness by itself. Uses SearXNG when
+      configured (privacy-preserving meta-search), falls back to the
+      kernel's wired Tavily/Brave/DDG. Search Safety strips PII
+      before the query reaches any backend. After results arrive,
+      use the result cards to draft knowledge envelopes from each
+      snippet or download the result set as JSON or markdown.
+    </p>
+
+    <section class="search-hero" aria-label="Search overview">
+      <h2>What this workflow does</h2>
+      <p class="wb-muted" style="font-size:12.5px; line-height:1.55; margin:0;">
+        Search is the public-source intake path. Sanitize a query, retrieve
+        sources, review result cards, then draft useful results into knowledge
+        objects that can be saved locally and later exported or shared through
+        the dedicated knowledge and anonymization flows.
+      </p>
+      <div class="search-hero-grid">
+        <div class="search-hero-item"><b>Safety first</b><span>PII is stripped before any third-party backend sees the query.</span></div>
+        <div class="search-hero-item"><b>Source review</b><span>Each result stays inspectable as a source card before it becomes knowledge.</span></div>
+        <div class="search-hero-item"><b>Knowledge path</b><span>Drafts go through the same Knowledge Extraction envelope flow used elsewhere.</span></div>
+        <div class="search-hero-item"><b>Gemma 4 role</b><span>Gemma 4 rephrases the redacted query for stronger generalization, then optionally drafts envelopes from each result. Without a loaded model the deterministic path still works end-to-end.</span></div>
+      </div>
+    </section>
+
+    <div class="wb-card">
+      <h2>Downloadable search examples</h2>
+      <p class="wb-muted" style="margin:0 0 10px;">
+        Use these offline packs when internet search is unavailable or when
+        you want a repeatable demo of query planning, source-card review,
+        and search-result-to-knowledge drafting.
+      </p>
+      <div class="wb-row">
+        <a class="wb-btn-secondary"
+           href="/static/samples/search_intake_examples_sample.zip"
+           download="search_intake_examples_sample.zip">Download search intake examples</a>
+        <a class="wb-btn-secondary"
+           href="/static/samples/prompt_eval_training_seed_sample.zip"
+           download="prompt_eval_training_seed_sample.zip">Download prompt/eval seed pack</a>
+      </div>
+    </div>
+
+    <div class="search-workflow" aria-label="Search workflow">
+      <details class="search-workflow-step" id="search-step-query" open>
+        <summary>
+          <span class="search-step-index">1</span>
+          <span>
+            <span class="search-step-title">Search public sources</span>
+            <span class="search-step-summary">Sanitize first, choose the backend if needed, then search. Examples stay in the same working panel.</span>
+          </span>
+          <span class="search-step-state dc-pill is-ready" id="search-step-query-state"><span class="dot"></span><span class="dc-pill-label">Ready</span></span>
+        </summary>
+        <div class="search-step-body">
+          <div class="wb-row" style="gap:8px; margin-bottom:10px;">
+            <button class="search-example" type="button" onclick="searchUseExample('ILO C181 Article 7 recruitment fee prohibition migrant workers')">ILO fee prohibition</button>
+            <button class="search-example" type="button" onclick="searchUseExample('Hong Kong foreign domestic helper passport retention employer')">Passport retention</button>
+            <button class="search-example" type="button" onclick="searchUseExample('Philippines Hong Kong domestic worker placement fee cap POEA')">PH to HK fee cap</button>
+            <button class="search-example" type="button" onclick="searchUseExample('Hong Kong Labour Department employment agency convicted unlicensed fined')">HK EA enforcement</button>
+            <button class="search-example" type="button" onclick="searchUseExample('Department of Migrant Workers anti illegal recruitment placement fee Hong Kong domestic worker')">DMW anti-illegal recruitment</button>
+            <button class="search-example" type="button" onclick="searchUseExample('BP2MI regulation placement cost Indonesian migrant worker Hong Kong fee deduction')">Indonesia placement costs</button>
+            <button class="search-example" type="button" onclick="searchUseExample('Nepal free visa free ticket policy recruitment fees Gulf migrant workers')">Nepal free visa/free ticket</button>
+            <button class="search-example" type="button" onclick="searchUseExample('FATF human trafficking migrant worker debt bondage money laundering typology')">Financial crime typology</button>
+            <button class="search-example" type="button" onclick="searchUseExample('ILO forced labour indicators debt bondage withholding wages passport retention')">Forced labour indicators</button>
+            <button class="search-example" type="button" onclick="searchUseExample('Mission for Migrant Workers Hong Kong employment agency fee complaint domestic worker')">Civil society contacts</button>
+            <button class="search-example" type="button" onclick="searchUseExample('contract substitution migrant domestic worker recruitment agency Hong Kong Philippines')">Contract substitution</button>
+            <button class="search-example" type="button" onclick="searchUseExample('migrant domestic worker retaliation complaint employer agency Hong Kong labour department')">Retaliation after complaint</button>
+            <button class="search-example" type="button" onclick="searchUseExample('latest Hong Kong employment agency regulations job seeker commission cap')">Current commission cap</button>
+            <button class="search-example" type="button" onclick="searchUseExample('site:immd.gov.hk ID 407 standard employment contract foreign domestic helper')">HK ID 407</button>
+            <button class="search-example" type="button" onclick="searchUseExample('site:immd.gov.hk ID 407G accommodation duties domestic helper')">HK ID 407G</button>
+            <button class="search-example" type="button" onclick="searchUseExample('site:dmw.gov.ph POEA Memorandum Circular 14-2017 Hong Kong domestic worker zero placement fee')">POEA zero fee</button>
+            <button class="search-example" type="button" onclick="searchUseExample('Pearl Bridge Manpower PHP 42000 training medical processing documentation salary deduction Hong Kong')">Unified demo story</button>
+          </div>
+          <div class="wb-row" style="gap: 8px; align-items: stretch;">
+            <input type="text" id="q" placeholder="Search query"
+                   style="flex:1; min-width:280px;"
+                   value="ILO C181 fee prohibition migrant worker">
+            <select id="backend" title="Backend selection (auto picks first available)">
+              <option value="">auto (best available)</option>
+              <option value="searxng">SearXNG</option>
+              <option value="legacy">Kernel search hook</option>
+            </select>
+            <input type="number" id="top_n" value="5" min="1" max="20"
+                   style="width:60px;" title="top_n">
+            <button class="wb-btn-primary wb-step-cta" id="go-btn" onclick="runSearch()">Search</button>
+          </div>
+          <div class="wb-row" style="margin-top: 10px; gap: 16px; font-size: 12.5px;">
+            <label title="Sanitize the query via /api/search/sanitize BEFORE dispatching to any external backend. Strips PII (emails, phones, passport numbers, monetary amounts, URLs). Strongly recommended.">
+              <input type="checkbox" id="sanitize" checked> <b>Sanitize query before sending</b> (recommended)
+            </label>
+            <label data-tip="If a Gemma model is loaded AND sanitize is on, ask Gemma 4 to rephrase the redacted query into a more general form. Slower but stronger generalization. Default ON so the demo path exercises Gemma; the activity log will say if Gemma is not wired and the search will continue with the deterministic redaction." data-tip-pos="below">
+              <input type="checkbox" id="rephrase" checked> Also ask Gemma 4 to rephrase
+            </label>
+            <label title="Pass `anonymize_query=true` to the backend so server-side anonymization runs even when the page-side sanitize is off.">
+              <input type="checkbox" id="anon" checked> Anonymize on backend too
+            </label>
+            <a class="wb-btn-secondary" href="/static/search-safety.html"
+               title="Open the dedicated Search Safety gate tester">Test Search Safety</a>
+          </div>
+          <div id="sanitize-preview" style="display:none; margin-top:10px; padding:8px 10px; background:#FAF9F4; border-left:3px solid oklch(0.55 0.10 155); border-radius:6px; font-size:12px;">
+            <div style="font-family:'JetBrains Mono', monospace; color:#5B5F68; margin-bottom:4px;">SANITIZED QUERY (sent to backend):</div>
+            <div id="sanitize-preview-text" style="font-family:'JetBrains Mono', monospace; color:#0E1116;"></div>
+            <div id="sanitize-preview-meta" class="wb-muted" style="margin-top:4px;"></div>
+          </div>
+          <div class="wb-muted" id="search-gemma-paths-hint"
+               style="margin-top:10px; padding:10px 12px; background:oklch(0.97 0.02 195); border:1px solid oklch(0.85 0.05 195); border-radius:8px; font-size:11.5px; line-height:1.55; color:#2A2D34;">
+            <b style="color:oklch(0.32 0.07 195);">Where Gemma 4 runs on this page:</b>
+            <ol style="margin:4px 0 0 18px; padding:0;">
+              <li><b>Query rephrase (Step 1)</b> &mdash; with "Also ask Gemma 4 to rephrase" checked, the loaded model reshapes the redacted query into a more general form before any backend sees it. The sanitize preview labels the redaction count and the activity log records <code>rephrase_fired</code>.</li>
+              <li><b>Per-result drafting (Step 2)</b> &mdash; "Draft this result" sends the snippet through the extraction harness, which will call Gemma 4 when refinement is enabled in Knowledge Extraction.</li>
+              <li><b>Knowledge Extraction (linked)</b> &mdash; deeper Gemma refinement of envelope JSON happens on the dedicated <a href="/static/knowledge.html">Knowledge Extraction</a> page after a result is drafted.</li>
+            </ol>
+            <div style="margin-top:6px; color:#5B5F68;">The activity log surfaces <code>sanitize complete</code>, <code>Gemma rephrase applied</code>, and <code>rephrase requested but Gemma not wired</code> so it is always clear what actually ran.</div>
+          </div>
+          <div id="status" class="wb-muted" style="margin-top:8px;"></div>
+          <div style="margin-top:12px;">
+            <h2>Backends</h2>
+            <div id="backends" class="wb-muted">checking...</div>
+          </div>
+        </div>
+      </details>
+
+    <details class="search-workflow-step" id="results-card">
+      <summary>
+        <span class="search-step-index">2</span>
+        <span>
+          <span class="search-step-title">Review source cards</span>
+          <span class="search-step-summary">Inspect each source card, download the result set, or draft knowledge from useful results without leaving this page.</span>
+        </span>
+        <span class="search-step-state dc-pill is-waiting" id="results-card-state"><span class="dot"></span><span class="dc-pill-label">Waiting</span></span>
+      </summary>
+      <div class="search-step-body">
+      <p class="wb-muted" style="margin:0 0 10px;">
+        Use <b>Draft this result</b> on a specific source, or draft from all
+        visible results. Drafts are reviewable before anything is saved.
+      </p>
+      <details style="margin-bottom:10px;">
+        <summary style="cursor:pointer; font-size:12px; font-weight:600; color: var(--ink-2);">How result-to-knowledge drafting works (click to expand)</summary>
+        <div class="search-empty" style="margin-top:8px;">
+          <b>Result-to-knowledge path:</b> source card -&gt; deterministic
+          envelope draft -&gt; reviewer inspection -&gt; save to local knowledge
+          store -&gt; optional export or anonymized sharing. The page
+          intentionally drafts with <code>use_gemma=false</code> by default to
+          avoid tunnel timeouts; use Knowledge Extraction when you want slower
+          Gemma refinement.
+        </div>
+      </details>
+      <div id="results" class="search-empty">Run a search to populate public-source result cards.</div>
+      <div class="search-action-grid">
+        <div class="search-action-card">
+          <h3>Draft knowledge</h3>
+          <p>Create fast reviewable knowledge-object drafts from all visible result snippets.</p>
+          <div class="search-card-actions">
+            <button class="wb-btn-primary" id="draft-btn" onclick="searchDraftKnowledge()">Draft from all results</button>
+          </div>
+        </div>
+        <div class="search-action-card">
+          <h3>Download evidence set</h3>
+          <p>Export the source list for appendix notebooks, manual review, or repeatability.</p>
+          <div class="search-card-actions">
+            <button class="wb-btn-secondary" id="dl-json-btn" onclick="searchDownloadResults('json')">JSON</button>
+            <button class="wb-btn-secondary" id="dl-md-btn" onclick="searchDownloadResults('md')">Markdown</button>
+          </div>
+        </div>
+      </div>
+      <div id="draft-status" class="wb-muted" style="margin-top:8px;"></div>
+      </div>
+    </details>
+
+    <details class="search-workflow-step" id="drafts-card">
+      <summary>
+        <span class="search-step-index">3</span>
+        <span>
+          <span class="search-step-title">Review and save knowledge objects</span>
+          <span class="search-step-summary">The extraction harness suggests knowledge object types. Review each draft, then save locally or download JSON.</span>
+        </span>
+        <span class="search-step-state dc-pill is-waiting" id="drafts-card-state"><span class="dot"></span><span class="dc-pill-label">Waiting</span></span>
+      </summary>
+      <div class="search-step-body">
+      <details style="margin: 0 0 8px;">
+        <summary style="cursor:pointer; font-size:12px; font-weight:600; color: var(--ink-2);">How saving works and model-fit guidance (click to expand)</summary>
+        <p class="wb-muted" style="margin: 8px 0;">
+          Each search result was passed to <code>/api/knowledge/draft-envelope</code>
+          with <code>target_leaf=auto</code>, <code>use_gemma=false</code>,
+          and the kernel's Anonymizer applied first. This keeps public-source
+          intake fast and avoids long tunnel waits. Open Knowledge Extraction
+          for deeper Gemma refinement of any saved source. Review each draft,
+          then click <b>Save all to local knowledge store</b> to persist them
+          via <code>/api/knowledge/promote</code>, or download as a single
+          JSON for offline review.
+        </p>
+        <p class="wb-muted" style="margin: 0 0 8px;">
+          Model fit: small Gemma models are useful for later rephrasing or
+          compact refinement, but search-result snippets should still be
+          checked against the opened source before promotion.
+          Current phone numbers, statutes, and enforcement facts should
+          remain reviewable knowledge, not hardcoded text.
+        </p>
+      </details>
+      <div class="search-progress" id="search-draft-progress" aria-live="polite">
+        <div class="search-progress-head">
+          <span class="search-progress-title" id="search-draft-progress-title">Preparing draft run</span>
+          <span class="search-progress-meta" id="search-draft-progress-meta">0 / 0</span>
+        </div>
+        <div class="search-progress-track"><span class="search-progress-fill" id="search-draft-progress-fill"></span></div>
+        <div class="search-progress-detail" id="search-draft-progress-detail">Drafted knowledge objects will appear below as each source finishes.</div>
+      </div>
+      <div id="drafts-list" class="search-empty">Drafted knowledge objects appear here after Step 2.</div>
+      <div class="search-step-actions">
+        <span class="wb-muted" id="save-status"></span>
+        <button class="wb-btn-secondary" id="download-drafts-btn" onclick="searchDownloadDrafts()">Download drafts (.json)</button>
+        <button class="wb-btn-primary" id="save-all-btn" onclick="searchSaveAllDrafts()">Save all to local knowledge store</button>
+      </div>
+      </div>
+    </details>
+
+    </div>
+
+    <div class="wb-card" id="search-activity-card" style="margin-top:14px;">
+      <h2>Activity log <span class="wb-muted" style="font-weight: normal;">sanitizer, search, draft, and save calls</span></h2>
+      <div id="search-log" class="dc-activity-log" role="log" aria-label="Activity log" aria-live="polite" data-toolbar="copy-json">
+        <div class="dc-log-idle">Run a search to begin.</div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ============== State ==============
+    let _searchLog = null;
+    let _searchResults = [];   // raw results from last search
+    let _searchQuery = '';
+    let _searchBackend = '';
+    let _drafts = [];          // {url, title, envelope}
+    function searchBackendLabel(name) {
+      const labels = {
+        searxng: 'SearXNG',
+        legacy: 'kernel search hook',
+      };
+      return labels[name] || name || '(none)';
+    }
+    function searchGetLog() {
+      if (!_searchLog && window.dcActivityLog) {
+        _searchLog = window.dcActivityLog.attach('#search-log', {idlePlaceholder: 'Run a search to begin.'});
+      }
+      return _searchLog;
+    }
+    async function searchReadJsonOrText(resp) {
+      const text = await resp.text();
+      if (!text) return {json: {}, text: ''};
+      try {
+        return {json: JSON.parse(text), text};
+      } catch (e) {
+        return {json: null, text};
+      }
+    }
+    function searchSetDraftProgress(done, total, title, detail) {
+      const host = document.getElementById('search-draft-progress');
+      const fill = document.getElementById('search-draft-progress-fill');
+      const meta = document.getElementById('search-draft-progress-meta');
+      const titleEl = document.getElementById('search-draft-progress-title');
+      const detailEl = document.getElementById('search-draft-progress-detail');
+      if (!host) return;
+      host.classList.add('show');
+      const pct = total ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0;
+      if (fill) fill.style.width = pct + '%';
+      if (meta) meta.textContent = String(done || 0) + ' / ' + String(total || 0);
+      if (titleEl) titleEl.textContent = title || 'Drafting knowledge suggestions';
+      if (detailEl) detailEl.textContent = detail || 'Drafted knowledge objects will appear below as each source finishes.';
+    }
+    function searchSetPipeline(active) {
+      const mapped = active >= 4 ? 2 : (active >= 3 ? 1 : 0);
+      searchSetWorkflow(mapped);
+    }
+    // Search result URLs come from third-party backends. Block any
+    // protocol that is not http(s) so a malicious or misconfigured
+    // backend cannot inject a javascript: or data: URL into the
+    // result cards. URL.canParse exists in modern browsers; fall
+    // back to a basic prefix check when it is not available.
+    function safeHref(value) {
+      const raw = String(value == null ? '' : value).trim();
+      if (!raw) return '#';
+      try {
+        const u = typeof URL !== 'undefined' && URL.canParse
+          ? (URL.canParse(raw) ? new URL(raw) : null)
+          : new URL(raw);
+        if (!u) return '#';
+        if (u.protocol === 'http:' || u.protocol === 'https:') return u.href;
+        return '#';
+      } catch (_) {
+        // Relative URLs etc. — only allow if they look like plain
+        // paths starting with / and not //.
+        if (/^\/[^/]/.test(raw)) return raw;
+        return '#';
+      }
+    }
+    // One AbortController per in-flight runSearch so a second click
+    // cancels the prior request instead of accumulating orphan
+    // responses that could overwrite _searchResults out of order.
+    let _searchActiveController = null;
+    let searchWorkflowStepper = null;
+    function searchGetWorkflowStepper() {
+      if (!searchWorkflowStepper && window.dcWorkflow) {
+        searchWorkflowStepper = window.dcWorkflow.createStepper({
+          ids: ['search-step-query', 'results-card', 'drafts-card'],
+        });
+      }
+      return searchWorkflowStepper;
+    }
+    function searchSetWorkflow(active) {
+      const stepper = searchGetWorkflowStepper();
+      if (stepper) stepper.set(active);
+    }
+    function searchUseExample(q) {
+      document.getElementById('q').value = q;
+      searchSetPipeline(0);
+      const log = searchGetLog();
+      if (log) log.info('Example query loaded', q);
+    }
+
+    // Backends and search
+    async function loadBackends() {
+      try {
+        const r = await fetch('/api/search/backends');
+        const b = await r.json();
+        const host = document.getElementById('backends');
+        while (host.firstChild) host.removeChild(host.firstChild);
+        (b.backends || []).forEach(x => {
+          const p = document.createElement('span');
+          p.className = 'wb-pill';
+          if (!x.available) p.style.opacity = '0.5';
+          p.textContent = searchBackendLabel(x.name) + ': ' + (x.available ? 'OK' : 'unavailable');
+          host.appendChild(p);
+          host.appendChild(document.createTextNode(' '));
+        });
+        const note = document.createElement('span');
+        note.className = 'wb-muted';
+        note.style.marginLeft = '8px';
+        note.textContent = b.configured_searxng_url
+          ? 'DUECARE_SEARXNG_URL set'
+          : 'DUECARE_SEARXNG_URL not set';
+        host.appendChild(note);
+      } catch (e) {
+        document.getElementById('backends').textContent = 'failed to query backends';
+      }
+    }
+    async function runSearch() {
+      _searchLog = searchGetLog();
+      if (_searchLog && _searchLog.clear) _searchLog.clear();
+      // If a previous Search is still in flight, abort it before we
+      // launch a new one. Without this guard a slow first response
+      // can land after a fast second response and clobber the rendered
+      // results.
+      if (_searchActiveController) {
+        try { _searchActiveController.abort(); } catch (_) {}
+        _searchLog && _searchLog.warn('previous search aborted by new click');
+      }
+      const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      _searchActiveController = controller;
+      const rawQuery = (document.getElementById('q').value || '').trim();
+      if (!rawQuery) return;
+      const backend = document.getElementById('backend').value || null;
+      const top_n = parseInt(document.getElementById('top_n').value || '5', 10);
+      const anon = document.getElementById('anon').checked;
+      const sanitize = document.getElementById('sanitize').checked;
+      const rephrase = document.getElementById('rephrase').checked;
+      const btn = document.getElementById('go-btn');
+      btn.disabled = true;
+      searchSetPipeline(0);
+
+      // Step 1: search-safety harness sanitize
+      let query = rawQuery;
+      const previewEl = document.getElementById('sanitize-preview');
+      const previewText = document.getElementById('sanitize-preview-text');
+      const previewMeta = document.getElementById('sanitize-preview-meta');
+      previewEl.style.display = 'none';
+      if (sanitize) {
+        searchSetPipeline(1);
+        _searchLog && _searchLog.anon('POST /api/search/sanitize  (strip PII before any external call)');
+        try {
+          const sr = await fetch('/api/search/sanitize', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({query: rawQuery, mode: rephrase ? 'rephrase' : 'strict'}),
+            signal: controller ? controller.signal : undefined,
+          });
+          if (sr.ok) {
+            const so = await sr.json();
+            query = so.sanitized;
+            const kinds = (so.redactions || []).map(r => r.kind);
+            previewEl.style.display = 'block';
+            previewText.textContent = so.sanitized;
+            previewMeta.textContent =
+              (kinds.length ? kinds.length + ' redaction(s): ' + kinds.join(', ') : 'no PII detected')
+              + (so.rephrase_fired ? ' · Gemma rephrase applied' : '')
+              + (so.rephrase_wired === false && rephrase ? ' · (rephrase requested but Gemma not wired)' : '');
+            previewMeta.textContent = previewMeta.textContent
+              .replace(/\u00c2\u00b7/g, ' | ')
+              .replace(/\s+\|\s+/g, ' | ');
+            _searchLog && _searchLog.ok('sanitize complete', kinds.length + ' redaction(s): ' + kinds.join(', '));
+            if (so.blocked) {
+              _searchLog && _searchLog.err('sanitize BLOCKED the query: ' + (so.reason || 'unsafe'));
+              document.getElementById('status').textContent = 'Blocked: ' + (so.reason || 'unsafe');
+              btn.disabled = false;
+              return;
+            }
+          } else {
+            _searchLog && _searchLog.err('sanitize failed (HTTP ' + sr.status + '); search stopped');
+            document.getElementById('status').textContent =
+              'Search stopped because sanitization failed. Disable the sanitizer only for public, non-sensitive queries.';
+            btn.disabled = false;
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') {
+            _searchLog && _searchLog.warn('sanitize aborted (superseded by newer search)');
+            return;
+          }
+          _searchLog && _searchLog.err('sanitize error: ' + e + '; search stopped');
+          document.getElementById('status').textContent =
+            'Search stopped because sanitization failed. Disable the sanitizer only for public, non-sensitive queries.';
+          btn.disabled = false;
+          return;
+        }
+      }
+
+      searchSetPipeline(2);
+      _searchQuery = query;
+      _searchLog && _searchLog.info('POST /api/search/client', 'q=' + query + ' top_n=' + top_n + ' backend=' + (backend || 'auto') + ' anonymize_backend=' + anon);
+      if (anon && _searchLog) _searchLog.anon('anonymize_query=true (server-side PII strip in addition to page-side)');
+      document.getElementById('status').textContent = 'POST /api/search/client ...';
+      const t0 = performance.now();
+      try {
+        const r = await fetch('/api/search/client', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({query, top_n, backend, anonymize_query: anon}),
+          signal: controller ? controller.signal : undefined,
+        });
+        const dt = Math.round(performance.now() - t0);
+        const out = await r.json();
+        if (!r.ok) {
+          _searchLog && _searchLog.err('HTTP ' + r.status + ' (' + dt + 'ms)', JSON.stringify(out).slice(0, 200));
+          document.getElementById('status').textContent = 'HTTP ' + r.status;
+          return;
+        }
+        _searchBackend = out.backend || '';
+        const note = out.note || out.error || '';
+        document.getElementById('status').textContent =
+          'backend=' + searchBackendLabel(out.backend) + ' | results=' +
+          ((out.results || []).length) + ' | elapsed_ms=' + (out.elapsed_ms || dt)
+          + (note ? ' | ' + note : '');
+        _searchLog && _searchLog.ok('HTTP 200 (' + dt + 'ms) backend=' + searchBackendLabel(out.backend)
+                       + ' results=' + ((out.results || []).length));
+        if (note && _searchLog) _searchLog.info('note: ' + note);
+        _searchResults = out.results || [];
+        searchSetPipeline(3);
+        renderResults(_searchResults);
+        searchSetWorkflow(1);
+      } catch (e) {
+        if (e && e.name === 'AbortError') {
+          _searchLog && _searchLog.warn('search aborted (superseded by newer click)');
+          return;
+        }
+        _searchLog && _searchLog.err('network failed', '' + e);
+        document.getElementById('status').textContent = 'failed: ' + e;
+      } finally {
+        btn.disabled = false;
+        // Only clear the active-controller slot if it is still ours;
+        // a newer click may have already replaced it.
+        if (_searchActiveController === controller) _searchActiveController = null;
+      }
+    }
+
+    // Render results with DOM APIs and no innerHTML on network content.
+    function renderResults(rows) {
+      const host = document.getElementById('results');
+      while (host.firstChild) host.removeChild(host.firstChild);
+      if (!rows.length) {
+        host.className = 'search-empty';
+        const p = document.createElement('div'); p.className = 'wb-muted'; p.style.padding = '20px';
+        p.textContent = 'no results'; host.appendChild(p);
+        return;
+      }
+      host.className = '';
+      rows.forEach((r, idx) => {
+        const card = document.createElement('div'); card.className = 'wb-result';
+        const h = document.createElement('h3');
+        const lead = document.createElement('span'); lead.textContent = '[' + (r.rank || '?') + '] ';
+        h.appendChild(lead);
+        const a = document.createElement('a');
+        a.href = safeHref(r.url);
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = String(r.title || r.url || '(untitled)');
+        h.appendChild(a);
+        card.appendChild(h);
+        const u = document.createElement('div'); u.className = 'url'; u.textContent = String(r.url || '');
+        card.appendChild(u);
+        const s = document.createElement('div'); s.className = 'snippet';
+        s.textContent = String(r.snippet || '');
+        card.appendChild(s);
+        const actions = document.createElement('div');
+        actions.className = 'wb-row';
+        actions.style.cssText = 'margin-top:8px; gap:8px;';
+        const draft = document.createElement('button');
+        draft.type = 'button';
+        draft.className = 'wb-btn-secondary';
+        draft.textContent = 'Draft this result';
+        draft.addEventListener('click', () => searchDraftOne(idx));
+        actions.appendChild(draft);
+        const open = document.createElement('a');
+        open.className = 'wb-btn-secondary';
+        open.href = safeHref(r.url);
+        open.target = '_blank';
+        open.rel = 'noopener noreferrer';
+        open.textContent = 'Open source';
+        actions.appendChild(open);
+        card.appendChild(actions);
+        host.appendChild(card);
+      });
+    }
+
+    // Post-result actions
+    function searchDownloadResults(format) {
+      if (!_searchResults.length) {
+        _searchLog && _searchLog.warn('no results to download');
+        return;
+      }
+      let blob, name;
+      if (format === 'md') {
+        const lines = ['# DueCare search results', '',
+                        '> query: ' + _searchQuery,
+                        '> backend: ' + (_searchBackend || '(none)'),
+                        '> retrieved: ' + new Date().toISOString(), ''];
+        _searchResults.forEach(r => {
+          lines.push('## [' + (r.rank || '?') + '] ' + (r.title || r.url));
+          lines.push('Source: ' + (r.url || ''));
+          lines.push('');
+          lines.push((r.snippet || '').replace(/\r?\n/g, ' '));
+          lines.push('');
+        });
+        blob = new Blob([lines.join('\n')], {type: 'text/markdown'});
+        name = 'search_results.md';
+      } else {
+        const payload = {
+          query: _searchQuery,
+          backend: _searchBackend,
+          retrieved_at: new Date().toISOString(),
+          results: _searchResults,
+        };
+        blob = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'});
+        name = 'search_results.json';
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      _searchLog = searchGetLog();
+      _searchLog && _searchLog.ok('downloaded ' + name, blob.size + ' bytes');
+    }
+
+    function searchRawTextForResult(r) {
+      return '# ' + (r.title || '') + '\n\n'
+        + 'Source: ' + (r.url || '') + '\n\n' + (r.snippet || '');
+    }
+
+    function searchRenderDraftCard(entry, idx) {
+      const env = entry.envelope || {};
+      const draftsList = document.getElementById('drafts-list');
+      draftsList.className = '';
+      const card = document.createElement('div');
+      card.className = 'wb-draft-card';
+      const h = document.createElement('div');
+      h.style.cssText = 'font-size: 13px; font-weight: 600;';
+      h.textContent = '[' + (idx + 1) + '] ' + (entry.title || entry.url || env.id || 'draft');
+      card.appendChild(h);
+      const meta = document.createElement('div');
+      meta.className = 'wb-muted';
+      meta.textContent = (env.knowledge_object_type || 'knowledge_object') + ' | ' + (entry.url || '');
+      card.appendChild(meta);
+      const row = document.createElement('div');
+      row.className = 'wb-row';
+      row.style.cssText = 'gap:8px; margin:8px 0;';
+      const save = document.createElement('button');
+      save.className = 'wb-btn-secondary';
+      save.type = 'button';
+      save.textContent = 'Save this draft';
+      save.addEventListener('click', () => searchSaveOneDraft(idx));
+      row.appendChild(save);
+      card.appendChild(row);
+      const pre = document.createElement('pre');
+      pre.textContent = JSON.stringify(env, null, 2);
+      card.appendChild(pre);
+      draftsList.appendChild(card);
+    }
+
+    async function searchDraftResultAt(i) {
+      const r = _searchResults[i];
+      if (!r) return 0;
+      _searchLog = searchGetLog();
+      const rawText = searchRawTextForResult(r);
+      _searchLog && _searchLog.step('drafting result ' + (i + 1), r.title || r.url);
+      const t0 = performance.now();
+      const resp = await fetch('/api/knowledge/draft-envelope', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          raw_text: rawText,
+          target_leaf: 'auto',
+          anonymize: true,
+          use_gemma: false,
+        }),
+      });
+      const dt = Math.round(performance.now() - t0);
+      const parsed = await searchReadJsonOrText(resp);
+      const out = parsed.json;
+      if (!out) {
+        const preview = (parsed.text || '').replace(/\s+/g, ' ').slice(0, 240);
+        _searchLog && _searchLog.err('draft result ' + (i + 1) + ' returned non-JSON (' + dt + 'ms)',
+                        'HTTP ' + resp.status + ' ' + preview);
+        document.getElementById('draft-status').textContent =
+          'Draft result ' + (i + 1) + ' returned a non-JSON response. Check the activity log; continuing.';
+        return 0;
+      }
+      if (!resp.ok) {
+        _searchLog && _searchLog.err('draft result ' + (i + 1) + ' HTTP ' + resp.status + ' (' + dt + 'ms)',
+                        JSON.stringify(out).slice(0, 200));
+        return 0;
+      }
+      const suggestions = out.suggestions || (out.envelope ? [out.envelope] : [out]);
+      let count = 0;
+      suggestions.forEach(env => {
+        const entry = {source_rank: r.rank || i + 1, url: r.url, title: r.title, envelope: env};
+        _drafts.push(entry);
+        searchRenderDraftCard(entry, _drafts.length - 1);
+        count++;
+      });
+      _searchLog && _searchLog.ok('drafted result ' + (i + 1) + ' (' + dt + 'ms)',
+                    count + ' suggested envelope(s)');
+      return count;
+    }
+
+    async function searchDraftOne(i) {
+      _searchLog = searchGetLog();
+      searchSetPipeline(4);
+      searchSetDraftProgress(0, 1, 'Drafting selected result', (_searchResults[i] && (_searchResults[i].title || _searchResults[i].url)) || '');
+      document.getElementById('draft-status').textContent = 'Drafting moved to Step 3.';
+      const made = await searchDraftResultAt(i);
+      document.getElementById('draft-status').textContent =
+        made ? 'Drafted ' + made + ' suggestion(s). Review below.' : 'No draft created.';
+      searchSetDraftProgress(1, 1, made ? 'Selected result drafted' : 'Selected result finished with no draft', made ? made + ' suggestion(s) created.' : 'Check the activity log for details.');
+    }
+
+    async function searchDraftKnowledge() {
+      if (!_searchResults.length) {
+        _searchLog && _searchLog.warn('no results to draft from');
+        return;
+      }
+      const btn = document.getElementById('draft-btn');
+      btn.disabled = true;
+      searchSetPipeline(4);
+      searchSetDraftProgress(0, _searchResults.length, 'Drafting knowledge suggestions', 'Starting with result 1 of ' + _searchResults.length + '.');
+      document.getElementById('draft-status').textContent =
+        'Drafting moved to Step 3. Suggestions appear there as each source finishes.';
+      _drafts = [];
+      const draftsList = document.getElementById('drafts-list');
+      while (draftsList.firstChild) draftsList.removeChild(draftsList.firstChild);
+      draftsList.className = '';
+      try {
+        for (let i = 0; i < _searchResults.length; i++) {
+          const title = (_searchResults[i] && (_searchResults[i].title || _searchResults[i].url)) || ('result ' + (i + 1));
+          searchSetDraftProgress(i, _searchResults.length, 'Drafting result ' + (i + 1) + ' of ' + _searchResults.length, title);
+          try {
+            await searchDraftResultAt(i);
+          } catch (e) {
+          _searchLog && _searchLog.err('draft ' + (i + 1) + ' failed', '' + e);
+          }
+          searchSetDraftProgress(i + 1, _searchResults.length, 'Drafted ' + (i + 1) + ' of ' + _searchResults.length, _drafts.length + ' envelope suggestion(s) created so far.');
+        }
+        document.getElementById('draft-status').textContent =
+          'Drafted ' + _drafts.length + ' / ' + _searchResults.length + '. Review below.';
+        searchSetDraftProgress(_searchResults.length, _searchResults.length, 'Draft run complete', 'Created ' + _drafts.length + ' reviewable envelope suggestion(s).');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Bump the shared Status counter so /static/status.html reflects
+    // activity from saved search drafts (rule 70 §3).
+    function searchBumpImportsCounter(delta) {
+      try {
+        const n = parseInt(window.localStorage.getItem('duecare:imports-count') || '0', 10) || 0;
+        const inc = Math.max(0, Math.floor(Number(delta) || 0));
+        if (!inc) return;
+        window.localStorage.setItem('duecare:imports-count', String(n + inc));
+        window.localStorage.setItem('duecare:imports-last-at', new Date().toISOString());
+      } catch (_) { /* localStorage may be unavailable */ }
+    }
+    async function searchSaveOneDraft(i) {
+      const d = _drafts[i];
+      if (!d || !d.envelope) return false;
+      _searchLog = searchGetLog();
+      const envelope = JSON.parse(JSON.stringify(d.envelope));
+      envelope.id = String(envelope.id || ('search-draft-' + i)).replace(/-draft$/, '');
+      envelope.version = 'v1';
+      envelope.extensions = Object.assign({}, envelope.extensions || {}, {
+        draft: false,
+        needs_review: false,
+        promoted_from_search: true,
+        source_url: d.url || '',
+        source_rank: d.source_rank || i + 1,
+        promoted_at: new Date().toISOString(),
+      });
+      try {
+        const r = await fetch('/api/knowledge/promote', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(envelope),
+        });
+        if (r.ok) {
+          _searchLog && _searchLog.ok('promoted ' + (envelope.id || '(unknown id)'));
+          searchBumpImportsCounter(1);
+          return true;
+        }
+        const t = await r.text();
+        _searchLog && _searchLog.err('promote HTTP ' + r.status, t.slice(0, 200));
+      } catch (e) {
+        _searchLog && _searchLog.err('promote failed', '' + e);
+      }
+      return false;
+    }
+
+    async function searchSaveAllDrafts() {
+      if (!_drafts.length) return;
+      const btn = document.getElementById('save-all-btn');
+      btn.disabled = true;
+      const saveStatus = document.getElementById('save-status');
+      saveStatus.textContent = 'Saving ' + _drafts.length + ' drafts...';
+      let saved = 0;
+      for (let i = 0; i < _drafts.length; i++) {
+        if (await searchSaveOneDraft(i)) saved++;
+      }
+      saveStatus.textContent = 'Saved ' + saved + ' / ' + _drafts.length + '.';
+      btn.disabled = false;
+      searchSetWorkflow(3);
+    }
+
+    function searchDownloadDrafts() {
+      if (!_drafts.length) return;
+      const blob = new Blob([JSON.stringify({
+        query: _searchQuery,
+        retrieved_at: new Date().toISOString(),
+        drafts: _drafts,
+      }, null, 2)], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'search_drafts.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      _searchLog && _searchLog.ok('downloaded search_drafts.json', blob.size + ' bytes');
+    }
+
+    // ============== Init ==============
+    document.addEventListener('DOMContentLoaded', function () {
+      searchGetLog();
+      loadBackends();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Kaggle kernels &middot; DueCare AI</title>
+<link rel="stylesheet" href="/static/styles.css" /><link rel="stylesheet" href="/static/hub-pages.css" />
+<style>
+  .kr-section { padding: 28px 0 12px; border-top: 1px solid var(--line-soft); }
+  .kr-section:first-of-type { border-top: none; }
+  .kr-section h2 { font-size: 19px; letter-spacing: -0.01em; margin: 0 0 4px; }
+  .kr-section .kr-sub { color: var(--ink-3); font-size: 13px; margin: 0 0 18px; max-width: 760px; line-height: 1.55; }
+  .kr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  .kr-card { background: #FFF; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .kr-card .slot { font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+  .kr-card .name { font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+  .kr-card .lede { font-size: 13px; color: var(--ink-2); line-height: 1.5; flex: 1; }
+  .kr-card .links { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+  .kr-card a.k-link { background: var(--paper-2); border: 1px solid var(--line); color: var(--ink-2); font-family: var(--mono); font-size: 11px; padding: 4px 8px; border-radius: 6px; text-decoration: none; }
+  .kr-card a.k-link:hover { background: var(--paper-3); border-color: var(--ink-3); }
+  .kr-summary { background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin-top: 18px; }
+  .kr-summary h3 { margin: 0 0 8px; font-size: 14px; }
+  .kr-summary ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+  .kr-summary code { background: #FFF; border: 1px solid var(--line); padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E1116'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23F7F6F1'%3ED%3C/text%3E%3C/svg%3E" />
+</head><body>{% set active_nav = "docs" %}
+{% include "_nav.html" %}
+<section class="hp-hero" data-screen-label="Docs &middot; Kaggle kernels"><div class="wrap">
+<div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/docs">Docs</a><span class="sep">/</span><span>Kaggle kernels</span></div>
+<span class="kicker">Active Kaggle scope</span>
+<h1>The current kernel index.</h1>
+<p class="lede">DueCare's active Kaggle submission centers on three script kernels. Historical appendix kernels are archived and should not be treated as the current reviewer path. Source on <a href="https://github.com/TaylorAmarelTech/gemma4_comp/tree/master/kaggle">GitHub</a>; canonical index at <a href="https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/kaggle/_INDEX.md"><code>kaggle/_INDEX.md</code></a>.</p>
+</div></section>
+
+<section class="page-wrap"><div class="wrap">
+
+<div class="kr-section" data-screen-label="Active kernels">
+  <h2>Active reviewer kernels</h2>
+  <p class="kr-sub">These are the maintained paths for the current submission: exploration, focused demo, and quantitative proof. They share the same Gemma runtime and harness primitives instead of duplicating model-loading or harness logic.</p>
+  <div class="kr-grid">
+    <div class="kr-card">
+      <span class="slot">01 &middot; app</span>
+      <span class="name">DueCare App</span>
+      <span class="lede">Interactive workbench for chat, harness comparison, bulk review, extraction, search safety, anonymization, grading, and layer introspection.</span>
+      <div class="links">
+        <a class="k-link" href="https://www.kaggle.com/code/taylorsamarel/duecare-app" target="_blank">Kaggle &rarr;</a>
+        <a class="k-link" href="https://github.com/TaylorAmarelTech/gemma4_comp/tree/master/kaggle/01-duecare-exploration-workbench" target="_blank">GitHub</a>
+      </div>
+    </div>
+    <div class="kr-card">
+      <span class="slot">02 &middot; live demo</span>
+      <span class="name">DueCare Live Demo</span>
+      <span class="lede">Focused, presentation-friendly path for showing the shared Gemma runtime, layered harness behavior, and reviewer-facing demo flow. Hosts the recording-grade pitch deck at /start and /slides.</span>
+      <div class="links">
+        <a class="k-link" href="https://www.kaggle.com/code/taylorsamarel/duecare-live-demo" target="_blank">Kaggle &rarr;</a>
+        <a class="k-link" href="https://github.com/TaylorAmarelTech/gemma4_comp/tree/master/kaggle/02-live-demo" target="_blank">GitHub</a>
+      </div>
+    </div>
+    <div class="kr-card">
+      <span class="slot">03 &middot; quantitative proof</span>
+      <span class="name">DueCare Fine-tuning and Evaluation</span>
+      <span class="lede">Benchmark, synthetic-data, optional LoRA training, checkpoint/resume, combined judging, and report/export artifacts.</span>
+      <div class="links">
+        <a class="k-link" href="https://www.kaggle.com/code/taylorsamarel/duecare-fine-tuning-and-evaluation" target="_blank">Kaggle &rarr;</a>
+        <a class="k-link" href="https://github.com/TaylorAmarelTech/gemma4_comp/tree/master/kaggle/A-00-omni-experiment-workbench" target="_blank">GitHub</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="kr-section" data-screen-label="Shared contracts">
+  <h2>Shared contracts</h2>
+  <p class="kr-sub">The kernels are intentionally narrow wrappers around shared runtime and harness components. Exact catalog sizes are runtime metadata; static prose uses stable capability language to avoid drift.</p>
+  <div class="kr-summary">
+    <h3>What should stay true</h3>
+    <ul>
+      <li><code>01</code>, <code>02</code>, and <code>A-00</code> use the shared Gemma 4 runtime for inference model loads.</li>
+      <li>The default offline proof path uses the same chat harness primitives as the exploration workbench comparison page.</li>
+      <li>A-00 saves benchmark outputs, training artifacts, checkpoints, activity logs, and final reports under Kaggle working directories.</li>
+      <li>Archived appendix kernels should not be revived for the current submission without an explicit new decision.</li>
+    </ul>
+  </div>
+</div>
+
+</div></section>
+{% include "_footer.html" %}
+</body></html>

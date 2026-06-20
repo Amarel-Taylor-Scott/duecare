@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sentinel · DueCare</title>
+  <meta name="robots" content="noindex,nofollow">
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; background: #F7F6F1;
+           color: #0E1116; margin: 0; padding: 32px 24px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .lede { color: #5B5F68; font-size: 13px; margin: 0 0 20px; max-width: 760px; }
+    table { border-collapse: collapse; width: 100%; font-size: 12.5px; background: #FFF; }
+    th, td { border-bottom: 1px solid #EFEDE4; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #F1EFE7; font-weight: 600; }
+    .pill { display: inline-block; padding: 1px 7px; background: #EFEDE4;
+            border-radius: 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+    .pill.alert { background: oklch(0.92 0.06 25); color: oklch(0.32 0.18 25); }
+    .pill.ok { background: oklch(0.92 0.06 155); color: oklch(0.32 0.10 155); }
+    button { background: oklch(0.52 0.08 195); color: #FFF; border: 0;
+             padding: 5px 11px; border-radius: 4px; cursor: pointer; font-size: 11.5px; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .meta { color: #5B5F68; font-size: 11.5px; }
+    code { background: #F1EFE7; padding: 1px 4px; border-radius: 3px;
+           font-family: 'JetBrains Mono', monospace; }
+    .config { margin: 20px 0; padding: 12px 14px; background: #FFF;
+              border: 1px solid #DDD8C9; border-radius: 8px; }
+    .drafts { margin-top: 28px; }
+    .drafts pre { background: #F7F6F1; padding: 10px; border-radius: 6px;
+                  font-size: 11px; max-height: 280px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>Sentinel · scheduled queries</h1>
+  <p class="lede">Server-automated SearXNG queries that harvest new laws,
+  case decisions, recruiter scam reports, and NGO advisories into draft
+  KnowledgeObjects for curator review. Trigger manually below or hit
+  <code>/api/sentinel/run-due</code> on a schedule.</p>
+
+  <div class="config">
+    <b>Config:</b>
+    SearXNG <span class="pill {{ 'ok' if searxng_configured else 'alert' }}">{{
+      'configured' if searxng_configured else 'MISSING DUECARE_SEARXNG_URL' }}</span>
+    Ollama <span class="pill {{ 'ok' if ollama_configured else 'alert' }}">{{
+      'configured' if ollama_configured else 'not configured (deterministic mode)' }}</span>
+  </div>
+
+  <table id="queries">
+    <thead>
+      <tr><th>slug</th><th>intent</th><th>query</th>
+          <th>cadence</th><th>last run</th><th>n drafts</th><th>action</th></tr>
+    </thead>
+    <tbody>
+      {% for q in queries %}
+      <tr>
+        <td><code>{{ q.slug }}</code></td>
+        <td><span class="pill">{{ q.intent }}</span></td>
+        <td>{{ q.query }}</td>
+        <td>{{ q.frequency_days }}d</td>
+        <td class="meta">{{ q.last_run or '\u2014' }}<br>{{ q.n_runs }} runs total</td>
+        <td>{{ q.n_drafts_queued }}</td>
+        <td><button onclick="trigger('{{ q.slug }}')">Run now</button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div style="margin-top:18px;">
+    <button onclick="runDue()">Run all due</button>
+    <button onclick="reloadDrafts()" style="background:#FFF; color:#0E1116; border:1px solid #DDD8C9;">
+      Reload drafts
+    </button>
+    <span id="status" class="meta" style="margin-left: 12px;"></span>
+  </div>
+
+  <div class="drafts">
+    <h2 style="font-size: 16px; margin: 0 0 8px;">Recent draft envelopes (newest first)</h2>
+    <pre id="drafts">loading...</pre>
+  </div>
+
+  <script>
+    const TOKEN = "{{ token }}";
+    function setStatus(msg) { document.getElementById('status').textContent = msg; }
+    async function trigger(slug) {
+      setStatus('triggering ' + slug + ' ...');
+      const r = await fetch('/api/sentinel/trigger/' + slug + '?token=' + TOKEN, {method: 'POST'});
+      const out = await r.json();
+      setStatus('done: ' + JSON.stringify(out).slice(0, 200));
+      setTimeout(reloadDrafts, 600);
+    }
+    async function runDue() {
+      setStatus('running all due queries ...');
+      const r = await fetch('/api/sentinel/run-due?token=' + TOKEN, {method: 'POST'});
+      const out = await r.json();
+      setStatus('done: ' + out.n_run + ' run, ' + out.n_skipped + ' skipped');
+      setTimeout(reloadDrafts, 600);
+    }
+    async function reloadDrafts() {
+      const r = await fetch('/api/sentinel/drafts?token=' + TOKEN);
+      const drafts = await r.json();
+      document.getElementById('drafts').textContent =
+        drafts.length
+          ? drafts.slice(0, 20).map(d =>
+              [d.ts, d.slug, d.source_title, d.source_url].filter(Boolean).join(' | ')
+            ).join('\n')
+          : '(no drafts yet)';
+    }
+    reloadDrafts();
+  </script>
+</body>
+</html>

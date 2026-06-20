@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Online layer · DueCare</title>
+  <link rel="stylesheet" href="/static/_chrome.css" />
+  <style>
+    * { box-sizing: border-box; }
+    header { padding: 14px 24px; background: var(--paper); border-bottom: 1px solid var(--line-soft);
+              display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 16px; color: var(--ink); font-weight: 600; letter-spacing: -0.01em; }
+    .sub { font-size: 13px; color: var(--ink-3); flex: 1; }
+    .container { padding: 32px; max-width: 920px; margin: 0 auto; line-height: 1.6; }
+    section { background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+               padding: 24px; margin-bottom: 18px; }
+    section h2 { margin: 0 0 14px; font-size: 11px; color: var(--ink-3);
+                  text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--mono);
+                  font-weight: 500; }
+    .provider { padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px;
+                 margin-bottom: 10px; background: var(--paper); }
+    .provider .name { font-weight: 600; color: var(--ink); font-size: 14px; }
+    .provider .desc { font-size: 13px; color: var(--ink-3); margin-top: 5px; line-height: 1.5; }
+    .provider .config { font-family: var(--mono);
+                         font-size: 12px; color: var(--ink-2); margin-top: 8px;
+                         background: var(--paper-2); padding: 5px 9px; border-radius: 4px;
+                         display: inline-block; border: 1px solid var(--line-soft); }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 10.5px;
+              font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin-left: 8px;
+              font-family: var(--mono); }
+    .badge.active { background: oklch(0.95 0.03 155); color: oklch(0.32 0.10 155); border: 1px solid oklch(0.85 0.06 155); }
+    .badge.fallback { background: var(--paper-2); color: var(--ink-3); border: 1px solid var(--line); }
+    .badge.byok { background: var(--ember-soft); color: oklch(0.40 0.13 45); border: 1px solid oklch(0.85 0.06 45); }
+    .note { font-size: 13px; color: var(--ink-2); padding: 14px 16px;
+             background: var(--accent-soft); border-left: 3px solid var(--accent);
+             border-radius: 0 8px 8px 0; margin-top: 14px; line-height: 1.6; }
+    code { font-family: var(--mono);
+            background: var(--paper-2); color: var(--ink-2);
+            padding: 2px 6px; border-radius: 4px; font-size: 12px;
+            border: 1px solid var(--line-soft); }
+    a.back { color: var(--ink-3); font-size: 12px; text-decoration: none; font-family: var(--mono); }
+    a.back:hover { color: var(--accent-ink); }
+    .err { color: oklch(0.40 0.13 45); padding: 14px; }
+  </style>
+  <script src="/static/_nav.js" defer></script>
+</head>
+<body data-nav="layers">
+  <header>
+    
+    <h1>Online layer</h1>
+    <div class="sub" id="stats">Loading…</div>
+  </header>
+  <div class="container">
+    <section>
+      <h2>Live web-search providers</h2>
+      <div id="providers"></div>
+      <div class="note">
+        The Online layer prepends a <strong>cross-check warning</strong> to every result
+        the Gemma context receives, so the model treats them as candidate evidence
+        requiring URL attribution rather than ground truth. Deep-fetch (httpx) pulls
+        the linked page so the model sees real content, not just snippets. Appendix
+        A9 (<code>duecare-chat-playground-with-agentic-research</code>) replaces the
+        single-shot search with a multi-step Playwright-driven loop.
+      </div>
+    </section>
+
+    <section>
+      <h2>Configuration via environment</h2>
+      <div class="provider">
+        <div class="name">Brave Search API</div>
+        <div class="config">BRAVE_API_KEY=&lt;your key&gt;</div>
+        <div class="desc">Preferred when set. Higher-quality results, no rate-limit noise.</div>
+      </div>
+      <div class="provider">
+        <div class="name">DuckDuckGo HTML <span class="badge fallback">fallback</span></div>
+        <div class="config">(no key required)</div>
+        <div class="desc">Default fallback. HTML scraping; rate-limit-prone under load.</div>
+      </div>
+      <div class="provider">
+        <div class="name">httpx deep-fetch</div>
+        <div class="config">(always on when Online layer is enabled)</div>
+        <div class="desc">After search returns URLs, deep-fetch pulls the page text so Gemma sees the actual content, not just snippets.</div>
+      </div>
+      <div class="provider">
+        <div class="name">Wikipedia API</div>
+        <div class="config">(no key required)</div>
+        <div class="desc">Used as a known-corpus fallback for proper-noun queries.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>How the Online layer is wired in the harness</h2>
+      <p style="font-size:13px; color:var(--ink-2); line-height:1.6;">
+        When the Online toggle is ON, the kernel passes <code>online_search_call=...</code>
+        into <code>create_app()</code>. This callable receives the user prompt and a
+        budget, returns a list of result objects with <code>url</code>,
+        <code>title</code>, <code>snippet</code>, and (deep-fetch ON) full <code>text</code>.
+        The chat-package wraps each result with the cross-check warning before
+        prepending to the Gemma context.
+      </p>
+      <p style="font-size:13px; color:var(--ink-2); line-height:1.6;">
+        The pipeline modal's per-layer card shows: provider used, query terms,
+        result count, deep-fetch URLs, and total bytes added to the prompt.
+      </p>
+    </section>
+  </div>
+  <script>
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    async function load() {
+      const target = document.getElementById("providers");
+      try {
+        const r = await fetch("/api/harness-catalog/online", {cache: "no-store"});
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const d = await r.json();
+        const items = d.items || [];
+        document.getElementById("stats").textContent = d.wired
+          ? `${items.length} provider(s) wired by the kernel`
+          : "default providers (no kernel override)";
+        if (items.length) {
+          target.innerHTML = items.map(p => `
+            <div class="provider">
+              <div class="name">${escapeHtml(p.name || p)} ${p.active ? '<span class="badge active">active</span>' : ''}</div>
+              <div class="desc">${escapeHtml(p.description || "")}</div>
+            </div>
+          `).join("");
+        } else {
+          target.innerHTML = `<div class="provider"><div class="desc">${escapeHtml(d.note || "No active providers reported. Default search hooks are still wired in the chat package.")}</div></div>`;
+        }
+      } catch (e) {
+        target.innerHTML = `<div class="err">${escapeHtml(e.message)}</div>`;
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

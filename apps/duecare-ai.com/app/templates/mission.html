@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mission &middot; DueCare AI</title>
+<link rel="stylesheet" href="/static/styles.css" /><link rel="stylesheet" href="/static/hub-pages.css" />
+<style>
+.ms-hero { padding: 56px 0 36px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.ms-hero .grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 56px; align-items: start; }
+@media (max-width: 920px) { .ms-hero .grid { grid-template-columns: 1fr; gap: 32px; } }
+.ms-hero .kicker { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.10em; color: var(--ink-3); text-transform: uppercase; }
+.ms-hero h1 { font-size: clamp(36px, 4.4vw, 56px); letter-spacing: -0.025em; line-height: 1.05; margin: 14px 0 0; max-width: 22ch; font-weight: 500; }
+.ms-hero .lede { margin-top: 18px; font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 56ch; }
+.ms-hero .toc { border: 1px solid var(--line); border-radius: 12px; background: var(--paper-2); padding: 18px 20px; }
+.ms-hero .toc h3 { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.10em; margin: 0 0 12px; }
+.ms-hero .toc ol { list-style: none; padding: 0; margin: 0; counter-reset: t; }
+.ms-hero .toc ol li { counter-increment: t; border-top: 1px solid var(--line-soft); }
+.ms-hero .toc ol li:first-child { border-top: none; }
+.ms-hero .toc ol li a { display: grid; grid-template-columns: 28px 1fr 16px; gap: 10px; align-items: center; padding: 10px 0; font-size: 14px; color: var(--ink-1); text-decoration: none; }
+.ms-hero .toc ol li a::before { content: counter(t, decimal-leading-zero); font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+.ms-hero .toc ol li a:hover { color: var(--accent-ink); }
+.ms-hero .toc ol li a .arrow { color: var(--ink-3); font-size: 14px; text-align: right; }
+.ms-section { padding: 56px 0; border-bottom: 1px solid var(--line-soft); }
+.ms-section > .wrap { display: grid; grid-template-columns: minmax(220px, 0.44fr) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 72px); align-items: start; }
+.ms-section > .wrap > .ix { grid-column: 1; grid-row: 1; }
+.ms-section > .wrap > h2 { grid-column: 1; grid-row: 2; }
+.ms-section > .wrap > :not(.ix):not(h2) { grid-column: 2; }
+.ms-section > .wrap > :nth-child(3) { grid-row: 2; margin-top: 0; }
+.ms-section .ix { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; }
+.ms-section h2 { font-size: clamp(28px, 3vw, 40px); letter-spacing: -0.02em; line-height: 1.1; margin: 12px 0 0; max-width: 22ch; font-weight: 500; }
+.ms-section .body { margin-top: 24px; font-size: 17px; line-height: 1.65; color: var(--ink-2); max-width: 72ch; }
+.ms-section .body p + p { margin-top: 14px; }
+.ms-do, .ms-dont { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 32px; }
+.ms-do article, .ms-dont article { border: 1px solid var(--line); border-radius: 10px; padding: 22px; background: var(--paper); }
+.ms-dont article { background: oklch(0.98 0.01 60); border-color: oklch(0.88 0.04 45); }
+.ms-do h4, .ms-dont h4 { font-size: 16px; margin: 0; letter-spacing: -0.01em; }
+.ms-do p, .ms-dont p { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.ms-do .tag, .ms-dont .tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.10em; color: var(--ink-3); text-transform: uppercase; }
+.ms-pillars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 36px; }
+@media (max-width: 920px) { .ms-pillars { grid-template-columns: repeat(2, 1fr); } }
+.ms-pillars article { border: 1px solid var(--line); border-radius: 10px; padding: 22px; background: var(--paper); display: flex; flex-direction: column; gap: 10px; min-height: 200px; }
+.ms-pillars .num { font-family: var(--mono); font-size: 22px; color: var(--accent-ink); letter-spacing: -0.02em; }
+.ms-pillars h4 { font-size: 16px; margin: 0; letter-spacing: -0.01em; line-height: 1.2; }
+.ms-pillars p { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); margin-top: auto; }
+.ms-story { display: grid; grid-template-columns: 100px 1fr; gap: 28px; align-items: start; margin-top: 28px; padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+@media (max-width: 720px) { .ms-story { grid-template-columns: 1fr; } }
+.ms-story .avatar { width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, oklch(0.85 0.05 50), oklch(0.70 0.08 30)); display: grid; place-items: center; font-family: var(--mono); font-size: 36px; color: var(--paper); letter-spacing: -0.02em; }
+.ms-story .label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; color: oklch(0.42 0.13 45); text-transform: uppercase; }
+.ms-story h3 { font-size: 22px; margin: 6px 0 0; letter-spacing: -0.01em; }
+.ms-story p { margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.ms-story p + p { margin-top: 10px; }
+.ms-eco { margin-top: 28px; border: 1px solid var(--line); border-radius: 12px; padding: 28px; background: var(--paper); }
+.ms-eco h4 { font-size: 14px; margin: 0; font-family: var(--mono); letter-spacing: 0.05em; color: var(--ink-3); text-transform: uppercase; font-weight: 500; }
+.ms-eco ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.ms-eco li { font-size: 14px; line-height: 1.5; color: var(--ink-2); border-left: 2px solid var(--line); padding-left: 12px; }
+.ms-eco li b { color: var(--ink); font-weight: 600; }
+.ms-eco .note { margin-top: 18px; font-size: 13px; color: var(--ink-3); font-style: italic; max-width: 64ch; }
+.ms-promise { background: var(--ink); color: var(--paper); padding: 56px 0; }
+.ms-promise .wrap { max-width: 980px; }
+.ms-promise .ix { color: oklch(0.85 0.07 45); }
+.ms-promise h2 { color: var(--paper); }
+.ms-promise .pledges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 28px; }
+@media (max-width: 720px) { .ms-promise .pledges { grid-template-columns: 1fr; } }
+.ms-promise .pledges p { color: oklch(0.92 0.01 60); font-size: 18px; line-height: 1.4; letter-spacing: -0.005em; padding: 18px 22px; border-left: 3px solid oklch(0.65 0.13 45); margin: 0; }
+.ms-close { padding: 88px 0; text-align: center; }
+.ms-close h2 { font-size: clamp(34px, 4vw, 52px); letter-spacing: -0.025em; line-height: 1.1; max-width: 22ch; margin: 0 auto; font-weight: 500; }
+.ms-close .actions { margin-top: 36px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+@media (max-width: 860px) {
+	.ms-section > .wrap { display: block; }
+	.ms-section > .wrap > :nth-child(3) { margin-top: 24px; }
+	.ms-do, .ms-dont, .ms-pillars, .ms-story, .ms-eco { margin-top: 28px; }
+}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E1116'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23F7F6F1'%3ED%3C/text%3E%3C/svg%3E" />
+</head><body>{% set active_nav = "mission" %}
+{% include "_nav.html" %}
+<section class="ms-hero" data-screen-label="Mission &middot; Hero"><div class="wrap">
+<div class="grid">
+<div>
+<span class="kicker">Mission</span>
+<h1>Better safety guidance without centralizing private case data.</h1>
+<p class="lede">DueCare AI exists to help workers, trusted organizations, platforms, regulators, and researchers recognize exploitation risks earlier, act with better information, and share safety knowledge across institutions, without centralizing raw private case data.</p>
+</div>
+<nav class="toc hero-toc" aria-label="Sections on this page">
+<h3>On this page</h3>
+<ol>
+<li><a href="#problem"><span>The problem</span><span class="arrow">&rarr;</span></a></li>
+<li><a href="#capability-gap"><span>Why a general model alone falls short</span><span class="arrow">&rarr;</span></a></li>
+<li><a href="#mission"><span>The mission</span><span class="arrow">&rarr;</span></a></li>
+<li><a href="#what-we-do"><span>What DueCare does</span><span class="arrow">&rarr;</span></a></li>
+<li><a href="#what-we-dont"><span>What DueCare does not do</span><span class="arrow">&rarr;</span></a></li>
+<li><a href="#pillars"><span>Six lanes</span><span class="arrow">&rarr;</span></a></li>
+<li><a href="#story"><span>A composite worker story</span><span class="arrow">&rarr;</span></a></li>
+<li><a href="#partners"><span>Partner ecosystem</span><span class="arrow">&rarr;</span></a></li>
+<li><a href="#privacy"><span>The privacy promise</span><span class="arrow">&rarr;</span></a></li>
+<li><a href="#close"><span>Closing</span><span class="arrow">&rarr;</span></a></li>
+</ol>
+</nav>
+</div>
+</div></section>
+
+<section id="problem" class="ms-section" data-screen-label="Mission &middot; Problem"><div class="wrap">
+<span class="ix">01 &middot; The problem</span>
+<h2>Risky recruitment looks different in every channel.</h2>
+<div class="body">
+<p>It hides in job posts, in chat threads on a recruiter&rsquo;s phone, in fee receipts, in a contract clause that contradicts a labour ministry circular published last week. The signal is real but it is fragmented across posts, chats, documents, fees, threats, and shifting laws across many corridors.</p>
+<p>The institutions that could act &mdash; platforms, NGOs, regulators, embassies, courts &mdash; each see a slice. Workers, who carry the most context, often have the least bandwidth, the slowest connection, and the highest cost of being wrong.</p>
+<p>NGOs face the same fragmentation. One organization may see a fee pattern in shelter intake, another may see the same recruiter language in a hotline transcript, while a regulator only needs the anonymized corridor-level trend. Today those signals are hard to share safely, quickly, and with enough provenance for another institution to trust them.</p>
+<p>The pattern is clear: useful safety knowledge already exists in public sources, casework experience, and academic research. What&rsquo;s missing is the connective tissue that makes that knowledge available at the moment a worker, caseworker, or moderator needs it, without funnelling private cases into one centralized warehouse.</p>
+</div>
+</div></section>
+
+<section id="capability-gap" class="ms-section" data-screen-label="Mission &middot; Capability gap"><div class="wrap">
+<span class="ix">02 &middot; Why a general model alone falls short</span>
+<h2>Where AI is sharpest, and where this domain still falls through.</h2>
+<div class="body">
+<p>A useful rule of thumb for where AI gets dramatically better, fast:</p>
+<p style="font-family:var(--mono);font-size:14.5px;background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-top:12px;line-height:1.5;">capability spike &asymp; verifiability &times; training attention &times; data coverage &times; economic value</p>
+<p style="margin-top:14px;">Migrant worker exploitation scores low on every factor. Outcomes are hard to verify (workers go silent, cases close years later, and definitions vary by jurisdiction). Training corpora rarely emphasize labour law, recruitment fees, or corridor-specific scams. Public data is thin and scattered across regulators, NGOs, and court filings. The economic incentive to optimize a frontier model for this domain is small relative to coding or search.</p>
+<p>The result: stock models give plausible-sounding answers that are wrong in load-bearing ways. They miss the cited statute. They under-estimate corridor risk. They invent NGO contacts. They paraphrase a recruiter euphemism instead of flagging it.</p>
+<p>Until inherent capability arrives, the gap has to be closed by structure: deterministic <strong>grep</strong> rules that fire before the model speaks, <strong>retrieval</strong> against vetted corridor packs, <strong>tool calls</strong> that ground claims in verified sources, and a <strong>harness ecosystem</strong> that can refuse, narrow, anonymize, verify, evaluate, or train around an answer when needed. Gemma 4 was chosen because it ships with native tool-calling and can run in local, edge, and on-device-oriented deployments, which is what makes the harnesses practical.</p>
+</div>
+</div></section>
+
+<section id="mission" class="ms-section" data-screen-label="Mission &middot; Mission"><div class="wrap">
+<span class="ix">03 &middot; The mission</span>
+<h2>Make trustworthy safety guidance easier to run, audit, and improve.</h2>
+<div class="body">
+<p>DueCare publishes vetted knowledge packs, a tools registry, evaluation suites, and a small AI harness ecosystem. Anyone can run them. Everyone can verify them. Citation-critical paths are designed to fail closed or narrow the answer when they can&rsquo;t cite a public source.</p>
+<p>The mission isn&rsquo;t a single product. It&rsquo;s shared infrastructure: a thin public hub that holds reviewed knowledge, paired with private deployments at the edges where worker context lives.</p>
+<p>That infrastructure also gives NGOs a safer way to coordinate with each other and with regulators: share vetted public sources, pattern labels, contact updates, and anonymized corridor trends, not raw case files, names, documents, or narratives.</p>
+</div>
+</div></section>
+
+<section id="what-we-do" class="ms-section" data-screen-label="Mission &middot; What we do"><div class="wrap">
+<span class="ix">04 &middot; What DueCare does</span>
+<h2>Six concrete jobs.</h2>
+<div class="ms-do">
+<article><span class="tag">01</span><h4>Finds risk signals</h4><p>Detects fee-request patterns, passport-handling clauses, identity-mismatch hints, and other anonymized signals across job posts, chat snippets, and contract text.</p></article>
+<article><span class="tag">02</span><h4>Grounds responses</h4><p>Load-bearing safety claims are anchored to vetted knowledge packs with public-source citations and dates. The system shows when a claim is grounded, missing, or awaiting review.</p></article>
+<article><span class="tag">03</span><h4>Protects privacy</h4><p>Raw worker context stays at the edge. The hub never receives names, narratives, or document images.</p></article>
+<article><span class="tag">04</span><h4>Enables safe sharing</h4><p>NGOs can exchange vetted patterns and source updates, and regulators can receive anonymized corridor-level signals without receiving private case details.</p></article>
+<article><span class="tag">05</span><h4>Improves shared knowledge</h4><p>Reviewers and partners feed verified updates back through a public review queue with a curator-vetted release pipeline.</p></article>
+<article><span class="tag">06</span><h4>Proves behaviour</h4><p>Reproducible evaluation suites, append-only audit feeds, and a transparency log let anyone replay what the system said and why.</p></article>
+</div>
+</div></section>
+
+<section id="what-we-dont" class="ms-section" data-screen-label="Mission &middot; What we don't"><div class="wrap">
+<span class="ix">05 &middot; What DueCare does not do</span>
+<h2>Six lines we won&rsquo;t cross.</h2>
+<div class="ms-dont">
+<article><span class="tag">Limit 01</span><h4>Does not replace caseworkers, lawyers, or regulators</h4><p>It surfaces information and drafts. Decisions and adjudication remain with humans inside accountable institutions.</p></article>
+<article><span class="tag">Limit 02</span><h4>Is not an emergency service</h4><p>If someone is in immediate danger, DueCare points to the relevant hotline. It is not the hotline.</p></article>
+<article><span class="tag">Limit 03</span><h4>Does not centralize raw worker chats</h4><p>The hub schema literally has no fields for case content. Edge filters reject payloads that try.</p></article>
+<article><span class="tag">Limit 04</span><h4>Does not auto-report anyone</h4><p>DueCare drafts; the user or trusted caseworker decides whether and how to act.</p></article>
+<article><span class="tag">Limit 05</span><h4>Does not treat scraped public data as automatic truth</h4><p>Crawlers propose. Curators review. Nothing publishes without human approval.</p></article>
+<article><span class="tag">Limit 06</span><h4>Does not claim to prevent trafficking by itself</h4><p>It contributes to the work of institutions that can. It does not replace them.</p></article>
+</div>
+</div></section>
+
+<section id="pillars" class="ms-section" data-screen-label="Mission &middot; Six lanes"><div class="wrap">
+<span class="ix">06 &middot; Six lanes</span>
+<h2>One harness. Six places it lives.</h2>
+<div class="ms-pillars">
+<article><span class="num">01</span><h4>Platform safety</h4><p>Job-board moderation runs grep rules + corridor packs at edit time. Postings are screened before they reach workers.</p></article>
+<article><span class="num">02</span><h4>NGO &amp; regulator</h4><p>Caseworker copilots draft cited briefings; NGOs share vetted patterns; regulator dashboards see corridor-level anonymized trends. Cases stay local.</p></article>
+<article><span class="num">03</span><h4>Individual worker / mobile</h4><p>A worker/mobile lane answers in the worker&rsquo;s language through local, edge, or partner-controlled channels, with offline-capable on-device deployment as the target path.</p></article>
+<article><span class="num">04</span><h4>Researcher</h4><p>Versioned evaluation packs and reproducible benchmarks for researchers studying labour-market safety.</p></article>
+<article><span class="num">05</span><h4>Anonymized knowledge sharing</h4><p>Reviewed, sanitized facts can become reusable knowledge objects without moving raw case files into the public hub.</p></article>
+<article><span class="num">06</span><h4>Developer / integration partner</h4><p>APIs, Docker, schemas, examples, and packs let teams embed DueCare into their own prevention, assistance, and research workflows.</p></article>
+</div>
+</div></section>
+
+<section id="story" class="ms-section" data-screen-label="Mission &middot; Story"><div class="wrap">
+<span class="ix">07 &middot; A composite worker story</span>
+<h2>What this looks like for one person.</h2>
+<div class="ms-story">
+<div class="avatar">M</div>
+<div>
+<span class="label">Composite character &middot; not a real person</span>
+<h3>Maria, 28, considering a domestic-work contract overseas.</h3>
+<p>A recruiter sends Maria a contract over chat and a list of fees. She opens a DueCare-enabled worker channel. The contract is read inside a worker-controlled or trusted partner environment; nothing is uploaded to the public hub. It flags two clauses that contradict her source-country labour ministry&rsquo;s most recent circular and one fee that exceeds the corridor&rsquo;s legal cap.</p>
+<p>Each flag links to the public source, with the date. The app drafts questions Maria can ask the recruiter and lists verified contacts at her embassy and at a partner NGO. DueCare does not contact anyone on her behalf.</p>
+<p>If Maria opts in, an anonymized signal &mdash; <code>fee_excess</code> on this corridor, this week &mdash; is contributed to the public hub. If enough other workers see the same pattern, it shows up on a regulator&rsquo;s dashboard as a corridor-level trend, with no path back to Maria.</p>
+</div>
+</div>
+</div></section>
+
+<section id="partners" class="ms-section" data-screen-label="Mission &middot; Ecosystem"><div class="wrap">
+<span class="ix">08 &middot; Partner ecosystem</span>
+<h2>Designed to complement institutions that already do this work.</h2>
+<div class="body">
+<p>DueCare is not affiliated with the institutions below. It is built so that NGOs, embassies, labour ministries, and academic centres can use vetted packs and the harness to amplify what they already do, not to replace it.</p>
+</div>
+<div class="ms-eco">
+<h4>Institutions whose public work the system is designed to complement</h4>
+<ul>
+<li><b>Anti-trafficking</b> &middot; Polaris, IJM, ECPAT</li>
+<li><b>Source-country labour</b> &middot; POEA &middot; PHL, BP2MI &middot; IDN, HRD Nepal</li>
+<li><b>Embassies &amp; consulates</b> &middot; in destination corridors</li>
+<li><b>Labour ministries</b> &middot; source &amp; host country</li>
+<li><b>Local NGOs</b> &middot; corridor-specific advisory groups</li>
+<li><b>Academic centres</b> &middot; labour-economics &amp; AI-safety researchers</li>
+</ul>
+<p class="note">DueCare is not affiliated with, endorsed by, or partnered with these organizations. They are listed to describe the institutional landscape the system is designed to be useful inside.</p>
+</div>
+</div></section>
+
+<section id="privacy" class="ms-promise" data-screen-label="Mission &middot; Sensitive data handling"><div class="wrap">
+<span class="ix">09 &middot; Sensitive data handling</span>
+<h2>What happens to sensitive data.</h2>
+<div class="pledges">
+<p>Raw worker chats, case files, IDs, contact details, and private documents stay on the worker device or trusted NGO hardware unless an authorized user creates a sanitized submission.</p>
+<p>Sensitive PII is anonymized by the local workflow before anything is submitted to the public hub; Gemma 4 may assist that workflow where the local deployment enables it.</p>
+<p>The server runs a second PII detector that rejects raw-PII submissions before storage and redacts detector-class PII in admin/debug views.</p>
+<p>DueCare drafts; the user or trusted caseworker decides.</p>
+<p>If anything we ship looks like it violates this, treat it as a bug.</p>
+</div>
+</div></section>
+
+<section id="close" class="ms-close" data-screen-label="Mission &middot; Close"><div class="wrap">
+<span class="ix" style="font-family:var(--mono);font-size:11px;letter-spacing:0.12em;color:var(--ink-3);text-transform:uppercase;">10 &middot; Closing</span>
+<h2>DueCare is reusable safety infrastructure, not one chatbot.</h2>
+<div class="actions">
+<a href="/demo" class="btn primary">See the demo &rarr;</a>
+<a href="/hub" class="btn">Browse the hub</a>
+<a href="/docs" class="btn">Read the docs</a>
+</div>
+</div></section>
+{% include "_footer.html" %}
+</body></html>

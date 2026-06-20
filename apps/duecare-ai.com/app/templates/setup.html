@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Setup · DueCare AI</title>
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E1116'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23F7F6F1'%3ED%3C/text%3E%3C/svg%3E" />
+<style>
+  .setup-hero .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 56px; align-items: start;
+  }
+  @media (max-width: 920px) { .setup-hero .grid { grid-template-columns: 1fr; gap: 24px; } }
+  .setup-hero .toc {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    padding: 18px 20px;
+    margin-top: 28px;
+  }
+  .setup-hero .toc h3 {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.10em;
+    margin: 0 0 14px;
+  }
+  .setup-hero .toc ol {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; flex-direction: column; gap: 4px;
+    counter-reset: sstep;
+  }
+  .setup-hero .toc ol li { counter-increment: sstep; }
+  .setup-hero .toc ol li a {
+    display: grid; grid-template-columns: 32px 1fr auto;
+    gap: 12px; align-items: baseline;
+    padding: 10px 0;
+    border-top: 1px solid var(--line-soft);
+    font-size: 14.5px; color: var(--ink);
+    text-decoration: none; line-height: 1.3;
+    cursor: pointer;
+  }
+  .setup-hero .toc ol li:first-child a { border-top: 0; }
+  .setup-hero .toc ol li a::before {
+    content: counter(sstep, decimal-leading-zero);
+    font-family: var(--mono); font-size: 11px;
+    color: var(--ink-3); letter-spacing: 0.08em;
+  }
+  .setup-hero .toc ol li a .arrow {
+    font-family: var(--mono); font-size: 12px; color: var(--ink-3);
+  }
+  .setup-hero .toc ol li a:hover { color: var(--accent-ink); }
+  .setup-hero .toc ol li a:hover .arrow { color: var(--accent-ink); }
+  .track-panel[hidden] { display: none; }
+  .track-panel {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+    padding: 24px;
+    margin-top: 20px;
+  }
+  .track-panel .outcome {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent-ink);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .track-panel .lane-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+  }
+  .track-panel .lane-links a {
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+{% set active_nav = "setup" %}
+{% include "_nav.html" %}
+<section class="page-intro first setup-hero" data-screen-label="Setup · Intro">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <span class="kicker">Choose your track</span>
+        <h1>Get started in the right lane.</h1>
+        <p class="lede">DueCare has three jobs: prevent exploitation before it spreads,
+          assist victims and at-risk workers, and help stakeholders understand what is
+          happening and why. Pick the lane that matches your role to see the setup path,
+          docs, and first smoke check.</p>
+      </div>
+      <nav class="toc hero-toc" aria-label="Setup tracks on this page">
+        <h3>On this page</h3>
+        <ol>
+          <li><a href="#roles" data-track="plat"><span>Platform safety</span><span class="arrow">→</span></a></li>
+          <li><a href="#roles" data-track="ngo"><span>NGO &amp; regulator</span><span class="arrow">→</span></a></li>
+          <li><a href="#roles" data-track="worker"><span>Individual worker / mobile</span><span class="arrow">→</span></a></li>
+          <li><a href="#roles" data-track="research"><span>Researcher</span><span class="arrow">→</span></a></li>
+          <li><a href="#roles" data-track="sharing"><span>Anonymized knowledge sharing</span><span class="arrow">→</span></a></li>
+          <li><a href="#roles" data-track="dev"><span>Developer / integration partner</span><span class="arrow">→</span></a></li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="Setup · Tracks">
+  <div class="wrap">
+    <h2 class="sr-only">Choose your setup track</h2>
+    <div class="role-grid" id="roles" role="tablist" aria-label="Setup tracks">
+      <button class="role-card on" type="button" role="tab" aria-selected="true" aria-controls="track-details" data-role="plat">
+        <span class="glyph">01</span>
+        <span class="role-title">Platform safety</span>
+        <span class="role-desc">Job-post screening with grep rules + corridor packs. Aggregate flag-rates only.</span>
+      </button>
+      <button class="role-card" type="button" role="tab" aria-selected="false" aria-controls="track-details" data-role="ngo">
+        <span class="glyph">02</span>
+        <span class="role-title">NGO &amp; regulator</span>
+        <span class="role-desc">Caseworker copilot + regulator trend dashboard. Cases stay with the role that owns them.</span>
+      </button>
+      <button class="role-card" type="button" role="tab" aria-selected="false" aria-controls="track-details" data-role="worker">
+        <span class="glyph">03</span>
+        <span class="role-title">Individual worker / mobile</span>
+        <span class="role-desc">On-device sibling app for guidance, journaling, evidence organization, and safety planning.</span>
+      </button>
+      <button class="role-card" type="button" role="tab" aria-selected="false" aria-controls="track-details" data-role="research">
+        <span class="glyph">04</span>
+        <span class="role-title">Researcher</span>
+        <span class="role-desc">Cite-able pack hashes, evaluation packs, benchmark notebooks, trend signals, and rubric proposals.</span>
+      </button>
+      <button class="role-card" type="button" role="tab" aria-selected="false" aria-controls="track-details" data-role="sharing">
+        <span class="glyph">05</span>
+        <span class="role-title">Anonymized knowledge sharing</span>
+        <span class="role-desc">Sanitized knowledge-object exchange from reviewed evidence, without raw case files leaving local deployments.</span>
+      </button>
+      <button class="role-card" type="button" role="tab" aria-selected="false" aria-controls="track-details" data-role="dev">
+        <span class="glyph">06</span>
+        <span class="role-title">Developer / integration partner</span>
+        <span class="role-desc">API endpoints, pack registry, client snippets, version pinning, and integration-partner workflows.</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="Setup · Steps" id="track-details">
+  <div class="wrap" style="display:grid;grid-template-columns:1fr 320px;gap:40px;align-items:start;">
+    <div>
+      <div class="section-head" style="grid-template-columns:1fr;margin-bottom:24px;">
+        <div>
+          <span class="label">Setup track</span>
+          <h2 id="trackTitle" style="margin-top:8px;">01 · Platform safety</h2>
+          <p class="muted" id="trackLede" style="margin-top:8px;font-size:15px;">Prevention lane: screen recruitment and platform content before harm spreads, then hand explained risk signals to your existing review workflow.</p>
+        </div>
+      </div>
+
+      <div class="track-panel" data-panel="plat">
+        <div class="outcome">Outcome · prevent exploitation before it spreads</div>
+        <h3>Platform safety setup</h3>
+        <p class="muted" style="margin-top:8px;">Use the classifier and rule packs before harmful recruitment content reaches workers. Your moderation queue decides what action to take.</p>
+        <div class="stepper" style="--steps:3;margin-top:20px;">
+          <div class="step"><span class="num">Run the stack</span><h4>Start local services</h4><p>Use the repo lifecycle target for the chat and classifier services.</p></div>
+          <div class="step"><span class="num">Connect review flow</span><h4>Post content to the classifier API</h4><p>Use the platform safety API guide for the structured risk envelope.</p></div>
+          <div class="step"><span class="num">Escalate internally</span><h4>Moderators stay in control</h4><p>DueCare flags and explains; your existing trust-and-safety workflow acts.</p></div>
+        </div>
+        <div class="code-block" style="margin-top:20px;">
+          <div class="code-bar"><span>shell · platform pilot</span><button class="copy" onclick="copyBlock(this)">Copy</button></div>
+<pre><span class="tok-fn">git</span> clone https://github.com/TaylorAmarelTech/gemma4_comp
+<span class="tok-fn">cd</span> gemma4_comp
+<span class="tok-fn">make</span> demo
+<span class="tok-fn">make</span> doctor
+
+<span class="tok-c"># API shape: POST /api/classifier/evaluate</span>
+<span class="tok-c"># See docs/deployment_enterprise.md before wiring production traffic.</span></pre>
+        </div>
+        <div class="lane-links">
+          <a class="badge" href="/client-connect">Client connect</a>
+          <a class="badge" href="https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/deployment_enterprise.md">Platform safety API guide</a>
+          <a class="badge" href="https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/scenarios/enterprise_pilot.md">Platform pilot scenario</a>
+        </div>
+      </div>
+
+      <div class="track-panel" data-panel="ngo" hidden>
+        <div class="outcome">Outcome · assist victims and at-risk workers</div>
+        <h3>NGO &amp; regulator setup</h3>
+        <p class="muted" style="margin-top:8px;">Run DueCare on an office edge box for case analysis, triage, document bundles, referrals, and regulator pattern review.</p>
+        <div class="stepper" style="--steps:3;margin-top:20px;">
+          <div class="step"><span class="num">Install edge box</span><h4>Mac mini, NUC, or office PC</h4><p>The edge example includes Docker Compose, mDNS, backup, and caseworker onboarding.</p></div>
+          <div class="step"><span class="num">Open on LAN</span><h4>Use duecare.local</h4><p>Caseworkers use office browsers or Android phones connected to the office model endpoint.</p></div>
+          <div class="step"><span class="num">Operate safely</span><h4>Back up and review</h4><p>Use doctor and backup targets before pilots with real case teams.</p></div>
+        </div>
+        <div class="code-block" style="margin-top:20px;">
+          <div class="code-bar"><span>shell · NGO office edge</span><button class="copy" onclick="copyBlock(this)">Copy</button></div>
+<pre><span class="tok-fn">git</span> clone https://github.com/TaylorAmarelTech/gemma4_comp
+<span class="tok-fn">cd</span> gemma4_comp/examples/deployment/ngo-office-edge
+<span class="tok-fn">make</span> setup
+<span class="tok-fn">make</span> doctor
+
+<span class="tok-c"># Caseworkers open the office endpoint:</span>
+http://duecare.local</pre>
+        </div>
+        <div class="lane-links">
+          <a class="badge" href="https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/scenarios/ngo-office-deployment.md">NGO office guide</a>
+          <a class="badge" href="https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/examples/deployment/ngo-office-edge/README.md">Edge-box example</a>
+          <a class="badge" href="https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/scenarios/caseworker_workflow.md">Caseworker workflow</a>
+        </div>
+      </div>
+
+      <div class="track-panel" data-panel="worker" hidden>
+        <div class="outcome">Outcome · assist victims and at-risk workers</div>
+        <h3>Individual worker / mobile setup</h3>
+        <p class="muted" style="margin-top:8px;">Install DueCare Journey for plain-language guidance, journaling, evidence organization, and reports the worker chooses whether to share.</p>
+        <div class="stepper" style="--steps:3;margin-top:20px;">
+          <div class="step"><span class="num">Install APK</span><h4>No Play Store account required</h4><p>Download the latest Android release from the sibling app repository.</p></div>
+          <div class="step"><span class="num">First launch</span><h4>Choose journey + corridor</h4><p>The app asks for migration stage and corridor, then uses the configured local, on-device, or partner-controlled model path.</p></div>
+          <div class="step"><span class="num">Use reports</span><h4>Worker chooses what to share</h4><p>Journal, advice, and reports are designed for worker-controlled sharing with trusted helpers.</p></div>
+        </div>
+        <div class="code-block" style="margin-top:20px;">
+          <div class="code-bar"><span>Android · latest APK</span><button class="copy" onclick="copyBlock(this)">Copy</button></div>
+<pre><span class="tok-c"># Open this on the Android phone:</span>
+https://github.com/TaylorAmarelTech/duecare-journey-android/releases
+
+<span class="tok-c"># Current documented APK:</span>
+duecare-journey-v0.9.0-twenty-corridors-new-rules.apk</pre>
+        </div>
+        <div class="lane-links">
+          <a class="badge" href="https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/scenarios/worker-self-help.md">Worker self-help guide</a>
+          <a class="badge" href="https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/architecture/duecare_mobile.md">Mobile architecture</a>
+          <a class="badge" href="https://github.com/TaylorAmarelTech/duecare-journey-android/releases">Android releases</a>
+        </div>
+      </div>
+
+      <div class="track-panel" data-panel="research" hidden>
+        <div class="outcome">Outcome · understand what is happening and why</div>
+        <h3>Researcher setup</h3>
+        <p class="muted" style="margin-top:8px;">Use the Kaggle notebooks, reproducibility docs, pack hashes, and validator scripts to study patterns and verify the submission.</p>
+        <div class="stepper" style="--steps:3;margin-top:20px;">
+          <div class="step"><span class="num">Start on Kaggle</span><h4>Open the core notebooks</h4><p>Judges start with the omni harness chat, then the focused live demo.</p></div>
+          <div class="step"><span class="num">Reproduce locally</span><h4>Run tests and validators</h4><p>Use the repo validator for notebook and evidence-surface checks.</p></div>
+          <div class="step"><span class="num">Cite provenance</span><h4>Pin versions</h4><p>Reports and notebooks should cite model, git SHA, and dataset/version inputs.</p></div>
+        </div>
+        <div class="code-block" style="margin-top:20px;">
+          <div class="code-bar"><span>shell · local verification</span><button class="copy" onclick="copyBlock(this)">Copy</button></div>
+<pre><span class="tok-fn">git</span> clone https://github.com/TaylorAmarelTech/gemma4_comp
+<span class="tok-fn">cd</span> gemma4_comp
+<span class="tok-fn">make</span> test
+<span class="tok-fn">python</span> scripts/validate_notebooks.py</pre>
+        </div>
+        <div class="lane-links">
+          <a class="badge" href="/kernels">Active Kaggle kernels</a>
+          <a class="badge" href="https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/FOR_PEER_REVIEW.md">Peer review guide</a>
+          <a class="badge" href="https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/REPO_LAYOUT.md">Repo layout</a>
+        </div>
+      </div>
+
+      <div class="track-panel" data-panel="dev" hidden>
+        <div class="outcome">Outcome · build across prevention, assistance, or understanding</div>
+        <h3>Developer / integration partner setup</h3>
+        <p class="muted" style="margin-top:8px;">Pull verified packs, pin versions, submit public-source improvements, or embed DueCare in your own app or workflow.</p>
+        <div class="stepper" style="--steps:3;margin-top:20px;">
+          <div class="step"><span class="num">List packs</span><h4>Use the public hub API</h4><p>Start with the live pack registry endpoint, then fetch a pinned version.</p></div>
+          <div class="step"><span class="num">Build locally</span><h4>Use examples and packages</h4><p>Choose Docker, package install, or source checkout depending on integration depth.</p></div>
+          <div class="step"><span class="num">Propose updates</span><h4>Send public-source proposals</h4><p>Use client submission endpoints for vetted public facts, not private case content.</p></div>
+        </div>
+        <div class="code-block" style="margin-top:20px;">
+          <div class="code-bar"><span>shell · public pack API</span><button class="copy" onclick="copyBlock(this)">Copy</button></div>
+<pre><span class="tok-fn">curl</span> -fsSL <span class="tok-s">"https://duecare-ai.com/api/hub/packs?latest_only=true"</span> \
+  -H <span class="tok-s">"accept: application/json"</span>
+
+<span class="tok-fn">curl</span> -fsSL https://duecare-ai.com/api/hub/packs/phl-kwt-domestic \
+  -H <span class="tok-s">"accept: application/json"</span>
+
+<span class="tok-c"># See /client-connect for POST /api/hub/client/submission.</span></pre>
+        </div>
+        <div class="lane-links">
+          <a class="badge" href="/client-connect">Client connect</a>
+          <a class="badge" href="https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/install.md">Install guide</a>
+          <a class="badge" href="https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/examples/deployment/README.md">Deployment examples</a>
+        </div>
+      </div>
+
+      <div class="track-panel" data-panel="sharing" hidden>
+        <div class="outcome">Outcome · improve shared knowledge without raw cases</div>
+        <h3>Anonymized knowledge sharing setup</h3>
+        <p class="muted" style="margin-top:8px;">Export only reviewed, sanitized knowledge objects from local evidence graphs. The public hub stores consent-aware facts, hash receipts, and pack metadata, not raw narratives or private documents.</p>
+        <div class="stepper" style="--steps:3;margin-top:20px;">
+          <div class="step"><span class="num">Review locally</span><h4>Select candidate facts</h4><p>Start from confirmed evidence rows inside the caseworker or partner deployment.</p></div>
+          <div class="step"><span class="num">Sanitize</span><h4>Run local anonymization</h4><p>Remove PII, check re-identification risk, and keep consent metadata explicit.</p></div>
+          <div class="step"><span class="num">Submit</span><h4>Send a knowledge object</h4><p>The hub runs a second PII scan before storage and curator review.</p></div>
+        </div>
+        <div class="code-block" style="margin-top:20px;">
+          <div class="code-bar"><span>shell · anonymized signal API</span><button class="copy" onclick="copyBlock(this)">Copy</button></div>
+<pre><span class="tok-fn">curl</span> -fsSL <span class="tok-s">"https://duecare-ai.com/api/hub/signals"</span> \
+  -H <span class="tok-s">"content-type: application/json"</span> \
+  -d <span class="tok-s">'{"source":"partner_review","corridor":"PH-HK domestic work","risk_tags":["fee_request"],"summary":"Sanitized aggregate pattern only.","consent_basis":"authorized_sanitized_submission"}'</span></pre>
+        </div>
+        <div class="lane-links">
+          <a class="badge" href="/use-cases#uc-sharing">Sharing flow</a>
+          <a class="badge" href="/submit-information">Submit information</a>
+          <a class="badge" href="/submissions">Review submissions</a>
+        </div>
+      </div>
+    </div>
+
+    <aside style="display:flex;flex-direction:column;gap:16px;">
+      <div class="rail">
+        <span class="cap">Three outcomes</span>
+        <h4>Why the lanes exist</h4>
+        <ul style="margin-top:10px;">
+          <li><strong>Prevent:</strong> moderation and classifier paths stop risky content earlier.</li>
+          <li><strong>Assist:</strong> NGO, regulator, and mobile paths help workers and case teams.</li>
+          <li><strong>Understand:</strong> research paths explain who, what, where, when, and why.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="label">Need help</span>
+        <h4 style="margin-top:8px;">Office hours</h4>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-top:8px;">Weekly partner office hours for caseworkers and tech leads.</p>
+        <a href="/contact" class="btn btn-ghost" style="margin-top:14px;">Contact program team <span class="arrow">→</span></a>
+      </div>
+      <div class="card">
+        <span class="label">Verify install</span>
+        <h4 style="margin-top:8px;">Reproduce the eval</h4>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-top:8px;">Run the public harness on Kaggle to confirm your local results match.</p>
+        <div class="row" style="margin-top:12px;">
+          <a href="https://www.kaggle.com/code/taylorsamarel/duecare-app" class="badge verified">Kaggle</a>
+          <a href="https://github.com/TaylorAmarelTech/gemma4_comp" class="badge">GitHub</a>
+          <a href="/docs" class="badge">API docs</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section data-screen-label="Setup · Boundary table">
+  <div class="wrap">
+    <span class="label">Boundary, in plain language</span>
+    <h2 style="margin-top:8px;max-width:24ch;">What leaves your system. What stays local.</h2>
+    <table class="std" style="margin-top:32px;">
+      <thead>
+        <tr><th>Item</th><th>Origin</th><th>Public hub</th><th>Why</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Worker message text</td><td>Worker / caseworker device</td><td>Never crosses</td><td>Hub schema rejects free-text case fields.</td></tr>
+        <tr><td>Names · IDs · contact info</td><td>Worker / caseworker device</td><td>Never crosses</td><td>No PII column exists on any hub table.</td></tr>
+        <tr><td>Employer name / contract photo</td><td>Worker / caseworker device</td><td>Never crosses</td><td>Same as above. Identification by edge filter.</td></tr>
+        <tr><td>Anonymized pattern_id (e.g. <code>fee_request</code>)</td><td>Local model + grep</td><td>May cross. Opt-in only</td><td>Aggregated only. K-anon ≥ 30 floor.</td></tr>
+        <tr><td>Corridor + sector</td><td>Local config</td><td>May cross. Opt-in only</td><td>Anonymized buckets only. Used for trend rollups.</td></tr>
+        <tr><td>Pack version + pull-time</td><td>Local config</td><td>May cross</td><td>Audit reproducibility for curators.</td></tr>
+        <tr><td>Public-source URLs</td><td>You</td><td>Crosses (intended)</td><td>Public sources. Reviewed by curator.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% include "_footer.html" %}
+<script>
+const tracks = {
+  plat:     { title: "01 · Platform safety", lede: "Prevention lane: screen recruitment and platform content before harm spreads, then hand explained risk signals to your existing review workflow." },
+  ngo:      { title: "02 · NGO & regulator", lede: "Assistance lane: run case analysis, triage, document preparation, referrals, and regulator pattern review on infrastructure your team controls." },
+  worker:   { title: "03 · Individual worker / mobile", lede: "Assistance lane: install the Android app for worker-controlled guidance, journaling, evidence organization, and safety planning." },
+  research: { title: "04 · Researcher", lede: "Understanding lane: use notebooks, packs, trend signals, and provenance records to explain what is happening and why." },
+  sharing:  { title: "05 · Anonymized knowledge sharing", lede: "Cross-cutting lane: convert reviewed, redacted facts into reusable knowledge objects without moving raw worker case data into the public hub." },
+  dev:      { title: "06 · Developer / integration partner", lede: "Cross-cutting lane: embed DueCare into your own prevention, assistance, or research workflow through APIs, packs, Docker, and examples." }
+};
+function selectTrack(role) {
+  document.querySelectorAll('.role-card').forEach(x => {
+    const selected = x.dataset.role === role;
+    x.classList.toggle('on', selected);
+    x.setAttribute('aria-selected', selected ? 'true' : 'false');
+  });
+  const t = tracks[role];
+  if (t) {
+    document.getElementById('trackTitle').textContent = t.title;
+    document.getElementById('trackLede').textContent = t.lede;
+  }
+  document.querySelectorAll('.track-panel').forEach(panel => {
+    panel.hidden = panel.dataset.panel !== role;
+  });
+}
+document.querySelectorAll('.role-card').forEach(c => c.addEventListener('click', () => selectTrack(c.dataset.role)));
+document.querySelectorAll('.setup-hero .toc a[data-track]').forEach(a => a.addEventListener('click', () => selectTrack(a.dataset.track)));
+function copyBlock(btn) {
+  const txt = btn.closest('.code-block').querySelector('pre').innerText;
+  navigator.clipboard.writeText(txt);
+  btn.textContent = "Copied"; btn.classList.add('ok');
+  setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove('ok'); }, 1400);
+}
+</script>
+
+</body>
+</html>
