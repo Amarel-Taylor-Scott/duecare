@@ -683,6 +683,39 @@ Ten registered models in `configs/duecare/models.yaml`:
 Eight model adapters in total. New providers = new adapter file + new
 YAML row; no changes to any downstream layer.
 
+### Model providers (unified, pluggable chat layer)
+
+The harness and chat path can call any of these chat backends through
+**one OpenAI-compatible interface**. Pick the active provider with the
+`LLM_PROVIDER` environment variable; the default is **Ollama**, a local
+model, so it works **offline with no API key**:
+
+```python
+from duecare.models import resolve_provider
+from duecare.core.schemas import ChatMessage
+
+model = resolve_provider()  # honors LLM_PROVIDER; defaults to local Ollama
+print(model.generate([ChatMessage(role="user", content="Hi")]).text)
+```
+
+| Provider (`LLM_PROVIDER=`) | Base URL | Key env var | Model env var (default) | Notes |
+|---|---|---|---|---|
+| `ollama` **(default)** | `http://localhost:11434/v1` | *(none — local, keyless)* | `OLLAMA_MODEL` (`batiai/gemma4-e2b:q4`) | **Offline default.** Start with `ollama serve`. |
+| `openai` | `https://api.openai.com/v1` | `OPENAI_API_KEY` | `OPENAI_MODEL` (`gpt-4o-mini`) | Standard OpenAI. |
+| `glm` | `https://open.bigmodel.cn/api/paas/v4` | `GLM_API_KEY` (fallback `ZHIPU_API_KEY`) | `GLM_MODEL` (`glm-4-flash`) | Zhipu; needs a key. |
+| `kimi` | `https://api.moonshot.cn/v1` | `KIMI_API_KEY` (fallback `MOONSHOT_API_KEY`) | `KIMI_MODEL` (`moonshot-v1-8k`) | Moonshot; needs a key. |
+
+All four are OpenAI-compatible, so a single client
+(`OpenAICompatibleModel`) serves them all, parameterised by
+base_url / api_key_env / model. **No secrets are committed** — every key
+is read from the environment at call time (see `.env.example`). The model
+strings for `glm`/`kimi` are overridable defaults, not pinned versions.
+
+The one-command demo honors this too: `python scripts/demo_safety_harness.py
+--live` runs the baseline arm against a real model via `LLM_PROVIDER`
+(defaulting to the local Ollama model), while the plain demo stays fully
+offline and deterministic.
+
 ## The 12-agent swarm
 
 ```

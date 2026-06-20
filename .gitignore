@@ -95,8 +95,18 @@ captures/
 *.pb
 *.bin
 checkpoints/
+# Ignore downloaded model-weight / adapter directories, but NOT the Python
+# source package `duecare.models` (a directory literally named `models/`).
+# These patterns were previously unanchored and silently excluded the entire
+# duecare-llm-models source tree from git; anchor + negate to fix that.
 models/
 adapters/
+!packages/duecare-llm-models/src/duecare/models/
+!packages/duecare-llm-models/src/duecare/models/**
+# Re-assert the byte-code ignore after the broad negation above so the
+# source package is tracked but its compiled artifacts are not.
+packages/duecare-llm-models/src/duecare/models/**/__pycache__/
+packages/duecare-llm-models/src/duecare/models/**/*.pyc
 *.lora
 
 # ---- Datasets / generated data (regenerated via scripts/) ----
