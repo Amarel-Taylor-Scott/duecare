@@ -407,7 +407,7 @@ sudo apt update && sudo apt install -y docker.io docker-compose-plugin git
 sudo systemctl enable --now docker
 
 # clone + deploy
-git clone https://github.com/TaylorAmarelTech/gemma4_comp
+git clone https://github.com/Amarel-Taylor-Scott/duecare
 cd gemma4_comp
 docker compose up -d
 docker compose logs -f             # tail to confirm chat + classifier + ollama healthy

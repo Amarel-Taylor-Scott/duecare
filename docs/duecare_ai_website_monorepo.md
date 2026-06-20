@@ -33,7 +33,7 @@ rootDir: apps/duecare-ai.com
 Target service settings:
 
 ```text
-Repository:    TaylorAmarelTech/gemma4_comp
+Repository:    Amarel-Taylor-Scott/duecare
 Branch:        master
 Service:       duecare-ai-hub
 Runtime:       Docker
@@ -53,7 +53,7 @@ Render's `rootDir` makes Render build only the website folder. It does not hide 
 In Render, update the existing `duecare-ai-hub` service or create a replacement service with these settings:
 
 ```text
-Repo:            https://github.com/TaylorAmarelTech/gemma4_comp
+Repo:            https://github.com/Amarel-Taylor-Scott/duecare
 Branch:          master
 Root Directory:  apps/duecare-ai.com
 Runtime:         Docker

@@ -17,7 +17,7 @@ name = "gemma4_comp"
 version = "0.1.0"
 description = "DueCare AI — Gemma 4-powered safety infrastructure for migrant-worker protection (Gemma 4 Good Hackathon submission)."
 homepage = "https://duecare-ai.com"
-repository = "https://github.com/TaylorAmarelTech/gemma4_comp"
+repository = "https://github.com/Amarel-Taylor-Scott/duecare"
 license = "MIT"
 keywords = ["gemma-4", "safety", "migrant-workers", "trafficking", "hackathon"]
 

@@ -5,12 +5,12 @@ site_description: >-
   workers, NGOs, regulators, and researchers fighting recruitment
   fraud and trafficking. MIT licensed. Runs offline.
 site_author: Taylor Amarel
-repo_url: https://github.com/TaylorAmarelTech/gemma4_comp
-repo_name: TaylorAmarelTech/gemma4_comp
+repo_url: https://github.com/Amarel-Taylor-Scott/duecare
+repo_name: Amarel-Taylor-Scott/duecare
 edit_uri: edit/master/docs/
 copyright: >-
   MIT licensed.
-  <a href="https://github.com/TaylorAmarelTech/gemma4_comp">Source on GitHub.</a>
+  <a href="https://github.com/Amarel-Taylor-Scott/duecare">Source on GitHub.</a>
 
 theme:
   name: material

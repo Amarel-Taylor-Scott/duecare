@@ -48,7 +48,7 @@ Everything stays on your phone.
 On a Mac mini or any laptop with Docker:
 
 ```bash
-git clone https://github.com/TaylorAmarelTech/gemma4_comp
+git clone https://github.com/Amarel-Taylor-Scott/duecare
 cd gemma4_comp
 make demo
 ```
@@ -65,7 +65,7 @@ for the 90-minute office-deployment guide.
 Reproduce the published harness-lift number:
 
 ```bash
-git clone https://github.com/TaylorAmarelTech/gemma4_comp
+git clone https://github.com/Amarel-Taylor-Scott/duecare
 cd gemma4_comp
 ollama pull gemma4:e2b
 python scripts/run_local_gemma.py --graded-only --output reproduce.jsonl
@@ -176,7 +176,7 @@ If you tried one of the above and got stuck:
 | APK installed but chat says "stub" | The on-device model isn't downloaded yet. Settings → On-device model → Download via Wi-Fi (~1.5 GB) |
 | Anything else | `make doctor` (in the cloned repo) prints a one-screen diagnostic |
 
-If you're still stuck, file an issue: https://github.com/TaylorAmarelTech/gemma4_comp/issues
+If you're still stuck, file an issue: https://github.com/Amarel-Taylor-Scott/duecare/issues
 
 ## What "tried it for 2 minutes" doesn't tell you
 

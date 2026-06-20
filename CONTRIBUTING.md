@@ -176,7 +176,7 @@ kernel), see
 
 ```bash
 # Clone
-git clone https://github.com/TaylorAmarelTech/gemma4_comp
+git clone https://github.com/Amarel-Taylor-Scott/duecare
 cd gemma4_comp
 
 # Install in editable mode for the workspace packages

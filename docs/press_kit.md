@@ -2,7 +2,7 @@
 
 > Materials for journalists, NGO communications staff, academics
 > writing about Duecare. All content here is freely usable —
-> attribute as "Duecare project, MIT-licensed, github.com/TaylorAmarelTech/gemma4_comp".
+> attribute as "Duecare project, MIT-licensed, github.com/Amarel-Taylor-Scott/duecare".
 
 ## One-paragraph summary
 
@@ -146,7 +146,7 @@ license; please preserve any visible attribution lines.)
 
 | | |
 |---|---|
-| **Source code** | https://github.com/TaylorAmarelTech/gemma4_comp |
+| **Source code** | https://github.com/Amarel-Taylor-Scott/duecare |
 | **Android app** | https://github.com/TaylorAmarelTech/duecare-journey-android |
 | **Latest APK** | https://github.com/TaylorAmarelTech/duecare-journey-android/releases |
 | **Live demo (Kaggle)** | https://www.kaggle.com/code/taylorsamarel/duecare-live-demo |
@@ -241,7 +241,7 @@ model_revision)` per [RESULTS.md](../RESULTS.md). To independently
 reproduce:
 
 ```bash
-git clone https://github.com/TaylorAmarelTech/gemma4_comp
+git clone https://github.com/Amarel-Taylor-Scott/duecare
 cd gemma4_comp
 git checkout <sha>                              # the cited commit
 ollama pull gemma4:e2b

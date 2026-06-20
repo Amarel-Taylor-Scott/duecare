@@ -122,7 +122,7 @@ deployed (Render / Cloud Run / Helm / etc., per `docs/cloud_deployment.md`).
 ```html
 <!-- on any HTML page -->
 <div id="duecare-chat"></div>
-<script src="https://cdn.jsdelivr.net/gh/TaylorAmarelTech/gemma4_comp@latest/examples/embedding/web-widget/duecare-widget.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/Amarel-Taylor-Scott/duecare@latest/examples/embedding/web-widget/duecare-widget.js"></script>
 <script>
   Duecare.mount('#duecare-chat', {
     apiUrl: 'https://your-duecare-deploy.example.com',

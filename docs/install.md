@@ -8,13 +8,13 @@ in production." Pick one.
 Linux / macOS / WSL:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/TaylorAmarelTech/gemma4_comp/master/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Amarel-Taylor-Scott/duecare/master/scripts/install.sh | bash
 ```
 
 Windows PowerShell:
 
 ```powershell
-iex (irm https://raw.githubusercontent.com/TaylorAmarelTech/gemma4_comp/master/scripts/install.ps1)
+iex (irm https://raw.githubusercontent.com/Amarel-Taylor-Scott/duecare/master/scripts/install.ps1)
 ```
 
 What it does:
@@ -37,7 +37,7 @@ python -m duecare.chat.run_server  # opens http://localhost:8080
 Needs Docker Desktop (Windows / macOS) or Docker Engine + Compose plugin (Linux).
 
 ```bash
-git clone https://github.com/TaylorAmarelTech/gemma4_comp
+git clone https://github.com/Amarel-Taylor-Scott/duecare
 cd gemma4_comp
 docker compose up
 ```
@@ -87,7 +87,7 @@ pip install 'duecare-llm[all]'
 ## Path 4: Source / contributor (`make install`)
 
 ```bash
-git clone https://github.com/TaylorAmarelTech/gemma4_comp
+git clone https://github.com/Amarel-Taylor-Scott/duecare
 cd gemma4_comp
 make install         # uses uv if installed, else pip-editable
 make verify          # smoke check

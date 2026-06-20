@@ -59,7 +59,7 @@ import uuid
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 NOTEBOOK_PATH = REPO_ROOT / "kaggle" / "04-task-notebook-v5" / "task_notebook.ipynb"
 
-DUECARE_REPO = "TaylorAmarelTech/gemma4_comp"
+DUECARE_REPO = "Amarel-Taylor-Scott/duecare"
 DUECARE_COMMIT_SHA = "d98dd9f"
 
 TASK_NAME_BASE = "duecare_migrant_worker_safety_benchmark_v5"

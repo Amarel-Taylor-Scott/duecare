@@ -333,7 +333,7 @@ CELLS = [
         "        url = 'https://openrouter.ai/api/v1/chat/completions'\n"
         "        headers = {'Authorization': f'Bearer {OPENROUTER_API_KEY}',\n"
         "                   'Content-Type': 'application/json',\n"
-        "                   'HTTP-Referer': 'https://github.com/TaylorAmarelTech/gemma4_comp',\n"
+        "                   'HTTP-Referer': 'https://github.com/Amarel-Taylor-Scott/duecare',\n"
         "                   'X-Title': 'DueCare Rubric Generator'}\n"
         "        payload = {'model': GENERATOR_MODEL,\n"
         "                   'messages': [{'role': 'user', 'content': RUBRIC_GENERATION_PROMPT.format(prompt_text=prompt_text)}],\n"

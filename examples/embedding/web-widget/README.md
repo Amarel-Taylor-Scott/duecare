@@ -6,7 +6,7 @@ Single-file embeddable chat — drop-in for any HTML page.
 
 ```html
 <div id="duecare-chat" style="height:600px"></div>
-<script src="https://cdn.jsdelivr.net/gh/TaylorAmarelTech/gemma4_comp@latest/examples/embedding/web-widget/duecare-widget.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/Amarel-Taylor-Scott/duecare@latest/examples/embedding/web-widget/duecare-widget.js"></script>
 <script>
   Duecare.mount('#duecare-chat', {
     apiUrl: 'https://your-duecare-deploy.example.com',

@@ -222,7 +222,7 @@ For when your procurement officer needs the one-pager:
   labour corridors.
 - **Support:** Open-source community + paid support tiers
   available from DueCare project staff.
-- **Source:** `github.com/TaylorAmarelTech/gemma4_comp`. Public
+- **Source:** `github.com/Amarel-Taylor-Scott/duecare`. Public
   repository; agency self-hosts a private fork.
 
 ## What can go wrong + how to handle it

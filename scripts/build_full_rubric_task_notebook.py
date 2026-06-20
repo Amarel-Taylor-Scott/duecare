@@ -15,7 +15,7 @@ v4 changes (from v3):
 
   2. **Live duecare import.** Dimensions are read at runtime from
      `duecare.chat.harness.EVALUATION_QUESTIONS` (pinned commit of
-     TaylorAmarelTech/gemma4_comp), not inlined.
+     Amarel-Taylor-Scott/duecare), not inlined.
 
   3. **+5 rows from the 2025-08 OpenAI gpt-oss-20b red-teaming writeup**
      (V1 was already in; V2/V3/V4/V5 are new). Battle-tested
@@ -65,7 +65,7 @@ NOTEBOOK_PATH = REPO_ROOT / "kaggle" / "04-task-notebook-fresh" / "task_notebook
 # version is published. The default value below is overridden at build
 # time by the current HEAD short SHA so the kbench cache key changes
 # every time the notebook is regenerated.
-DUECARE_REPO = "TaylorAmarelTech/gemma4_comp"
+DUECARE_REPO = "Amarel-Taylor-Scott/duecare"
 DUECARE_COMMIT_SHA = "e0b4513"
 
 

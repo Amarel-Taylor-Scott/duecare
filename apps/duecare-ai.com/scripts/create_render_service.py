@@ -16,7 +16,7 @@ from typing import Any
 
 API_BASE = "https://api.render.com/v1"
 SERVICE_NAME = "duecare-ai-hub"
-REPO_URL = "https://github.com/TaylorAmarelTech/gemma4_comp"
+REPO_URL = "https://github.com/Amarel-Taylor-Scott/duecare"
 BRANCH = "master"
 ROOT_DIR = "apps/duecare-ai.com"
 DOMAINS = ("duecare-ai.com", "www.duecare-ai.com")

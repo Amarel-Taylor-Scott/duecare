@@ -20,6 +20,13 @@ dev = [
     "repomix>=0.2.0",
 ]
 
+# The workspace root is a virtual project, not a distributable package
+# (there is no `forge_workspace/` importable tree). Marking it non-package
+# stops `uv sync --all-packages` from trying -- and failing -- to build a
+# wheel for it via hatchling.
+[tool.uv]
+package = false
+
 # uv workspace - one workspace member per package directory.
 # All 17 packages live here so `uv sync --all-packages` installs the
 # whole graph and CI / make build / pytest see everything.

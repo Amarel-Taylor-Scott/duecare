@@ -220,5 +220,5 @@ risks we have mitigated:
 
 If you find a license violation in this project — either a missing
 attribution or a mistakenly bundled all-rights-reserved asset — open
-a GitHub issue at <https://github.com/TaylorAmarelTech/gemma4_comp/issues>
+a GitHub issue at <https://github.com/Amarel-Taylor-Scott/duecare/issues>
 or email the project author. We treat license issues as P0 fixes.

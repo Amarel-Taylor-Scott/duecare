@@ -233,7 +233,7 @@ historical escalations."
 1. This pitch outline
 2. [`04_platform_specialist_tier.md`](04_platform_specialist_tier.md)
    — the technical integration brief
-3. The link to `github.com/TaylorAmarelTech/gemma4_comp`
+3. The link to `github.com/Amarel-Taylor-Scott/duecare`
 4. The 30-second demo video (see
    [`04_platform_pilot_demo.md`](04_platform_pilot_demo.md))
 

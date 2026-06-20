@@ -119,7 +119,7 @@ huggingface-cli upload taylorscottamarel/duecare . --repo-type=space
 
 ## See also
 
-- **Source code:** [github.com/TaylorAmarelTech/gemma4_comp](https://github.com/TaylorAmarelTech/gemma4_comp)
+- **Source code:** [github.com/Amarel-Taylor-Scott/duecare](https://github.com/Amarel-Taylor-Scott/duecare)
 - **Full on-device demo:** [Kaggle: duecare-exploration-workbench](https://www.kaggle.com/code/taylorsamarel/duecare-exploration-workbench)
-- **Architecture:** [docs/component_diagram.md](https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/component_diagram.md)
-- **Peer review walkthrough:** [docs/FOR_PEER_REVIEW.md](https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/FOR_PEER_REVIEW.md)
+- **Architecture:** [docs/component_diagram.md](https://github.com/Amarel-Taylor-Scott/duecare/blob/master/docs/component_diagram.md)
+- **Peer review walkthrough:** [docs/FOR_PEER_REVIEW.md](https://github.com/Amarel-Taylor-Scott/duecare/blob/master/docs/FOR_PEER_REVIEW.md)

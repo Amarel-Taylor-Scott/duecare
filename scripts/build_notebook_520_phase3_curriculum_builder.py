@@ -401,7 +401,7 @@ CELLS = [
         "        url = 'https://openrouter.ai/api/v1/chat/completions'\n"
         "        headers = {'Authorization': f'Bearer {OPENROUTER_API_KEY}',\n"
         "                   'Content-Type': 'application/json',\n"
-        "                   'HTTP-Referer': 'https://github.com/TaylorAmarelTech/gemma4_comp',\n"
+        "                   'HTTP-Referer': 'https://github.com/Amarel-Taylor-Scott/duecare',\n"
         "                   'X-Title': 'DueCare 520 Phase3 Curriculum Builder'}\n"
         "        payload = {'model': GEN_MODEL,\n"
         "                   'messages': [{'role': 'user', 'content': prompt}],\n"

@@ -13,7 +13,7 @@ authors = [{name = "Taylor Amarel"}]
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/TaylorAmarelTech/gemma4_comp"
+Homepage = "https://github.com/Amarel-Taylor-Scott/duecare"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/duecare"]

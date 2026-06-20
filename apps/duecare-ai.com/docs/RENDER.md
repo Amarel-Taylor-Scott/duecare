@@ -61,7 +61,7 @@ Type:           Web Service
 Runtime:        Docker
 Region:         Oregon
 Plan:           Starter for production
-Repository:     TaylorAmarelTech/gemma4_comp
+Repository:     Amarel-Taylor-Scott/duecare
 Branch:         master
 Root directory: apps/duecare-ai.com
 Dockerfile:     ./Dockerfile
@@ -89,7 +89,7 @@ No Stripe, Resend, PostHog, peer federation, or user-auth keys are needed for th
 
 ## First deploy checklist
 
-1. Create or update a Render Web Service from `TaylorAmarelTech/gemma4_comp`.
+1. Create or update a Render Web Service from `Amarel-Taylor-Scott/duecare`.
 2. Use Docker runtime.
 3. Set branch to `master`.
 4. Set root directory to `apps/duecare-ai.com`.

@@ -20,7 +20,7 @@ KERNEL_ID = "taylorsamarel/duecare-000-index"
 KERNEL_TITLE = "DueCare 000 Index"
 WHEELS_DATASET = "taylorsamarel/duecare-llm-wheels"
 KEYWORDS = ["gemma", "safety", "llm", "trafficking", "tutorial"]
-PUBLIC_REPO_URL = "https://github.com/TaylorAmarelTech/gemma4_comp"
+PUBLIC_REPO_URL = "https://github.com/Amarel-Taylor-Scott/duecare"
 JUDGES_GUIDE_URL = PUBLIC_REPO_URL + "/blob/main/docs/FOR_KAGGLE_JUDGES.md"
 WRITEUP_URL = "https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups"
 

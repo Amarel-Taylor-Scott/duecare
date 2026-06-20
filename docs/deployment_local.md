@@ -57,7 +57,7 @@ Imports), the Pipeline modal, the history queue — running on my own GPU."
 
 ```bash
 # 1. Clone
-git clone https://github.com/TaylorAmarelTech/gemma4_comp
+git clone https://github.com/Amarel-Taylor-Scott/duecare
 cd gemma4_comp
 
 # 2. Build the wheels (uv recommended)

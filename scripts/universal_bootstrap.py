@@ -109,7 +109,7 @@ class DueCareInstaller:
 
     def _install_from_releases(self) -> Dict[str, any]:
         """Try installing from GitHub release assets."""
-        base_url = f"https://github.com/TaylorAmarelTech/gemma4_comp/releases/download/v{self.version}"
+        base_url = f"https://github.com/Amarel-Taylor-Scott/duecare/releases/download/v{self.version}"
 
         wheel_urls = []
         for pkg in self.packages:
@@ -133,7 +133,7 @@ class DueCareInstaller:
         repo_packages = []
         for pkg in self.packages:
             repo_packages.append(
-                f"git+https://github.com/TaylorAmarelTech/gemma4_comp.git@main#subdirectory=packages/{pkg}"
+                f"git+https://github.com/Amarel-Taylor-Scott/duecare.git@main#subdirectory=packages/{pkg}"
             )
 
         cmd = [
@@ -155,7 +155,7 @@ class DueCareInstaller:
         print("   Copy and run these individually if automatic installation fails:\n")
 
         for pkg in self.packages:
-            print(f"   !pip install git+https://github.com/TaylorAmarelTech/gemma4_comp.git#subdirectory=packages/{pkg}")
+            print(f"   !pip install git+https://github.com/Amarel-Taylor-Scott/duecare.git#subdirectory=packages/{pkg}")
 
         return {"success": False, "error": message}
 

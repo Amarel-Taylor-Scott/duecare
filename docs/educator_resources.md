@@ -232,7 +232,7 @@ If a student paper / dissertation references Duecare:
   year         = 2026,
   publisher    = {GitHub},
   version      = {0.1.0},
-  url          = {https://github.com/TaylorAmarelTech/gemma4_comp}
+  url          = {https://github.com/Amarel-Taylor-Scott/duecare}
 }
 ```
 
@@ -258,4 +258,4 @@ for non-commercial academic use.
 
 If you adapt for commercial use (paid bootcamp, certified course,
 etc.), please attribute and link back to
-https://github.com/TaylorAmarelTech/gemma4_comp.
+https://github.com/Amarel-Taylor-Scott/duecare.

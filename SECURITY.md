@@ -31,7 +31,7 @@ ordinary bugs:
 Functional bugs (e.g. a GREP rule has a bad regex, the cloudflared
 tunnel times out, a notebook cell prints garbled output) are
 ordinary bugs — open a regular issue at
-[github.com/TaylorAmarelTech/gemma4_comp/issues](https://github.com/TaylorAmarelTech/gemma4_comp/issues).
+[github.com/Amarel-Taylor-Scott/duecare/issues](https://github.com/Amarel-Taylor-Scott/duecare/issues).
 
 ## Coordinated disclosure
 

@@ -123,7 +123,7 @@ def build() -> Path:
               "Raw case data stays local.",
               font=tag_font, fill=TEXT)
     draw.text((title_x, tag_y + 35),
-              "Gemma 4 Good Hackathon \u2022 github.com/TaylorAmarelTech/gemma4_comp",
+              "Gemma 4 Good Hackathon \u2022 github.com/Amarel-Taylor-Scott/duecare",
               font=stat_label_font, fill=TEXT_DIM)
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

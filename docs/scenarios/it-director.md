@@ -93,7 +93,7 @@ has the per-RPS sizing tables and a load-test script.
 |---|---|
 | Maintainer | Single individual (Taylor Amarel) — see `SECURITY.md` |
 | License | MIT (commercial use OK; no attribution required for non-derivative use) |
-| Source code | Public on GitHub: `TaylorAmarelTech/gemma4_comp` |
+| Source code | Public on GitHub: `Amarel-Taylor-Scott/duecare` |
 | Image registry | Public on GHCR: `ghcr.io/tayloramareltech/duecare-llm` |
 | Dep on Big Tech APIs at runtime | None by default. Optional: Cloud Gemma routing (Ollama-compatible / OpenAI / HF Inference) |
 | Going-out-of-business risk | Low — you can fork the repo + run the image you already pulled |

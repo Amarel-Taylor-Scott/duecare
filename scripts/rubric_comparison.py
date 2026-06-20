@@ -59,11 +59,37 @@ HARNESS_INIT = (
 
 
 def _load_harness() -> Any:
-    """Import the harness module by file path so this script works
-    even when the local Python build toolchain is broken (Python 3.14
-    typing_extensions issue)."""
-    spec = importlib.util.spec_from_file_location("h", HARNESS_INIT)
+    """Load the chat harness module.
+
+    Prefers a normal package import (`duecare.chat.harness`) so that the
+    harness's own relative imports (`from . import _governance`) resolve.
+    This works whenever the `duecare-llm-chat` package is installed, e.g.
+    after `pip install -e packages/duecare-llm-chat`.
+
+    Falls back to a file-path import that registers the parent package on
+    `sys.modules` first -- needed when the local build toolchain is broken
+    (historical Python 3.14 typing_extensions issue) and the package is
+    not installed.
+    """
+    try:
+        import duecare.chat.harness as harness_module
+
+        return harness_module
+    except Exception:
+        pass
+
+    # Fallback: import by file path. Register the `duecare.chat` parent
+    # package on sys.modules so the harness's relative imports resolve.
+    import sys
+
+    pkg_src = REPO_ROOT / "packages" / "duecare-llm-chat" / "src"
+    if str(pkg_src) not in sys.path:
+        sys.path.insert(0, str(pkg_src))
+    spec = importlib.util.spec_from_file_location(
+        "duecare.chat.harness", HARNESS_INIT
+    )
     module = importlib.util.module_from_spec(spec)
+    sys.modules["duecare.chat.harness"] = module
     spec.loader.exec_module(module)
     return module
 

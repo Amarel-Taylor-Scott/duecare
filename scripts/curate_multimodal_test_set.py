@@ -160,7 +160,7 @@ _CORRIDOR_WORDS = (
 # OWASP-style polite UA + standard timeout.
 _UA = (
     "duecare-curate/1.0 "
-    "(https://github.com/TaylorAmarelTech/gemma4_comp; "
+    "(https://github.com/Amarel-Taylor-Scott/duecare; "
     "contact: research@duecare.example)"
 )
 

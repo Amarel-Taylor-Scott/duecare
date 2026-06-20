@@ -195,7 +195,7 @@ It will be wrong. Specifically:
 When this happens:
 
 1. Don't use the wrong citation. Cite the correct source you found.
-2. File an issue at https://github.com/TaylorAmarelTech/gemma4_comp/issues
+2. File an issue at https://github.com/Amarel-Taylor-Scott/duecare/issues
    with the prompt + the wrong response (PII redacted) + the right
    answer. The corpus gets updated.
 3. If the corridor / regulator is missing entirely, you can add it

@@ -60,7 +60,7 @@ def main() -> None:
         fail("stale 'coming soon' copy is still present")
     ok("no stale 'coming soon' copy")
 
-    if "github.com/TaylorAmarelTech/gemma4_comp" not in all_text:
+    if "github.com/Amarel-Taylor-Scott/duecare" not in all_text:
         fail("public GitHub repo link missing")
     if "docs/FOR_KAGGLE_JUDGES.md" not in all_text:
         fail("judges guide link missing")

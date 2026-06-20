@@ -34,7 +34,7 @@ If a design choice increases the risk of overlap, clipping, bad mobile behavior,
 
 ## Current implementation facts
 
-- Repo: `TaylorAmarelTech/gemma4_comp`
+- Repo: `Amarel-Taylor-Scott/duecare`
 - Branch: `master`
 - Website folder: `apps/duecare-ai.com`
 - Render root directory: `apps/duecare-ai.com`

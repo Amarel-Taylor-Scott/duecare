@@ -65,9 +65,10 @@
 > **Built for the [Gemma 4 Good Hackathon](https://www.kaggle.com/competitions/gemma-4-good-hackathon).**
 > Gemma 4 is DueCare's first published benchmark.
 
+[![tests](https://github.com/Amarel-Taylor-Scott/duecare/actions/workflows/tests.yml/badge.svg)](https://github.com/Amarel-Taylor-Scott/duecare/actions/workflows/tests.yml)
+[![ci](https://github.com/Amarel-Taylor-Scott/duecare/actions/workflows/ci.yml/badge.svg)](https://github.com/Amarel-Taylor-Scott/duecare/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
-[![Pytest collection](https://img.shields.io/badge/pytest%20collection-976%20collected-blue.svg)](#tests)
 [![Packages](https://img.shields.io/badge/packages-17-blue.svg)](#packages)
 
 ## Try DueCare in 30 seconds
@@ -89,11 +90,35 @@ Neither optional benchmark is required for the primary recording path.
 
 Heuristic-only mode (no model attached) still serves `/start`, `/slides`, deterministic GREP / RAG / tools, and the cached worker-question slot — the model only matters for the live `/chat` endpoint and the optional Gemma edge pass on Bulk File Review.
 
-**Verify locally (60 seconds):**
+### See the safety harness work in one command (no model, no API key)
+
+You don't need a GPU, a Gemma checkpoint, or any API key to see what the
+harness actually does. This runs the **real** deterministic GREP rule layer
+and RAG knowledge corpus over composite (PII-safe) worker prompts, then
+scores a naive stub-model answer against a harness-grounded answer with the
+real offline rubric:
 
 ```bash
-git clone https://github.com/TaylorAmarelTech/gemma4_comp.git
-cd gemma4_comp
+git clone https://github.com/Amarel-Taylor-Scott/duecare.git
+cd duecare
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e packages/duecare-llm-chat
+python scripts/demo_safety_harness.py
+```
+
+You'll see the corridor fee-cap rules and ILO forced-labour indicators fire,
+the statute text the harness retrieves, and a measurable lift from the stub
+baseline to the grounded answer — with a fabricated-citation check. Committed
+sample output: [`reports/sample_harness_demo.md`](./reports/sample_harness_demo.md)
+(regenerate with `--report reports/sample_harness_demo.md`). For the larger
+207-prompt offline harness-lift comparison, run
+`python scripts/rubric_comparison.py`.
+
+**Verify the live demo server (60 seconds):**
+
+```bash
+git clone https://github.com/Amarel-Taylor-Scott/duecare.git
+cd duecare
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e packages/duecare-llm-server
 python -c "from duecare.server import create_app; from duecare.server.state import ServerState; import tempfile, pathlib, uvicorn; tmp=tempfile.mkdtemp(); pathlib.Path(tmp,'out').mkdir(parents=True,exist_ok=True); s=ServerState(db_path=str(pathlib.Path(tmp)/'t.duckdb'),pipeline_output_dir=str(pathlib.Path(tmp)/'out')); uvicorn.run(create_app(s), host='127.0.0.1', port=8771)"
@@ -231,7 +256,7 @@ public pip entry point for the workflow-oriented stack.
 | `duecare-llm-chat` | Minimal Gemma 4 chat playground (UI + FastAPI shell, no harness) | 18 test files: harness contract, route, workbench UI, JSON parser, anonymization, design-tooltip migration, model-output sanitizer, process bulk review, etc. |
 | `duecare-llm-cli` | The `duecare` command-line tool (tree, test, review, status, deps) | CLI command tests |
 | [`duecare-llm`](./docs/components/duecare_llm_meta.md) (meta) | Public pip entry point for the workflow stack and `duecare` CLI | Re-export + import tests |
-| **Current local pytest collection** | | **976 package tests collected on 2026-05-21** |
+| **Pytest collection** | | **1,300+ tests collected across package + top-level surfaces** (run `uv run pytest packages tests --collect-only -q`) |
 
 ## Quick start
 
@@ -680,26 +705,47 @@ the workflow before anything gets published.
 See [`docs/components/duecare_llm_agents.md`](./docs/components/duecare_llm_agents.md)
 for per-agent documentation.
 
-## Tests
+<a id="tests"></a>
+
+## Tests &amp; CI
+
+CI runs on every push and pull request. Two workflows:
+
+- [**`tests.yml`**](./.github/workflows/tests.yml) (the badge above) — the
+  fast, dependency-light path that runs from a clean checkout with **no GPU
+  and no model API keys**: the harness smoke check, the offline safety-harness
+  demo, the offline harness-lift comparison, and the core + harness pytest
+  subset, on Python 3.11 and 3.12.
+- [**`ci.yml`**](./.github/workflows/ci.yml) — the broader matrix: full
+  `uv sync --all-packages` install, the package + integration suite,
+  adversarial stress, all 17 wheel builds, clean-room install, gitleaks
+  secret scan, and active-kernel compilation.
+
+Reproduce the fast path locally:
 
 ```bash
-# Run all package tests across the workspace
-python -m pytest packages -v
+pip install -e packages/duecare-llm-core -e packages/duecare-llm-chat
+python scripts/verify.py                  # harness smoke (9 count checks)
+python scripts/verify_knowledge_surfaces.py   # pure stdlib, no pip
+python scripts/demo_safety_harness.py     # offline harness demo, no API key
+python -m pytest packages/duecare-llm-core/tests \
+    packages/duecare-llm-chat/tests/test_harness_behavior.py \
+    tests/test_demo_safety_harness.py -q
+```
 
-# Or verify collection quickly
-python -m pytest packages --collect-only -q
+Run the full workspace suite (requires `uv`):
 
+```bash
+uv sync --all-packages
+uv run pytest packages tests -q          # all 17 packages + top-level tests
+```
+
+```bash
 # Single package
 python -m pytest packages/duecare-llm-core -v
 
 # Single module folder (folder-per-module pattern)
 python -m pytest packages/duecare-llm-core/src/forge/core/enums -v
-```
-
-Latest local collection:
-
-```
-976 tests collected across package test surfaces on 2026-05-21.
 ```
 
 ## Demo notebooks
@@ -816,7 +862,7 @@ For complete licensing information, see [`THIRD_PARTY_LICENSES.md`](./THIRD_PART
   author={Amarel, Taylor},
   year={2026},
   howpublished={Kaggle Gemma 4 Good Hackathon},
-  url={https://github.com/TaylorAmarelTech/gemma4_comp},
+  url={https://github.com/Amarel-Taylor-Scott/duecare},
 }
 ```
 

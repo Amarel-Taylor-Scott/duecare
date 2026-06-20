@@ -42,7 +42,7 @@ def _check_url(url: str, timeout: int = 15) -> tuple[bool, int | None, str]:
     try:
         req = Request(url, headers={
             "User-Agent": "DuecareContactValidator/0.14.5 "
-                          "(+https://github.com/TaylorAmarelTech/gemma4_comp)",
+                          "(+https://github.com/Amarel-Taylor-Scott/duecare)",
         }, method="HEAD")
         with urlopen(req, timeout=timeout) as resp:
             code = getattr(resp, "status", 200)

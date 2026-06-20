@@ -8,7 +8,7 @@
     destructive. The exact PowerShell mirror of scripts/install.sh.
 
 .EXAMPLE
-    iex (irm https://raw.githubusercontent.com/TaylorAmarelTech/gemma4_comp/master/scripts/install.ps1)
+    iex (irm https://raw.githubusercontent.com/Amarel-Taylor-Scott/duecare/master/scripts/install.ps1)
 
 .EXAMPLE
     .\scripts\install.ps1
@@ -84,7 +84,7 @@ try {
             }
         }
     } else {
-        Err "Not in the gemma4_comp source dir and PyPI install failed. Clone the repo first: git clone https://github.com/TaylorAmarelTech/gemma4_comp"
+        Err "Not in the gemma4_comp source dir and PyPI install failed. Clone the repo first: git clone https://github.com/Amarel-Taylor-Scott/duecare"
     }
 }
 Ok "Packages installed"

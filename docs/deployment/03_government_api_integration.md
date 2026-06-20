@@ -202,7 +202,7 @@ architecture:
 - **Disaster recovery:** Stateless service; restart from snapshot
   in minutes. Knowledge pack and model weights are open and
   reproducible.
-- **Source:** `github.com/TaylorAmarelTech/gemma4_comp`. Agency
+- **Source:** `github.com/Amarel-Taylor-Scott/duecare`. Agency
   self-hosts a private fork.
 
 ## What can go wrong + how to handle it

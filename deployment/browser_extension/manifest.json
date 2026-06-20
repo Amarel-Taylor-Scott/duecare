@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "description": "Analyze selected text on any webpage for trafficking / exploitation indicators. Runs against your DueCare server — no cloud calls.",
   "author": "Taylor Amarel",
-  "homepage_url": "https://github.com/TaylorAmarelTech/gemma4_comp",
+  "homepage_url": "https://github.com/Amarel-Taylor-Scott/duecare",
   "permissions": [
     "contextMenus",
     "notifications",

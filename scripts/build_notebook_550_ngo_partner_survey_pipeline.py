@@ -320,7 +320,7 @@ SURVEY_CODE = '''def build_survey_schema(ngo: NGO) -> dict:
         ],
         'footer': {
             'revocation_contact': 'duecare@taylorsamarel.com',
-            'data_governance_url': 'https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/FOR_KAGGLE_JUDGES.md',
+            'data_governance_url': 'https://github.com/Amarel-Taylor-Scott/duecare/blob/master/docs/FOR_KAGGLE_JUDGES.md',
         },
         'generated_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
     }
@@ -357,7 +357,7 @@ The email is a Markdown-rendered plain-text body that Taylor reviews before send
 EMAIL_CODE = '''from email.message import EmailMessage
 
 
-DUECARE_GITHUB = 'https://github.com/TaylorAmarelTech/gemma4_comp'
+DUECARE_GITHUB = 'https://github.com/Amarel-Taylor-Scott/duecare'
 DUECARE_WRITEUP_SHORT = 'https://www.kaggle.com/code/taylorsamarel/duecare-000-index'
 
 

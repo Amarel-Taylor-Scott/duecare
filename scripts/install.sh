@@ -2,7 +2,7 @@
 # Duecare one-line installer — Linux / macOS / WSL.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/TaylorAmarelTech/gemma4_comp/master/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Amarel-Taylor-Scott/duecare/master/scripts/install.sh | bash
 #
 # Or, if you've cloned the repo:
 #   bash scripts/install.sh
@@ -93,7 +93,7 @@ pip install --quiet --upgrade duecare-llm 2>&1 | tail -5 || {
             fi
         done
     else
-        err "Not in the gemma4_comp source dir and PyPI install failed. Clone the repo first: git clone https://github.com/TaylorAmarelTech/gemma4_comp"
+        err "Not in the gemma4_comp source dir and PyPI install failed. Clone the repo first: git clone https://github.com/Amarel-Taylor-Scott/duecare"
     fi
 }
 ok "Packages installed"

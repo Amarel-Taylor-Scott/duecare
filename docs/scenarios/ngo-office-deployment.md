@@ -40,7 +40,7 @@ Open a terminal and confirm: `docker version` should print client
 ### Step 2 — Clone and bring up the stack (15 min)
 
 ```bash
-git clone https://github.com/TaylorAmarelTech/gemma4_comp.git
+git clone https://github.com/Amarel-Taylor-Scott/duecare.git
 cd gemma4_comp
 
 # One-command bring-up. Pulls Gemma 4 E2B (~1.5 GB), starts the

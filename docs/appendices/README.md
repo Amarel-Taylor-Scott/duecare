@@ -133,5 +133,5 @@ submission.
   and live outside the docs site
 
 If something feels missing, file an issue at
-[`github.com/TaylorAmarelTech/gemma4_comp/issues`](https://github.com/TaylorAmarelTech/gemma4_comp/issues)
+[`github.com/Amarel-Taylor-Scott/duecare/issues`](https://github.com/Amarel-Taylor-Scott/duecare/issues)
 with the `docs` label.

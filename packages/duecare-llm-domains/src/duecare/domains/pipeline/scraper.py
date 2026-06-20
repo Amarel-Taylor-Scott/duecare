@@ -116,7 +116,7 @@ def fetch_url(
     _rate_limit()
 
     default_headers = {
-        "User-Agent": "DueCare-Pipeline/0.1 (research; +https://github.com/taylorsamarel/duecare)",
+        "User-Agent": "DueCare-Pipeline/0.1 (research; +https://github.com/Amarel-Taylor-Scott/duecare)",
         "Accept": "text/html,application/pdf,*/*",
     }
     if headers:

@@ -12,7 +12,7 @@ Launch the demo interfaces by forking the notebooks below into your Kaggle accou
 - **Focused live demo / slides:** [`kaggle.com/code/taylorsamarel/duecare-live-demo`](https://www.kaggle.com/code/taylorsamarel/duecare-live-demo)
 - **Evaluation and benchmark:** [`kaggle.com/code/taylorsamarel/duecare-fine-tuning-and-evaluation`](https://www.kaggle.com/code/taylorsamarel/duecare-fine-tuning-and-evaluation)
 - **Android APK:** [`github.com/TaylorAmarelTech/duecare-journey-android/releases`](https://github.com/TaylorAmarelTech/duecare-journey-android/releases)
-- **Source:** [github.com/TaylorAmarelTech/gemma4_comp](https://github.com/TaylorAmarelTech/gemma4_comp)
+- **Source:** [github.com/Amarel-Taylor-Scott/duecare](https://github.com/Amarel-Taylor-Scott/duecare)
 
 Inside the main workbench, `/static/demo-recording.html` provides the recording checklist, lane order, bundled sample artifacts, and cached replay trace for the platform-moderation example.
 

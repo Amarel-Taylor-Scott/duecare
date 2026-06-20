@@ -46,7 +46,7 @@ info:
     url: https://opensource.org/licenses/MIT
   contact:
     name: Duecare maintainers
-    url: https://github.com/TaylorAmarelTech/gemma4_comp
+    url: https://github.com/Amarel-Taylor-Scott/duecare
 
 servers:
   - url: http://localhost:8080

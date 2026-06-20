@@ -38,7 +38,7 @@ Suppose you read in the writeup: *"+56.5 pp mean lift on the
 pip install duecare-llm-chat duecare-llm-tasks duecare-llm-domains
 
 # 2. Get the dataset (the 207 prompts + their hand-grade rubrics)
-git clone https://github.com/TaylorAmarelTech/gemma4_comp.git
+git clone https://github.com/Amarel-Taylor-Scott/duecare.git
 cd gemma4_comp
 
 # 3. Pull the model (Apache 2.0, ungated)
@@ -245,7 +245,7 @@ If you use Duecare in academic work, please cite:
   year         = 2026,
   publisher    = {GitHub},
   version      = {0.1.0},
-  url          = {https://github.com/TaylorAmarelTech/gemma4_comp},
+  url          = {https://github.com/Amarel-Taylor-Scott/duecare},
   note         = {Submission to the Gemma 4 Good Hackathon}
 }
 ```

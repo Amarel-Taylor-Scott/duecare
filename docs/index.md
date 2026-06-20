@@ -62,7 +62,7 @@ happens. Or after, to recover the money.
     Run the whole stack on a Mac mini in your office:
 
     ``` bash
-    git clone https://github.com/TaylorAmarelTech/gemma4_comp
+    git clone https://github.com/Amarel-Taylor-Scott/duecare
     cd gemma4_comp
     make demo
     ```
@@ -170,7 +170,7 @@ The measured harness-lift report shows:
 
 Numbers are reproducible — see the [harness lift report](harness_lift_report.md),
 the [reproducibility doc](reproducibility.md) (provenance for every
-quantitative claim), and [`RESULTS.md`](https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/RESULTS.md)
+quantitative claim), and [`RESULTS.md`](https://github.com/Amarel-Taylor-Scott/duecare/blob/master/RESULTS.md)
 for the `(git_sha, dataset_version, model_revision)` tuples.
 
 **Caveat:** the +56.5pp / +87.5pp / +51.2pp / +34.1pp numbers were

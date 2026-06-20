@@ -41,8 +41,8 @@ duecare-llm (meta)
 
 ## Source
 
-- Repository: https://github.com/TaylorAmarelTech/gemma4_comp
-- Documentation: https://github.com/TaylorAmarelTech/gemma4_comp/blob/main/docs/the_forge.md
+- Repository: https://github.com/Amarel-Taylor-Scott/duecare
+- Documentation: https://github.com/Amarel-Taylor-Scott/duecare/blob/main/docs/the_forge.md
 - License: MIT
 
 ## How to develop on this package

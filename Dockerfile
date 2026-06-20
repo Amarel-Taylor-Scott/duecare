@@ -63,7 +63,7 @@ RUN mkdir -p /build/dist \
 # =============================================================================
 FROM python:${PYTHON_VERSION}-slim AS runtime
 
-LABEL org.opencontainers.image.source="https://github.com/TaylorAmarelTech/gemma4_comp"
+LABEL org.opencontainers.image.source="https://github.com/Amarel-Taylor-Scott/duecare"
 LABEL org.opencontainers.image.description="Duecare safety harness for Gemma 4 — chat playground + classifier API"
 LABEL org.opencontainers.image.licenses="MIT"
 

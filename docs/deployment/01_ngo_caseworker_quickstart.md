@@ -193,7 +193,7 @@ Three common failure modes and what to do:
 ## Where to ask for help
 
 - Workbench bug or weird output: paste the activity log into a
-  GitHub issue at `TaylorAmarelTech/gemma4_comp` (mark as a bug,
+  GitHub issue at `Amarel-Taylor-Scott/duecare` (mark as a bug,
   attach screenshot, do NOT attach worker PII).
 - Knowledge gap: open the corridor-tuning conversation with the
   DueCare team. We will help you author the missing rule.

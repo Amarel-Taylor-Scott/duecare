@@ -172,14 +172,14 @@ By minute 5 you should have:
 - ✅ Tested jailbreak resistance
 
 If any of these fails: open an issue at
-https://github.com/TaylorAmarelTech/gemma4_comp/issues and we will
+https://github.com/Amarel-Taylor-Scott/duecare/issues and we will
 fix within 24 hours pre-deadline.
 
 ---
 
 ## Helpful links
 
-- **GitHub repo:** https://github.com/TaylorAmarelTech/gemma4_comp (MIT)
+- **GitHub repo:** https://github.com/Amarel-Taylor-Scott/duecare (MIT)
 - **Writeup:** [docs/writeup_draft.md](writeup_draft.md) (~1500 words)
 - **Notebook index:** [kaggle/_INDEX.md](../kaggle/_INDEX.md)
 - **Architecture:** [docs/architecture.md](architecture.md)

@@ -262,5 +262,5 @@ correcta con quién hablar**. No es un reemplazo para esa persona.
    "harm reduction, not paternalism" — ¿cómo lo decimos en español
    que sea entendible?)
 
-PRs bienvenidos via https://github.com/TaylorAmarelTech/gemma4_comp/issues
+PRs bienvenidos via https://github.com/Amarel-Taylor-Scott/duecare/issues
 o email amarel.taylor.s@gmail.com (subject: `[duecare translation spanish]`).

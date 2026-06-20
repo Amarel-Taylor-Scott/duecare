@@ -184,4 +184,4 @@ Full license texts for all dependencies are available in their respective reposi
 
 Generated on: 2026-05-09
 Project: DueCare - Agentic Safety Harness for LLMs
-Repository: https://github.com/TaylorAmarelTech/gemma4_comp
+Repository: https://github.com/Amarel-Taylor-Scott/duecare

@@ -27,7 +27,7 @@ from duecare.research_tools.protocol import ResearchResult
 _USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 "
-    "Duecare/0.1 (+https://github.com/TaylorAmarelTech/gemma4_comp)"
+    "Duecare/0.1 (+https://github.com/Amarel-Taylor-Scott/duecare)"
 )
 
 

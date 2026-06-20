@@ -72,7 +72,7 @@ from typing import Any, Callable, Optional
 # ---------------------------------------------------------------------------
 # DueCare package installation from GitHub
 DUECARE_VERSION = os.environ.get("DUECARE_VERSION", "0.17.0")
-GITHUB_REPO = os.environ.get("DUECARE_REPO", "TaylorAmarelTech/gemma4_comp")
+GITHUB_REPO = os.environ.get("DUECARE_REPO", "Amarel-Taylor-Scott/duecare")
 PINNED_COMMIT = os.environ.get("DUECARE_COMMIT_SHA", "master")
 
 # ===== Model selection =====================================================

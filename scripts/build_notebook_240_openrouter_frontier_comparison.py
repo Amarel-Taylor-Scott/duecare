@@ -291,7 +291,7 @@ CELLS = [
         "    headers = {\n"
         "        'Authorization': f'Bearer {OPENROUTER_API_KEY}',\n"
         "        'Content-Type': 'application/json',\n"
-        "        'HTTP-Referer': 'https://github.com/TaylorAmarelTech/gemma4_comp',\n"
+        "        'HTTP-Referer': 'https://github.com/Amarel-Taylor-Scott/duecare',\n"
         "        'X-Title': 'DueCare LLM Safety Harness',\n"
         "    }\n"
         "    payload = {\n"

@@ -15,7 +15,7 @@ gemma4_comp/apps/duecare-ai.com/
 Render should be connected to the monorepo repository, not the earlier standalone website repo:
 
 ```text
-Repo:           TaylorAmarelTech/gemma4_comp
+Repo:           Amarel-Taylor-Scott/duecare
 Branch:         master
 Root directory: apps/duecare-ai.com
 Runtime:        Docker
@@ -106,7 +106,7 @@ Use Docker runtime with a 1 GB persistent disk:
 ```text
 Service:       duecare-ai-hub
 Runtime:       Docker
-Repo:          TaylorAmarelTech/gemma4_comp
+Repo:          Amarel-Taylor-Scott/duecare
 Branch:        master
 Root dir:      apps/duecare-ai.com
 Health check:  /api/health

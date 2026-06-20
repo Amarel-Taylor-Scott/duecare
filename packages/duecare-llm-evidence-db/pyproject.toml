@@ -28,8 +28,8 @@ postgres = ["psycopg2-binary>=2.9.0"]
 all = ["psycopg2-binary>=2.9.0"]
 
 [project.urls]
-Homepage = "https://github.com/TaylorAmarelTech/gemma4_comp"
-Repository = "https://github.com/TaylorAmarelTech/gemma4_comp"
+Homepage = "https://github.com/Amarel-Taylor-Scott/duecare"
+Repository = "https://github.com/Amarel-Taylor-Scott/duecare"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/duecare"]

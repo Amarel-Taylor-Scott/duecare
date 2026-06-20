@@ -49,7 +49,7 @@ Everything is public and reproducible:
 - **Fine-tuning & Evaluation** kernel (the four-way comparison above): <https://www.kaggle.com/code/taylorsamarel/duecare-fine-tuning-and-evaluation>
 - **Android APK** — DueCare Journey, worker/mobile companion, sideload only: <https://github.com/TaylorAmarelTech/duecare-journey-android/releases/latest>
 - **Public hub**: <https://duecare-ai.com>
-- **Source**: <https://github.com/TaylorAmarelTech/gemma4_comp>
+- **Source**: <https://github.com/Amarel-Taylor-Scott/duecare>
 
 ## What I'd most value feedback on
 
@@ -59,7 +59,7 @@ I'd also love to hear from anyone working on NGO tech, trust & safety pipelines,
 
 ## Moving forward regardless
 
-One more thing worth flagging: I'm continuing to move this project forward regardless of how the competition shakes out. Cleanup and polishing on the GitHub repo (<https://github.com/TaylorAmarelTech/gemma4_comp>) is ongoing — more passes on the website at <https://duecare-ai.com>, more refinements to the harness and knowledge packs, and the Android sibling is on a steady release cadence. The Kaggle deadline was one checkpoint, not the finish line. If you spot something rough on the repo, in the kernels, or on the site, file an issue or open a PR — I'd much rather hear about it now than later, and if you want to collaborate beyond a single comment thread, I'd love that too.
+One more thing worth flagging: I'm continuing to move this project forward regardless of how the competition shakes out. Cleanup and polishing on the GitHub repo (<https://github.com/Amarel-Taylor-Scott/duecare>) is ongoing — more passes on the website at <https://duecare-ai.com>, more refinements to the harness and knowledge packs, and the Android sibling is on a steady release cadence. The Kaggle deadline was one checkpoint, not the finish line. If you spot something rough on the repo, in the kernels, or on the site, file an issue or open a PR — I'd much rather hear about it now than later, and if you want to collaborate beyond a single comment thread, I'd love that too.
 
 Standing by in the comments. If you want to compare harness designs, swap notes on corridor packs, propose a corridor that isn't covered yet, or ask why a specific rule fires the way it does, I'm interested.
 
@@ -140,8 +140,8 @@ kaggle/01-duecare-exploration-workbench/tests/test-results/screenshots/desktop-c
 
 ## Optional: closing links to attach below the post
 
-- v0.9.0 CHANGELOG entry: <https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/CHANGELOG.md>
-- Citation file (CITATION.cff): <https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/CITATION.cff>
+- v0.9.0 CHANGELOG entry: <https://github.com/Amarel-Taylor-Scott/duecare/blob/master/CHANGELOG.md>
+- Citation file (CITATION.cff): <https://github.com/Amarel-Taylor-Scott/duecare/blob/master/CITATION.cff>
 - Walkthrough video on duecare-ai.com: <https://duecare-ai.com/demo>
 
 ---

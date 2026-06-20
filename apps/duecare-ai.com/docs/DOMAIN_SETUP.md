@@ -5,7 +5,7 @@ This guide connects duecare-ai.com to the Render web service.
 ## Target setup
 
 ```text
-GitHub repo      TaylorAmarelTech/gemma4_comp
+GitHub repo      Amarel-Taylor-Scott/duecare
 Git branch       master
 Root directory   apps/duecare-ai.com
 Render service   duecare-ai-hub
@@ -21,7 +21,7 @@ DNS provider     Cloudflare recommended
 In Render:
 
 1. Create a new Web Service.
-2. Connect the GitHub repo `TaylorAmarelTech/gemma4_comp`.
+2. Connect the GitHub repo `Amarel-Taylor-Scott/duecare`.
 3. Use branch `master`.
 4. Use Docker runtime.
 5. Set root directory to `apps/duecare-ai.com`.

@@ -8,7 +8,7 @@ You are working on the public website and coordination hub for Duecare AI, a Gem
 
 Repository and deployment facts:
 
-- Public repo: https://github.com/TaylorAmarelTech/gemma4_comp
+- Public repo: https://github.com/Amarel-Taylor-Scott/duecare
 - Website folder: apps/duecare-ai.com
 - Branch to deploy: master
 - Render root directory: apps/duecare-ai.com
@@ -91,7 +91,7 @@ Then check:
 
 If asked about domain setup:
 
-- Create or connect a Render Docker web service from the `master` branch of `TaylorAmarelTech/gemma4_comp`.
+- Create or connect a Render Docker web service from the `master` branch of `Amarel-Taylor-Scott/duecare`.
 - Set Render Root Directory to `apps/duecare-ai.com`.
 - Set Dockerfile path to `./Dockerfile` relative to that root directory.
 - Add duecare-ai.com and www.duecare-ai.com as custom domains in Render.

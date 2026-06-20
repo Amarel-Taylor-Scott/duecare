@@ -272,7 +272,7 @@ Known limitations to communicate clearly to your moderation team:
 - **Vendor risk:** Open-source codebase + open knowledge layer +
   open model. If the DueCare team disappears tomorrow, platform
   can continue running indefinitely and fork the codebase.
-- **Source:** `github.com/TaylorAmarelTech/gemma4_comp`. Platform
+- **Source:** `github.com/Amarel-Taylor-Scott/duecare`. Platform
   self-hosts a private fork.
 - **Support:** Open-source community + paid commercial support
   available if needed.

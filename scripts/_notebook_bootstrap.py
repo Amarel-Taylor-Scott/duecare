@@ -30,7 +30,7 @@ from typing import Literal
 
 # Version and commit pinning for reproducibility
 DUECARE_VERSION = "0.1.0"
-GITHUB_REPO = "TaylorAmarelTech/gemma4_comp"
+GITHUB_REPO = "Amarel-Taylor-Scott/duecare"
 PINNED_COMMIT = "master"  # Pinned for reproducibility
 
 # Package installation order (dependencies first)

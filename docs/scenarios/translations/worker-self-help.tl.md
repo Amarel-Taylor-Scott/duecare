@@ -273,5 +273,5 @@ Mga partikular na lugar na nangangailangan ng pag-review:
 5. **Regional variants** — kailangan ba natin ng Cebuano /
    Bisaya / Hiligaynon na variants?
 
-PRs welcome via https://github.com/TaylorAmarelTech/gemma4_comp/issues
+PRs welcome via https://github.com/Amarel-Taylor-Scott/duecare/issues
 or email amarel.taylor.s@gmail.com (subject: `[duecare translation tagalog]`).

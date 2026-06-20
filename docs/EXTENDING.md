@@ -395,7 +395,7 @@ What may change in minor versions:
 
 ## Where to get help
 
-- **Issues:** github.com/TaylorAmarelTech/gemma4_comp/issues
+- **Issues:** github.com/Amarel-Taylor-Scott/duecare/issues
 - **Contract reference:** `packages/duecare-llm-core/src/duecare/core/contracts/`
 - **Examples:** the 8 registered models, 12 agents, 9 tasks, and 3
   domain packs in the repo are all working references.

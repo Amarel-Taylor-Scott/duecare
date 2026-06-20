@@ -128,7 +128,7 @@ Anything else? Rant. Praise. Story. Half-formed thought.
 
 Three options, in order of speed:
 
-1. **GitHub issue** at https://github.com/TaylorAmarelTech/gemma4_comp/issues/new
+1. **GitHub issue** at https://github.com/Amarel-Taylor-Scott/duecare/issues/new
    — fastest; public; gets a response within 72h. Use the
    "first-deployer-feedback" label if you can.
 2. **Email**: `amarel.taylor.s [at] gmail.com`, subject

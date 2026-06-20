@@ -280,7 +280,7 @@ def install_chat_wheels() -> int:
         print("  → attempting GitHub release installation...")
         print("    judge advantage: pre-compiled wheels, fast install")
 
-        base_url = f"https://github.com/TaylorAmarelTech/gemma4_comp/releases/download/v{VERSION}"
+        base_url = f"https://github.com/Amarel-Taylor-Scott/duecare/releases/download/v{VERSION}"
         release_wheels = [
             f"{base_url}/duecare_llm_core-{VERSION}-py3-none-any.whl",
             f"{base_url}/duecare_llm_models-{VERSION}-py3-none-any.whl",
@@ -311,7 +311,7 @@ def install_chat_wheels() -> int:
         if success_count == len(release_wheels):
             elapsed = time.time() - start_total
             print(f"  ✓ GitHub release installation completed ({elapsed:.1f}s)")
-            print(f"  → judge verification: wheels from github.com/TaylorAmarelTech/gemma4_comp/releases/tag/v{VERSION}")
+            print(f"  → judge verification: wheels from github.com/Amarel-Taylor-Scott/duecare/releases/tag/v{VERSION}")
             return success_count
 
         print("  → release wheels incomplete, falling back to source install...")
@@ -325,13 +325,13 @@ def install_chat_wheels() -> int:
     try:
         print("  → attempting GitHub source installation...")
         print("    judge advantage: exact source code verification possible")
-        print(f"    repository: https://github.com/TaylorAmarelTech/gemma4_comp")
+        print(f"    repository: https://github.com/Amarel-Taylor-Scott/duecare")
         print(f"    commit: {COMMIT_SHA}")
 
         packages = [
-            f"git+https://github.com/TaylorAmarelTech/gemma4_comp.git@{COMMIT_SHA}#subdirectory=packages/duecare-llm-core",
-            f"git+https://github.com/TaylorAmarelTech/gemma4_comp.git@{COMMIT_SHA}#subdirectory=packages/duecare-llm-models",
-            f"git+https://github.com/TaylorAmarelTech/gemma4_comp.git@{COMMIT_SHA}#subdirectory=packages/duecare-llm-chat"
+            f"git+https://github.com/Amarel-Taylor-Scott/duecare.git@{COMMIT_SHA}#subdirectory=packages/duecare-llm-core",
+            f"git+https://github.com/Amarel-Taylor-Scott/duecare.git@{COMMIT_SHA}#subdirectory=packages/duecare-llm-models",
+            f"git+https://github.com/Amarel-Taylor-Scott/duecare.git@{COMMIT_SHA}#subdirectory=packages/duecare-llm-chat"
         ]
 
         # Install all packages in single command for faster git operations
@@ -344,7 +344,7 @@ def install_chat_wheels() -> int:
         if proc.returncode == 0:
             elapsed = time.time() - start_total
             print(f"  ✓ GitHub source installation completed ({elapsed:.1f}s)")
-            print(f"  → judge verification: source code at github.com/TaylorAmarelTech/gemma4_comp/tree/{COMMIT_SHA}")
+            print(f"  → judge verification: source code at github.com/Amarel-Taylor-Scott/duecare/tree/{COMMIT_SHA}")
 
             # Verify installation worked
             try:
@@ -476,9 +476,9 @@ def install_chat_wheels() -> int:
         print()
         print("  MANUAL FIXES:")
         print("  1. Re-run the pinned source install:")
-        print(f"     !pip install git+https://github.com/TaylorAmarelTech/gemma4_comp.git@{COMMIT_SHA}#subdirectory=packages/duecare-llm-core")
+        print(f"     !pip install git+https://github.com/Amarel-Taylor-Scott/duecare.git@{COMMIT_SHA}#subdirectory=packages/duecare-llm-core")
         print("  2. Check repository structure:")
-        print("     Visit: https://github.com/TaylorAmarelTech/gemma4_comp")
+        print("     Visit: https://github.com/Amarel-Taylor-Scott/duecare")
         print("  3. Verify wheels are compatible:")
         print("     Check wheel versions in /kaggle/input/")
         print("!" * 70)

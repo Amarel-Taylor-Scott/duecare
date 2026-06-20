@@ -255,7 +255,7 @@ Current versions (2026-05-02):
 ### Q: How do I get notified of new releases?
 
 Watch the GitHub repo
-(https://github.com/TaylorAmarelTech/gemma4_comp). For the
+(https://github.com/Amarel-Taylor-Scott/duecare). For the
 Android app, watch
 (https://github.com/TaylorAmarelTech/duecare-journey-android).
 
@@ -267,7 +267,7 @@ license activation, no SaaS dependency.
 
 ### Q: How do I report a bug / contribute?
 
-GitHub issues at https://github.com/TaylorAmarelTech/gemma4_comp/issues
+GitHub issues at https://github.com/Amarel-Taylor-Scott/duecare/issues
 for the harness; same path on the Android sibling repo for app-specific
 issues. Security issues: see `SECURITY.md` for private disclosure.
 
@@ -332,7 +332,7 @@ exploitation?
 ### Q: I have a question that isn't here.
 
 File an issue at
-https://github.com/TaylorAmarelTech/gemma4_comp/issues, or email
+https://github.com/Amarel-Taylor-Scott/duecare/issues, or email
 `amarel.taylor.s [at] gmail.com` (subject: `[duecare question]`).
 
 If the question recurs, it lands in this FAQ on the next pass.

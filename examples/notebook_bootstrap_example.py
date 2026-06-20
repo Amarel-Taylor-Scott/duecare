@@ -36,7 +36,7 @@ if 'install_duecare' not in globals():
             "duecare-llm-server"
         ]
 
-        repo = "TaylorAmarelTech/gemma4_comp"
+        repo = "Amarel-Taylor-Scott/duecare"
         commit = "6da0e04bae38bcd75abd3d8c178cc80c183f4f41"
 
         for package in packages:

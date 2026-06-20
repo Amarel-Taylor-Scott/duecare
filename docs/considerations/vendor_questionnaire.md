@@ -16,7 +16,7 @@
 |---|---|---|
 | A1 | Is Duecare SaaS or self-hosted? | **Self-hosted only.** Operator deploys to their own infra (laptop / NGO office / cloud / k8s). The Duecare authors do not operate any service that customer data passes through. See [`docs/deployment_topologies.md`](../deployment_topologies.md). |
 | A2 | What's the licensing model? | MIT. The source workspace package surfaces, Docker image, Helm chart, and Android repo are MIT. Gemma model weights are Apache 2.0 (Gemma 3/4) or [Gemma Terms of Use](https://ai.google.dev/gemma/terms) (Gemma 2 legacy). |
-| A3 | Where's the source code? | https://github.com/TaylorAmarelTech/gemma4_comp + https://github.com/TaylorAmarelTech/duecare-journey-android |
+| A3 | Where's the source code? | https://github.com/Amarel-Taylor-Scott/duecare + https://github.com/TaylorAmarelTech/duecare-journey-android |
 | A4 | Who's the maintainer? | Taylor Amarel (`amarel.taylor.s@gmail.com`). See `SECURITY.md` for vulnerability reporting. |
 | A5 | What's the support SLA? | Community / best-effort by default. SLAs are negotiated separately — see operator agreement. |
 | A6 | Versioning + release cadence? | Semver across all 17 packages. Tagged releases on GitHub. Multi-arch Docker image published to `ghcr.io/tayloramareltech/duecare-llm` per release. |

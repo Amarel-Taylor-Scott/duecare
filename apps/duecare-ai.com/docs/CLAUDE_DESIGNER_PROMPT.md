@@ -34,7 +34,7 @@ The public hub is **not** a raw case-management platform. It must not look like 
 
 The site is a small FastAPI app inside the main Duecare/Gemma 4 monorepo:
 
-- Repo: `TaylorAmarelTech/gemma4_comp`
+- Repo: `Amarel-Taylor-Scott/duecare`
 - Branch: `master`
 - Website folder: `apps/duecare-ai.com`
 - Render root directory: `apps/duecare-ai.com`

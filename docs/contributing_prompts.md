@@ -189,4 +189,4 @@ Every prompt's `id` prefix indicates its source so you can filter:
 
 ## Questions
 
-Open an issue at github.com/TaylorAmarelTech/gemma4_comp.
+Open an issue at github.com/Amarel-Taylor-Scott/duecare.

@@ -1,0 +1,80 @@
+name: tests
+
+# Focused, fast, dependency-light CI that runs the parts of the suite that
+# are green from a clean checkout with no GPU and no model API keys:
+#   - the harness smoke check (scripts/verify.py)
+#   - the pure-stdlib knowledge-surface counts
+#   - the offline safety-harness demo (the one-command "see it work" path)
+#   - the offline harness-lift mock comparison
+#   - the core + harness pytest subset
+#
+# The broader matrix (all 17 packages, wheel builds, clean-room install,
+# adversarial stress) lives in ci.yml. This workflow is what the README
+# tests badge points at.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  harness-and-demo:
+    name: harness smoke + offline demo + pytest
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install the chat + core packages (no model deps)
+        run: |
+          python -m pip install --upgrade pip wheel
+          python -m pip install -e packages/duecare-llm-core
+          python -m pip install -e packages/duecare-llm-chat
+          python -m pip install pytest pytest-asyncio httpx pyyaml python-multipart
+
+      - name: Harness smoke check (counts at thresholds)
+        run: python scripts/verify.py
+
+      - name: Knowledge-surface counts (pure stdlib)
+        run: python scripts/verify_knowledge_surfaces.py
+
+      - name: Curator-block validator
+        run: python scripts/validate_curator_blocks.py
+
+      - name: Offline safety-harness demo (no API key)
+        run: |
+          python scripts/demo_safety_harness.py \
+            --report /tmp/sample_harness_demo.md \
+            --json /tmp/sample_harness_demo.json \
+            --min-lift 1.0
+
+      - name: Offline harness-lift mock comparison
+        run: |
+          python scripts/rubric_comparison.py \
+            --output /tmp/lift.md --json-output /tmp/lift.json
+
+      - name: Pytest (core + harness + demo subset)
+        run: |
+          python -m pytest -q -p no:cacheprovider \
+            packages/duecare-llm-core/tests \
+            packages/duecare-llm-chat/tests/test_harness_behavior.py \
+            packages/duecare-llm-chat/tests/test_harness_v3_6.py \
+            tests/test_demo_safety_harness.py

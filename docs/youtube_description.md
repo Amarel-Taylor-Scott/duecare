@@ -40,15 +40,15 @@ Submission for the Gemma 4 Good Hackathon — Safety & Trust track.
 
 🔗 Links:
 
-• Code (MIT): https://github.com/TaylorAmarelTech/gemma4_comp
+• Code (MIT): https://github.com/Amarel-Taylor-Scott/duecare
 • Kaggle proof path (three active kernels):
   https://www.kaggle.com/taylorsamarel/code
 • Live demo (omni playground):
   https://www.kaggle.com/code/taylorsamarel/duecare-app
 • Android APK (Duecare Journey, on-device LiteRT):
   https://github.com/TaylorAmarelTech/duecare-journey-android/releases
-• Writeup: https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/writeup_draft.md
-• For judges: https://github.com/TaylorAmarelTech/gemma4_comp/blob/master/docs/FOR_KAGGLE_JUDGES.md
+• Writeup: https://github.com/Amarel-Taylor-Scott/duecare/blob/master/docs/writeup_draft.md
+• For judges: https://github.com/Amarel-Taylor-Scott/duecare/blob/master/docs/FOR_KAGGLE_JUDGES.md
 
 ⚠️ Composite character notice: Maria is a composite built from POEA
 case files and ILO field reports — labeled in the writeup. No real
