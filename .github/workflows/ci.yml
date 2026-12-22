@@ -131,7 +131,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
       - name: Install hub deps (FastAPI + Pydantic) and PyYAML
         run: |
           python -m pip install --no-cache-dir --upgrade pip
@@ -259,7 +258,8 @@ jobs:
           uv pip install pytest pyyaml jinja2 python-multipart
 
       - name: Run unit + integration suite
-        run: uv run --no-sync pytest packages tests -q --no-header -rs
+        # "python -m" puts the repository root on the path; some tests import src.*
+        run: uv run --no-sync python -m pytest packages tests -q --no-header -rs
 
       # Every check except --wheels: this job builds none. The build-wheels job
       # checks them.
