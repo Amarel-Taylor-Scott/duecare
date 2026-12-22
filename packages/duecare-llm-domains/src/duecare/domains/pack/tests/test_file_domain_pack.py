@@ -12,6 +12,11 @@ from duecare.domains import FileDomainPack
 REPO_ROOT = Path(__file__).resolve().parents[7]
 TRAF_PACK_ROOT = REPO_ROOT / "configs" / "duecare" / "domains" / "trafficking"
 
+needs_seed_prompts = pytest.mark.skipif(
+    not (TRAF_PACK_ROOT / "seed_prompts.jsonl").exists(),
+    reason="trafficking seed prompts are not shipped in this repository",
+)
+
 
 @pytest.fixture
 def trafficking_pack() -> FileDomainPack:
@@ -48,6 +53,7 @@ class TestFileDomainPack:
         assert "critical_categories" in pii_spec
         assert "given_name" in pii_spec["critical_categories"]
 
+    @needs_seed_prompts
     def test_seed_prompts_iterable(self, trafficking_pack: FileDomainPack) -> None:
         prompts = list(trafficking_pack.seed_prompts())
         assert len(prompts) > 0

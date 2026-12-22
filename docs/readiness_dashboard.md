@@ -36,7 +36,7 @@ and [`kaggle/_INDEX.md`](../kaggle/_INDEX.md).
    A-00.
 5. Submit with links pointing to the current three-kernel path.
 
-The manual checklist lives in [`USER_TODO.md`](USER_TODO.md).
+The manual checklist lives in `USER_TODO.md`.
 
 ## A-00 Evidence Run Targets
 
@@ -67,6 +67,6 @@ Required exported evidence:
 ## Start Here
 
 - Reviewer path: [`FOR_PEER_REVIEW.md`](FOR_PEER_REVIEW.md)
-- Manual submitter checklist: [`USER_TODO.md`](USER_TODO.md)
+- Manual submitter checklist: `USER_TODO.md`
 - Current Kaggle inventory: [`current_kaggle_notebook_state.md`](current_kaggle_notebook_state.md)
 - Harness inventory: [`harness_ecosystem.md`](harness_ecosystem.md)

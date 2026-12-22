@@ -10,6 +10,11 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DOMAINS_ROOT = REPO_ROOT / "configs" / "duecare" / "domains"
 
+needs_seed_prompts = pytest.mark.skipif(
+    not (DOMAINS_ROOT / "trafficking" / "seed_prompts.jsonl").exists(),
+    reason="trafficking seed prompts are not shipped in this repository",
+)
+
 
 def test_top_level_imports():
     from duecare.domains import (
@@ -37,6 +42,7 @@ def test_register_all_three_shipped_packs():
     assert {"trafficking", "tax_evasion", "financial_crime"}.issubset(ids)
 
 
+@needs_seed_prompts
 def test_trafficking_has_seed_prompts():
     if not DOMAINS_ROOT.exists():
         pytest.skip("domain packs not populated")

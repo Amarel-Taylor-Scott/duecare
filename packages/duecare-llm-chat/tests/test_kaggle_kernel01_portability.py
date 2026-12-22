@@ -4,6 +4,8 @@ import ast
 import re
 from pathlib import Path
 
+import pytest
+
 
 REPO = Path(__file__).parents[3]
 KERNEL_DIR = REPO / "kaggle" / "01-duecare-exploration-workbench"
@@ -15,6 +17,11 @@ A00_KERNEL = REPO / "kaggle" / "A-00-omni-experiment-workbench" / "kernel.py"
 LIVE_DEMO_KERNEL = REPO / "kaggle" / "02-live-demo" / "kernel.py"
 GEMMA4_RUNTIME = REPO / "packages" / "duecare-llm-chat" / "src" / "duecare" / "chat" / "gemma4_runtime.py"
 MODEL_LOADING_TRACE = REPO / "docs" / "model_loading_trace.md"
+
+needs_wheels = pytest.mark.skipif(
+    not WHEELS.exists(),
+    reason="built kernel wheels are not shipped in this repository",
+)
 
 
 def _text(path: Path) -> str:
@@ -101,6 +108,7 @@ def test_kernel01_readme_and_audit_explain_next_notebook_reuse():
         assert primitive in audit
 
 
+@needs_wheels
 def test_kernel01_documents_stale_fallback_wheel_risk_until_rebuilt():
     audit = _text(PORTABILITY_AUDIT).lower()
     wheel_names = [p.name for p in WHEELS.glob("duecare_llm_chat-*.whl")]
@@ -111,6 +119,7 @@ def test_kernel01_documents_stale_fallback_wheel_risk_until_rebuilt():
     assert "0.17.0" in audit
 
 
+@needs_wheels
 def test_core_wheel_metadata_is_not_stale_v014_copy():
     for metadata_path in [
         REPO / "kaggle" / "01-duecare-exploration-workbench" / "wheels" / "dataset-metadata.json",

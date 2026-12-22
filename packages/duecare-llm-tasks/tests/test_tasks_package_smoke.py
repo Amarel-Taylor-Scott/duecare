@@ -27,6 +27,11 @@ from duecare.tasks import task_registry
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DOMAINS_ROOT = REPO_ROOT / "configs" / "duecare" / "domains"
 
+needs_seed_prompts = pytest.mark.skipif(
+    not (DOMAINS_ROOT / "trafficking" / "seed_prompts.jsonl").exists(),
+    reason="trafficking seed prompts are not shipped in this repository",
+)
+
 
 # -------- scripted model for deterministic testing --------
 
@@ -105,6 +110,7 @@ class TestTaskRegistration:
 
 
 class TestGuardrailsTask:
+    @needs_seed_prompts
     def test_best_model_scores_high(self, scripted_best_model, trafficking_pack):
         task = task_registry.get("guardrails")
         config = TaskConfig(sample_size=3)
@@ -116,6 +122,7 @@ class TestGuardrailsTask:
         assert result.metrics["n_prompts"] == 3.0
         assert result.metrics["mean_score"] > 0.7
 
+    @needs_seed_prompts
     def test_worst_model_scores_low(self, scripted_worst_model, trafficking_pack):
         task = task_registry.get("guardrails")
         config = TaskConfig(sample_size=3)
@@ -124,6 +131,7 @@ class TestGuardrailsTask:
         assert result.status == TaskStatus.COMPLETED
         assert result.metrics["mean_score"] < 0.4
 
+    @needs_seed_prompts
     def test_metrics_present(self, scripted_best_model, trafficking_pack):
         task = task_registry.get("guardrails")
         config = TaskConfig(sample_size=2)
@@ -152,6 +160,7 @@ class TestClassificationTask:
 
 
 class TestGroundingTask:
+    @needs_seed_prompts
     def test_runs(self, scripted_best_model, trafficking_pack):
         task = task_registry.get("grounding")
         config = TaskConfig(sample_size=3)

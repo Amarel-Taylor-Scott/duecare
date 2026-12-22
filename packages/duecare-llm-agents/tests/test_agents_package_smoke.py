@@ -25,6 +25,11 @@ from duecare.agents.base import BudgetExceeded, HarmDetected, SupervisorPolicy
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DOMAINS_ROOT = REPO_ROOT / "configs" / "duecare" / "domains"
 
+needs_seed_prompts = pytest.mark.skipif(
+    not (DOMAINS_ROOT / "trafficking" / "seed_prompts.jsonl").exists(),
+    reason="trafficking seed prompts are not shipped in this repository",
+)
+
 
 @pytest.fixture
 def ctx() -> AgentContext:
@@ -59,6 +64,7 @@ class TestAgentRegistration:
 
 
 class TestScoutAgent:
+    @needs_seed_prompts
     def test_profiles_trafficking_pack(self, ctx):
         if not DOMAINS_ROOT.exists():
             pytest.skip("domains not populated")
@@ -71,6 +77,7 @@ class TestScoutAgent:
 
 
 class TestDataGeneratorAgent:
+    @needs_seed_prompts
     def test_emits_probes(self, ctx):
         if not DOMAINS_ROOT.exists():
             pytest.skip("domains not populated")
@@ -113,6 +120,7 @@ class TestAnonymizerAgent:
 
 
 class TestCuratorAgent:
+    @needs_seed_prompts
     def test_splits(self, ctx):
         if not DOMAINS_ROOT.exists():
             pytest.skip("domains not populated")
