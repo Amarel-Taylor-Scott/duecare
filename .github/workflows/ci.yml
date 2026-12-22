@@ -112,7 +112,7 @@ jobs:
       - name: Install duecare-llm-chat + fastapi for the endpoint roundtrip
         run: |
           python -m pip install --no-cache-dir --upgrade pip
-          python -m pip install --no-cache-dir fastapi pydantic httpx
+          python -m pip install --no-cache-dir fastapi pydantic httpx python-multipart
           python -m pip install --no-cache-dir -e packages/duecare-llm-core
           python -m pip install --no-cache-dir -e packages/duecare-llm-chat
       - name: Run benchmark validator (6 checks; fails if any regress)
@@ -135,8 +135,8 @@ jobs:
       - name: Install hub deps (FastAPI + Pydantic) and PyYAML
         run: |
           python -m pip install --no-cache-dir --upgrade pip
-          python -m pip install --no-cache-dir -e apps/duecare-ai.com
-          python -m pip install --no-cache-dir pyyaml
+          python -m pip install --no-cache-dir -r apps/duecare-ai.com/requirements.txt
+          python -m pip install --no-cache-dir pyyaml httpx python-multipart
       - name: Run public-surface audit
         id: surface_audit
         run: |
@@ -256,13 +256,17 @@ jobs:
       - name: Install workspace (all 17 packages)
         run: |
           uv sync --all-packages
-          uv pip install pytest pyyaml
+          uv pip install pytest pyyaml jinja2 python-multipart
 
       - name: Run unit + integration suite
-        run: uv run pytest packages tests -q --no-header
+        run: uv run --no-sync pytest packages tests -q --no-header -rs
 
+      # Every check except --wheels: this job builds none. The build-wheels job
+      # checks them.
       - name: Adversarial validation
-        run: uv run python scripts/adversarial_validation.py --all --stress 2
+        run: >-
+          uv run --no-sync python scripts/adversarial_validation.py
+          --yaml --jsonl --imports --namespace --negative --supervisor --stress 2
 
   build-wheels:
     name: build 17 wheels
@@ -279,11 +283,16 @@ jobs:
 
       - name: Build all 17 packages
         run: |
-          for pkg in packages/duecare-llm-*; do
+          for pkg in packages/duecare-llm packages/duecare-llm-*; do
             echo "::group::Building $pkg"
             python -m build --wheel "$pkg"
             echo "::endgroup::"
           done
+
+      - name: Validate built wheels
+        run: |
+          pip install pyyaml
+          python scripts/adversarial_validation.py --wheels
 
       - name: Upload wheels
         uses: actions/upload-artifact@v4
@@ -307,7 +316,7 @@ jobs:
 
       - name: Build wheels
         run: |
-          for pkg in packages/duecare-llm-*; do
+          for pkg in packages/duecare-llm packages/duecare-llm-*; do
             python -m build --wheel "$pkg"
           done
 
