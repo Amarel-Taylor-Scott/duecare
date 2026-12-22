@@ -64,7 +64,7 @@ session.
 ## Related Current Docs
 
 - [`FOR_PEER_REVIEW.md`](FOR_PEER_REVIEW.md) - reviewer verification path.
-- [`USER_TODO.md`](USER_TODO.md) - manual actions.
+- `USER_TODO.md` - manual actions.
 - [`readiness_dashboard.md`](readiness_dashboard.md) - current status.
 - [`model_loading_trace.md`](model_loading_trace.md) - model-loading contract.
 - [`harness_ecosystem.md`](harness_ecosystem.md) - harness inventory.

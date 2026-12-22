@@ -30,7 +30,7 @@ archived under `docs/_archive/2026-05-16-legacy-notebook-era/`.
 ## Current Docs To Trust
 
 - [`FOR_PEER_REVIEW.md`](FOR_PEER_REVIEW.md) - reviewer verification path.
-- [`USER_TODO.md`](USER_TODO.md) - manual actions before submission.
+- `USER_TODO.md` - manual actions before submission.
 - [`readiness_dashboard.md`](readiness_dashboard.md) - current status snapshot.
 - [`two_week_submission_plan.md`](two_week_submission_plan.md) - final execution
   plan.

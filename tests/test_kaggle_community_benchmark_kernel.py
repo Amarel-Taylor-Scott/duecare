@@ -24,7 +24,7 @@ def test_kaggle_community_benchmark_kernel_contract():
     assert "kbench.assertions.assert_false" in kernel
     assert "kbench.assertions.assert_true" in kernel
     assert "assess_response_with_judge" in kernel
-    assert "duecare.kaggle_community_benchmark.v1" in kernel
+    assert "duecare.kaggle_community_benchmark.v2" in kernel
 
     assert "benchmark-publishing surface" in readme
     assert "Kaggle's AI model quota" in readme

@@ -43,7 +43,7 @@ artifacts. It is also optional and not part of the three-kernel recording path.
 
 ## Current Review Anchors
 
-- [`docs/copilot_handoff_2026_05_16.md`](copilot_handoff_2026_05_16.md) for
+- `docs/copilot_handoff_2026_05_16.md` for
   the latest runtime, harness, A-00, and test baseline handoff.
 - [`docs/harness_ecosystem.md`](harness_ecosystem.md) for the authoritative
   registered-harness inventory.

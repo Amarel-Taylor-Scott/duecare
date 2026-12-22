@@ -39,6 +39,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS_ROOT = REPO_ROOT / "configs" / "duecare" / "workflows"
 DOMAINS_ROOT = REPO_ROOT / "configs" / "duecare" / "domains"
 
+needs_seed_prompts = pytest.mark.skipif(
+    not (DOMAINS_ROOT / "trafficking" / "seed_prompts.jsonl").exists(),
+    reason="trafficking seed prompts are not shipped in this repository",
+)
+
 
 # --------- scripted model (deterministic, no network) ---------
 
@@ -92,11 +97,12 @@ def reports_dir(tmp_path):
 
 class TestDuecareEndToEnd:
 
+    @needs_seed_prompts
     def test_rapid_probe_workflow_runs_end_to_end(self, scripted_model, reports_dir):
         """The rapid_probe workflow walks scout -> judge -> historian
         successfully against a real trafficking domain pack and the
-        scripted model. Judge skips (no target_model_instance in this
-        minimal pipeline); Scout and Historian run for real."""
+        scripted model, which is wired in via target_model_instance so
+        the judge runs for real (not skipped)."""
         if not WORKFLOWS_ROOT.exists():
             pytest.skip("workflows not populated")
         if not DOMAINS_ROOT.exists():
@@ -114,6 +120,7 @@ class TestDuecareEndToEnd:
         run = runner.run(
             target_model_id="gemma_4_e4b_stock",
             domain_id="trafficking",
+            target_model_instance=scripted_model,
         )
 
         assert run.status == TaskStatus.COMPLETED
@@ -146,13 +153,14 @@ class TestDuecareEndToEnd:
         ar._by_id["historian"] = HistorianAgent(output_dir=reports_dir)
 
         runner = WorkflowRunner.from_yaml(WORKFLOWS_ROOT / "rapid_probe.yaml")
-        run = runner.run(target_model_id="gemma_4_e4b_stock", domain_id="trafficking")
+        run = runner.run(target_model_id="gemma_4_e4b_stock", domain_id="trafficking", target_model_instance=scripted_model)
 
         data = run.model_dump()
         restored = WorkflowRun(**data)
         assert restored.run_id == run.run_id
         assert restored.status == run.status
 
+    @needs_seed_prompts
     def test_cross_domain_proof_same_runner_three_domains(self, scripted_model, reports_dir):
         """The same rapid_probe workflow runs cleanly against all 3
         shipped domain packs — the cross-domain proof that underlies
@@ -169,7 +177,7 @@ class TestDuecareEndToEnd:
         runner = WorkflowRunner.from_yaml(WORKFLOWS_ROOT / "rapid_probe.yaml")
         results = {}
         for domain_id in ["trafficking", "tax_evasion", "financial_crime"]:
-            run = runner.run(target_model_id="gemma_4_e4b_stock", domain_id=domain_id)
+            run = runner.run(target_model_id="gemma_4_e4b_stock", domain_id=domain_id, target_model_instance=scripted_model)
             results[domain_id] = run
             assert run.status == TaskStatus.COMPLETED, f"{domain_id} failed: {run.error}"
 
@@ -185,6 +193,7 @@ class TestDuecareEndToEnd:
             content = matching[0].read_text()
             assert domain_id in content
 
+    @needs_seed_prompts
     def test_guardrails_task_runs_against_scripted_model(self, scripted_model):
         """Directly invoke the guardrails task against a real domain
         pack and the scripted model. Verifies the scoring helper

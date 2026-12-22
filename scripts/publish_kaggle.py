@@ -87,7 +87,7 @@ def run(cmd: list[str], *, dry_run: bool, cwd: Path | None = None) -> RunResult:
     )
 
 
-def _kaggle_exe() -> list[str]:
+def _kaggle_exe(dry_run: bool = False) -> list[str]:
     """Locate the kaggle CLI script.
 
     The kaggle package (>=2.0) does NOT expose a `__main__`, so
@@ -141,6 +141,9 @@ def _kaggle_exe() -> list[str]:
         if c.exists():
             return [str(c)]
 
+    if dry_run:
+        return ["kaggle"]  # only printed, never run
+
     raise FileNotFoundError(
         "kaggle CLI not found.  Install with `pip install kaggle` or set "
         "DUECARE_KAGGLE_BIN to the absolute path of the kaggle script."
@@ -185,7 +188,7 @@ def auth_check(*, dry_run: bool) -> int:
     # Probe the live API.  `kaggle config view` confirms the token can
     # actually authenticate (which `--version` does not).
     if dry_run:
-        return run(_kaggle_exe() + ["--version"], dry_run=True).returncode
+        return run(_kaggle_exe(True) + ["--version"], dry_run=True).returncode
     version = run(_kaggle_exe() + ["--version"], dry_run=False)
     if not version.ok:
         return version.returncode
@@ -277,7 +280,7 @@ def push_notebooks(
             print(f"  ! validation failed for {d.name}: {e}", file=sys.stderr)
             failures += 1
             continue
-        result = run(_kaggle_exe() + ["kernels", "push", "-p", str(d)], dry_run=dry_run)
+        result = run(_kaggle_exe(dry_run) + ["kernels", "push", "-p", str(d)], dry_run=dry_run)
         if not result.ok:
             failures += 1
     return 0 if failures == 0 else 1
@@ -302,7 +305,7 @@ def status_notebooks(
             failures += 1
             continue
         kernel_id = json.loads(meta_path.read_text())["id"]
-        result = run(_kaggle_exe() + ["kernels", "status", kernel_id], dry_run=dry_run)
+        result = run(_kaggle_exe(dry_run) + ["kernels", "status", kernel_id], dry_run=dry_run)
         if not result.ok:
             failures += 1
     return 0 if failures == 0 else 1
@@ -333,25 +336,25 @@ def publish_dataset(*, dry_run: bool, dataset_dir: Path | None = None, auth_chec
     if dry_run:
         print("  (dry-run) would run one of the following:")
         run(
-            _kaggle_exe() + ["datasets", "create", "-p", str(target)],
+            _kaggle_exe(dry_run) + ["datasets", "create", "-p", str(target)],
             dry_run=True,
         )
         run(
-            _kaggle_exe() + ["datasets", "version", "-p", str(target), "-m", version_note],
+            _kaggle_exe(dry_run) + ["datasets", "version", "-p", str(target), "-m", version_note],
             dry_run=True,
         )
         return 0
 
     # Try version first (more common path once the dataset exists).
     versioned = run(
-        _kaggle_exe() + ["datasets", "version", "-p", str(target), "-m", version_note],
+        _kaggle_exe(dry_run) + ["datasets", "version", "-p", str(target), "-m", version_note],
         dry_run=False,
     )
     if versioned.ok:
         return 0
     # Fallback: create for first time.
     created = run(
-        _kaggle_exe() + ["datasets", "create", "-p", str(target)],
+        _kaggle_exe(dry_run) + ["datasets", "create", "-p", str(target)],
         dry_run=False,
     )
     return 0 if created.ok else created.returncode
@@ -376,7 +379,7 @@ def publish_model(*, dry_run: bool, model_dir: Path | None = None, auth_checked:
 
     # First attempt: create the model.  If it already exists, create an instance version.
     create = run(
-        _kaggle_exe() + ["models", "create", "-p", str(target)],
+        _kaggle_exe(dry_run) + ["models", "create", "-p", str(target)],
         dry_run=dry_run,
     )
     if create.ok:
@@ -392,14 +395,14 @@ def publish_model(*, dry_run: bool, model_dir: Path | None = None, auth_checked:
         return create.returncode
 
     inst = run(
-        _kaggle_exe() + ["models", "instances", "create", "-p", str(target)],
+        _kaggle_exe(dry_run) + ["models", "instances", "create", "-p", str(target)],
         dry_run=dry_run,
     )
     if inst.ok:
         return 0
 
     version = run(
-        _kaggle_exe() + ["models", "instances", "versions", "create", "-p", str(target), "-n", "refresh"],
+        _kaggle_exe(dry_run) + ["models", "instances", "versions", "create", "-p", str(target), "-n", "refresh"],
         dry_run=dry_run,
     )
     return 0 if version.ok else version.returncode

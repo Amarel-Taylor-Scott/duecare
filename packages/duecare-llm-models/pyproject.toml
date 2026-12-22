@@ -80,6 +80,12 @@ Documentation = "https://github.com/Amarel-Taylor-Scott/duecare/blob/main/docs/t
 Issues = "https://github.com/Amarel-Taylor-Scott/duecare/issues"
 Repository = "https://github.com/Amarel-Taylor-Scott/duecare"
 
+# The repository .gitignore ignores `models/`. Its exception for this package
+# is written from the repository root, which hatch does not apply here, so
+# without this setting the wheel is built with no Python files in it.
+[tool.hatch.build]
+ignore-vcs = true
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/duecare"]
 

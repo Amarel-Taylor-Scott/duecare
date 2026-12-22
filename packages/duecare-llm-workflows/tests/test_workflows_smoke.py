@@ -21,6 +21,11 @@ from duecare.workflows import (
 REPO_ROOT = Path(__file__).resolve().parents[3]
 WORKFLOWS_ROOT = REPO_ROOT / "configs" / "duecare" / "workflows"
 
+needs_seed_prompts = pytest.mark.skipif(
+    not (REPO_ROOT / "configs" / "duecare" / "domains" / "trafficking" / "seed_prompts.jsonl").exists(),
+    reason="trafficking seed prompts are not shipped in this repository",
+)
+
 
 class FakeModel(Model):
     id = "fake:model"
@@ -133,6 +138,7 @@ class TestWorkflowRunner:
         assert run.config_hash
         assert any(output.status == TaskStatus.SKIPPED for output in run.agent_outputs)
 
+    @needs_seed_prompts
     def test_run_rapid_probe_with_model_collects_metrics_and_artifacts(self):
         if not WORKFLOWS_ROOT.exists():
             pytest.skip("workflows not populated")

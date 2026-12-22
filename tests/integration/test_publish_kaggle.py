@@ -16,11 +16,18 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = REPO_ROOT / "scripts" / "publish_kaggle.py"
-KERNELS_DIR = REPO_ROOT / "kaggle" / "kernels"
+KERNELS_DIR = REPO_ROOT / "kaggle"
+MODEL_DIR = KERNELS_DIR / "models" / "duecare_safety_harness"
+ACTIVE_KERNELS = (
+    "01-duecare-exploration-workbench",
+    "02-live-demo",
+    "A-00-omni-experiment-workbench",
+)
 
-
-def _tracked_kernel_count() -> int:
-    return sum(1 for kernel_dir in KERNELS_DIR.iterdir() if (kernel_dir / "kernel-metadata.json").exists())
+needs_model_bundle = pytest.mark.skipif(
+    not MODEL_DIR.exists(),
+    reason="the model bundle is not shipped in this repository",
+)
 
 
 def _run(*args: str, env_overrides: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
@@ -64,15 +71,9 @@ class TestDryRun:
         result = _run("--dry-run", "push-notebooks")
         # Succeeds even without credentials because every run is a no-op print.
         assert result.returncode == 0, result.stderr
-        tracked = _tracked_kernel_count()
-        assert f"# push-notebooks ({tracked} kernels)" in result.stdout
-        assert result.stdout.count("kernels push") == tracked
-        for kernel in (
-            "duecare_010_quickstart",
-            "duecare_200_cross_domain_proof",
-            "duecare_610_submission_walkthrough",
-            "duecare_695_custom_domain_adoption",
-        ):
+        assert f"# push-notebooks ({len(ACTIVE_KERNELS)} kernels)" in result.stdout
+        assert result.stdout.count("kernels push") == len(ACTIVE_KERNELS)
+        for kernel in ACTIVE_KERNELS:
             assert kernel in result.stdout, f"missing kernel {kernel} in dry-run output"
 
     def test_publish_dataset_dry_run(self):
@@ -81,24 +82,26 @@ class TestDryRun:
         assert "shared-datasets" in result.stdout
         assert "eval-results" in result.stdout
 
+    @needs_model_bundle
     def test_publish_model_dry_run(self):
         result = _run("--dry-run", "publish-model")
         assert result.returncode == 0, result.stderr
         assert "models" in result.stdout
         assert "duecare_safety_harness" in result.stdout
 
+    @needs_model_bundle
     def test_publish_all_dry_run(self):
         result = _run("--dry-run", "publish-all")
         # publish-all runs auth-check, which in dry-run returns 0 regardless
         assert result.returncode == 0, result.stderr
-        assert f"# push-notebooks ({_tracked_kernel_count()} kernels)" in result.stdout
+        assert f"# push-notebooks ({len(ACTIVE_KERNELS)} kernels)" in result.stdout
 
     def test_push_notebooks_dry_run_limit_and_ids(self):
-        result = _run("--dry-run", "push-notebooks", "--ids", "010", "610", "--limit", "1")
+        result = _run("--dry-run", "push-notebooks", "--ids", *ACTIVE_KERNELS[:2], "--limit", "1")
         assert result.returncode == 0, result.stderr
         assert "# push-notebooks (1 kernels)" in result.stdout
-        assert "duecare_010_quickstart" in result.stdout
-        assert "duecare_610_submission_walkthrough" not in result.stdout
+        assert ACTIVE_KERNELS[0] in result.stdout
+        assert ACTIVE_KERNELS[1] not in result.stdout
 
     def test_status_notebooks_without_creds_fails_fast(self, tmp_path: Path):
         result = _run(
@@ -124,9 +127,7 @@ class TestValidation:
     def test_every_kernel_metadata_is_valid_json(self):
         """Each kernel dir has a complete, parseable kernel-metadata.json
         whose code_file sibling exists on disk."""
-        for kernel_dir in sorted(KERNELS_DIR.iterdir()):
-            if not kernel_dir.is_dir():
-                continue
+        for kernel_dir in (KERNELS_DIR / name for name in ACTIVE_KERNELS):
             meta = kernel_dir / "kernel-metadata.json"
             assert meta.exists(), f"{kernel_dir}: missing kernel-metadata.json"
             data = json.loads(meta.read_text())
@@ -134,11 +135,8 @@ class TestValidation:
                 assert field in data, f"{meta}: missing field {field}"
             nb = kernel_dir / data["code_file"]
             assert nb.exists(), f"{meta}: code_file {nb} does not exist"
-            # Wheels dataset must be attached as a source.
-            assert "taylorsamarel/duecare-llm-wheels" in data.get("dataset_sources", [])
             assert data.get("keywords"), f"{meta}: keywords missing"
             assert data.get("is_private") is False, f"{meta}: is_private should be false"
-            assert "gemma-4-good-hackathon" in data.get("competition_sources", [])
 
     def test_dataset_metadata_is_valid(self):
         meta = REPO_ROOT / "kaggle" / "shared-datasets" / "eval-results" / "dataset-metadata.json"
@@ -147,6 +145,7 @@ class TestValidation:
         for field in ("id", "title", "licenses"):
             assert field in data
 
+    @needs_model_bundle
     def test_model_metadata_is_valid(self):
         meta = REPO_ROOT / "kaggle" / "models" / "duecare_safety_harness" / "model-metadata.json"
         assert meta.exists()

@@ -98,6 +98,14 @@ EXPECTED_ROUTES: set[tuple[str, str]] = {
     # post-search verification harness
     ("/api/search/verify-results", "POST"),
     ("/api/search/verification-info", "GET"),
+    # model queue status and document templates
+    ("/api/queue/status", "GET"),
+    ("/api/templates/list", "GET"),
+    ("/api/templates/fill", "POST"),
+    ("/api/templates/drafts", "GET"),
+    ("/api/templates/drafts", "POST"),
+    ("/api/templates/drafts/{draft_id}", "GET"),
+    ("/api/templates/drafts/{draft_id}", "DELETE"),
 }
 
 

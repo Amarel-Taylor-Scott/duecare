@@ -399,7 +399,7 @@ python -m py_compile kaggle/01-duecare-exploration-workbench/kernel.py
 ```
 
 The legacy `duecare_010_quickstart` notebook was archived under
-[`kaggle/_archive/notebooks/`](../../kaggle/_archive/notebooks/) and is no
+`kaggle/_archive/notebooks/` and is no
 longer the canonical package-surface demo.
 
 ---

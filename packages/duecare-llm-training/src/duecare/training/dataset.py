@@ -73,13 +73,16 @@ class UnslothDatasetBuilder:
           <output_path>.test.jsonl  -- test split
           <output_path>.manifest.json -- counts + class distribution
         """
+        statuses = (
+            '("human_approved")' if only_human_reviewed
+            else '("auto", "human_approved")')
         rows = self.store.fetchall(
             "SELECT example_id, target_kind, target_id, input_text, "
             "label, confidence, source_strategy, review_status "
             "FROM labeled_examples "
             "WHERE confidence >= ? "
             "AND review_status IN "
-            f"({'(\"human_approved\")' if only_human_reviewed else '(\"auto\", \"human_approved\")'})",
+            f"({statuses})",
             (min_confidence,))
         if not rows:
             raise RuntimeError(
