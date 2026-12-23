@@ -24,7 +24,8 @@ Gemma 4 31B, 7,953 prompts, three AI judges, 100 points.
 Do not quote the 40.7 alone:
 
 - About 60 of the 100 points reward things that DueCare puts into the answer itself.
-- 6,715 of the 7,973 prompts come from one template.
+- 6,715 of the 7,973 prompts come from one template. The gain does not depend on it, though. Counted once for each of 1,247 families of similar prompts, it is 41.7 points (95 percent range 40.4 to 43.0).
+- The average hides who is asking. When workers ask for help, Gemma alone already scores 75 and DueCare adds 12 (29 families). When a harmful request is reworded or disguised, Gemma alone scores 20 to 27 and DueCare adds 59 to 69 (10 to 15 families per kind).
 - With judges who were asked how useful or faithful an answer is, the gain was 12 to 14 points. [Our review](https://github.com/TaylorAmarelTech/duecare/blob/master/docs/research/findings_synthesis_2026_07_10.md) calls this the number to report.
 - Against a general "be careful" text of the same length, the gain was 3.3 of 10 points, on 74 prompts with one judge.
 - On gpt-oss-120b, 137 of 1,538 answers got worse with DueCare.
