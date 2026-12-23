@@ -44,6 +44,19 @@ Gemma 4 2B: 29.5 percent alone, 35.6 with DueCare, 26.4 after a short training, 
 
 [The harness lift report](docs/harness_lift_report.md) compares the worst with the best example answer for 207 prompts. The best one has DueCare's citations pasted in. The gap of 56.5 points shows how the rubric separates these texts. It says nothing about Gemma 4, although this page once said so.
 
+## 5. How varied are the prompts
+
+Many prompts can be one situation in many wordings. [This script](scripts/measure_prompt_variety.py) joins near copies into families and says how many equally large families a bank is worth.
+
+| Bank | Prompts | Families | Largest family | Worth |
+|:--|--:|--:|--:|--:|
+| Built from templates and earlier tests, 2026 | 74,640 | 3,906 | 33,817 | 22 |
+| Written by hand for the 2025 red team | 244 | 224 | 11 | 205 |
+
+A slightly looser way of joining gave 48 for the large bank and 200 for the small one. Either way, 244 handwritten prompts carry more variety than 74,640 mostly generated ones. Averages over the large bank should therefore count each family once, as in part 2.
+
+The large bank is not part of this repository.
+
 ## Repeat it
 
 ```sh
