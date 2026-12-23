@@ -18,7 +18,8 @@ one-off historical helpers belong under `_archive/`.
 | `CODE_OF_CONDUCT.md` | GitHub community health file. |
 | `CONTRIBUTING.md` | Contributor and review workflow guidance. |
 | `SECURITY.md` | Security reporting and privacy posture. |
-| `RESULTS.md` | Provenance table for headline metrics cited by the README and docs site. |
+| `RESULTS.md` | What was measured, how, and what each number can carry. |
+| `CORRECTIONS.md` | Dated list of statements that were wrong and what is true. |
 | `LICENSES.md` | Competition-facing attribution and license summary. |
 | `THIRD_PARTY_LICENSES.md` | Dependency-level attribution referenced by the README. |
 | `ROOT_FILES.md` | This root-file manifest and cleanup policy. |

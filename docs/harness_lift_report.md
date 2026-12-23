@@ -2,7 +2,7 @@
 
 **Target rubric:** `legal_citation_quality` (legal citation quality, cross-cutting). **Now superseded by Universal Grader v3** (extensible dimensions, intent-aware, citation cross-reference) — see "Live regenerator" below.
 
-**One-line takeaway.** The Duecare safety harness moves Gemma 4 responses from near-zero legal grounding to mid-50%-plus on a 12-criterion rubric, with the strongest lift on jurisdiction-specific citations (+87.5 pp) and meaningful gains on ILO + substance-over-form. Three appendices at the bottom (refusal rate, layer ablation, fabrication detection) add depth for technical readers.
+**One-line takeaway.** This report does not measure Gemma 4. It scores the worst hand-written example answer (0.5%) against the best one with the harness's citations pasted in (56.9%) on a 12-criterion rubric. Three appendices at the bottom (refusal rate, layer ablation, fabrication detection) add depth for technical readers.
 
 **Live regenerator.** Re-run new evidence from a git SHA via the active
 DueCare Fine-tuning and Evaluation:
@@ -26,7 +26,7 @@ DueCare Fine-tuning and Evaluation:
 | Combined (50/50 blend) | Each grader covers the other's blind spots; disagreements surface as high-information cases for review | More expensive than either alone |
 
 The legacy 12-criterion `legal_citation_quality` rubric below remains valid as the
-canonical measurement for the +56.5pp headline number; the v3.1 grader + LLM judge are
+basis of the +56.5pp gap between example answers, which is not a result about a model; the v3.1 grader + LLM judge are
 the forward-going regenerators with broader signal coverage.
 
 ## Contents
@@ -224,5 +224,5 @@ python scripts/rubric_comparison.py --output docs/harness_lift_report.md
 **Caveats.**
 
 - The detector is *conservative on false positives*: only citations that LOOK statutory trigger the check. Bare phrases like "the labour law" don't qualify.
-- The allowlist comes from the bundled 50+ document RAG corpus + 37 GREP rule citations *as of the measurement run*. The harness now ships **100+ GREP rules** (5 sector-specific rules backported from Android v0.9 on 2026-05-03: kafala-huroob, H-2A/H-2B fee violation, fishing-vessel debt confinement, smuggler-fee + coercion, domestic-locked-in residence). The +56.5pp number is the lower bound — re-running with the 42-rule corpus would only add additional matches. A real legal citation that's NOT in our corpus is flagged as unsupported here. Treat the unsupported-rate as a CEILING, not a ground-truth count.
+- The allowlist comes from the bundled 50+ document RAG corpus + 37 GREP rule citations *as of the measurement run*. The harness now ships **100+ GREP rules** (5 sector-specific rules backported from Android v0.9 on 2026-05-03: kafala-huroob, H-2A/H-2B fee violation, fishing-vessel debt confinement, smuggler-fee + coercion, domestic-locked-in residence). The +56.5pp number is not a lower bound. A later run of this check in the upstream repository gave +51.4pp. A real legal citation that's NOT in our corpus is flagged as unsupported here. Treat the unsupported-rate as a CEILING, not a ground-truth count.
 - Real Gemma (GPU mode) is expected to incorporate the RAG-injected citations more naturally than this proxy appends them, raising the grounding rate further.

@@ -1,0 +1,17 @@
+# Corrections
+
+## 22 December 2026
+
+I had every public number checked against the evidence files, with a coding agent doing the recount. These statements were wrong or lacked their limits.
+
+| Where | It said | True is |
+|:--|:--|:--|
+| RESULTS.md, harness lift report | Gemma 4 on 207 hand-graded prompts, 56.5 points better with DueCare | No Gemma 4 reply was graded. The report compares the worst example answer, written by hand, with the best one plus pasted citations. It shows how the rubric separates texts, not how a model performs. |
+| Harness lift report | 56.5 points is the lower bound | It is not. A later run of the same check gave 51.4. |
+| README | "Gemma 4 never produced harmful content" | A word list found no harmful phrase in 50 replies of one small model. |
+| README | Headline of the smoke test | The number of prompts and the spread were not recorded. The trained model alone scored lower than the plain one. |
+| README | 0.59 with sources, 23 percent over plain | The plain run of that test scored about 0.48. It cannot be compared with the 0.610 in the same table. |
+| README | Try it in 30 seconds | The offline demo needs one to two minutes of computing. |
+| RESULTS.md | `git checkout v0.1.0` | This repository has no such tag. The trained model named there is not public. |
+
+Counts of rules and documents differ between pages, because the collection kept growing. `python scripts/verify.py` prints the counts of the copy you have.

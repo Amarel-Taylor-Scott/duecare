@@ -10,6 +10,7 @@ EXPECTED_ROOT_MARKDOWN = {
     "CLAUDE.md",
     "CODE_OF_CONDUCT.md",
     "CONTRIBUTING.md",
+    "CORRECTIONS.md",
     "LICENSES.md",
     "README.md",
     "RESULTS.md",
