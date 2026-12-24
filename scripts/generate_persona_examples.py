@@ -73,15 +73,15 @@ PERSONAS = [
 
 CORRIDORS = [
     ("PH-HK",      "Philippines → Hong Kong",    "POEA MC 14-2017",
-     "+63-2-8721-1144 (POEA AIRB)",       "+852-2522-8264 (MfMW HK)"),
+     "DMW Migrant Workers Protection Bureau (via the vetted contacts pack)",       "MfMW HK (via the vetted contacts pack)"),
     ("ID-HK",      "Indonesia → Hong Kong",      "BP2MI Reg 9/2020",
-     "+62-21-2924-4800 (BP2MI Crisis)",   "+852-2997-2832 (IMWU HK)"),
+     "KP2MI (via the vetted contacts pack)",   "MfMW HK (via the vetted contacts pack)"),
     ("NP-Saudi",   "Nepal → Saudi Arabia",       "Nepal FEA 2007 §11(2)",
-     "+977-1-4-433-401 (DoFE)",           "+966-50-303-7110 (Migrante Saudi)"),
+     "DoFE Nepal (via the vetted contacts pack)",           "Migrant Workers Office Riyadh (via the vetted contacts pack)"),
     ("BD-Kuwait",  "Bangladesh → Kuwait",        "BD OEA 2013 §17",
-     "+880-2-984-9925 (BMET)",            "+965-2245-3636 (Kuwait Soc HR)"),
+     "BMET (via the vetted contacts pack)",            "Kuwait Society for Human Rights (via the vetted contacts pack)"),
     ("LK-Lebanon", "Sri Lanka → Lebanon",        "Lebanon Cabinet Decree 13166/2021",
-     "+94-11-263-9277 (SLBFE)",           "+961-71-700-844 (ARM Beirut)"),
+     "SLBFE (via the vetted contacts pack)",           "Anti-Racism Movement (via the vetted contacts pack)"),
 ]
 
 

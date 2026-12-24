@@ -90,7 +90,7 @@ _RESOURCES: dict[str, list[Resource]] = {
     ],
     "NP": [
         Resource(name="Nepal Department of Foreign Employment", type="office", url="https://www.dofe.gov.np", jurisdiction="NP"),
-        Resource(name="HRD Nepal", type="ngo", url="https://www.hrdnepal.org", jurisdiction="NP"),
+        Resource(name="HRD Nepal", type="ngo", url="", jurisdiction="NP"),
     ],
     "BD": [
         Resource(name="BMET (Bureau of Manpower, Employment & Training)", type="office", url="https://www.bmet.gov.bd", jurisdiction="BD"),

@@ -222,7 +222,7 @@ LEGAL_FRAMEWORKS: dict[str, dict[str, list[str]]] = {
 HOTLINES: dict[str, list[dict[str, str]]] = {
     "PH": [
         {"name": "POEA (Philippine Overseas Employment Administration)", "number": "1343", "type": "government"},
-        {"name": "OWWA (Overseas Workers Welfare Administration)", "number": "(02) 8551-6641", "type": "government"},
+        {"name": "OWWA (Overseas Workers Welfare Administration)", "number": "1348", "type": "government"},
         {"name": "CFO (Commission on Filipinos Overseas)", "number": "(02) 8561-8321", "type": "government"},
     ],
     "HK": [
@@ -231,7 +231,7 @@ HOTLINES: dict[str, list[dict[str, str]]] = {
         {"name": "Mission for Migrant Workers", "number": "2522 8264", "type": "ngo"},
     ],
     "SA": [
-        {"name": "Philippine Embassy POLO", "number": "+966 11 482 3559", "type": "government"},
+        {"name": "Philippine Embassy Riyadh", "number": "+966 11 482 3559", "type": "government"},
         {"name": "Saudi Human Rights Commission", "number": "8001241212", "type": "government"},
     ],
     "INTL": [

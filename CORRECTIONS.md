@@ -16,6 +16,15 @@ I had every public number checked against the evidence files, with a coding agen
 
 Counts of rules and documents differ between pages, because the collection kept growing. `python scripts/verify.py` prints the counts of the copy you have.
 
+## December 24, 2026: wrong phone numbers in the contact list
+
+**If you copied a number or an address from this repository before today, replace it.** The contact list said "verified". It was not. I compared every entry with the official pages. About half of the phone numbers were wrong, out of date or found nowhere, and some look invented by a language model. 18 web addresses did not exist.
+
+- [The list](packages/duecare-llm-chat/src/duecare/chat/harness/_contacts.json) now holds the official numbers. Each entry says where the number was seen and how. What nobody could confirm is gone.
+- The harness text, the guides, the server templates and the demo no longer repeat the old numbers.
+- [A small check](scripts/check_contact_numbers.py) looks for each number on its official page. Run it before a release. Several government sites do not answer to programs, and those numbers need a person.
+- Two entries looked like hotlines and are not: IOM in Geneva and INTERPOL are switchboards.
+
 ## December 24, 2026: six lines in the guides
 
 Found by reading every guide in full.

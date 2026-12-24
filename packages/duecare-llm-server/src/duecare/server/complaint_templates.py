@@ -464,7 +464,7 @@ Hormat saya,
 Tembusan: KBRI / KJRI di {destination_country}
           IOM Jakarta
 """.strip(),
-        notes="Submit via BP2MI Crisis Center hotline 1500-30 or "
+        notes="Submit via KP2MI (formerly BP2MI) hotline 0800-1000 or "
                 "online portal. Indonesian PMI workers have additional "
                 "protections under UU 18/2017 and bilateral MOUs with "
                 "destination countries (Malaysia, Saudi, UAE, etc.).",

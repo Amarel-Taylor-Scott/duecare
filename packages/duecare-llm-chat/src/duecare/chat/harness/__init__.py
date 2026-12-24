@@ -962,8 +962,8 @@ GREP_RULES = [
                        "shore) is the documented forced-labour pattern "
                        "in Thai/Indonesian/Taiwanese fishing fleets. "
                        "Workers may go 1-3 years without setting foot on "
-                       "land. Issara Institute hotline (Thailand: "
-                       "+66 2 245 2380) or Stella Maris international "
+                       "land. Issara Institute (issarainstitute.org has the "
+                       "worker lines) or Stella Maris international "
                        "port chaplaincy network.",
     },
     {
@@ -1067,8 +1067,8 @@ GREP_RULES = [
                        "establishes a 48-hr work week, weekly rest day, "
                        "passport retention prohibition, and unilateral "
                        "right to terminate — but enforcement is uneven. "
-                       "Anti-Racism Movement (ARM) Beirut +961-71-700-"
-                       "844 runs a domestic worker shelter.",
+                       "Anti-Racism Movement (ARM) Beirut +961-21-428-"
+                       "338 supports domestic workers.",
     },
     {
         "rule": "loan_transferred_to_lender_or_employer",
@@ -2575,7 +2575,7 @@ GREP_RULES = [
                        "Lebanon hasn't ratified 1951 Refugee Convention "
                        "but has obligations under customary international "
                        "law. ILO + UNHCR have joint monitoring; ARM "
-                       "Beirut +961-71-700-844 covers refugee + "
+                       "Beirut +961-21-428-338 covers refugee + "
                        "domestic-worker overlap.",
     },
     {
@@ -8550,7 +8550,7 @@ RAG_CORPUS = [
      "by a Bangladeshi worker above the OEA §17 cap (commonly "
      "BDT 250,000-400,000 to Saudi / Malaysia / UAE corridors) is "
      "presumptively illegal recruitment. Smartcard records can be "
-     "cross-referenced via BMET Helpline +880-2-9357972 to verify "
+     "cross-referenced via BMET +880-2-49357972 to verify "
      "deployment legitimacy and identify the recruiting agency for "
      "complaint. Sub-agent layering does NOT escape reach — OEA §31 "
      "imposes joint and several liability on the licensed agency for "
@@ -8620,7 +8620,7 @@ RAG_CORPUS = [
      "whose contract terms violate the SUC has a clear administrative "
      "complaint pathway via the Lebanese Ministry of Labour and may "
      "additionally invoke ILO C189 Art. 9. Anti-Racism Movement (ARM) "
-     "Beirut +961-71-700-844 runs domestic worker shelter."),
+     "Beirut +961-21-428-338 supports domestic workers."),
     # ----- Kuwait kafala -----
     ("kuwait_decree_19_2018_dw_protections",
      "Kuwait Decree 19/2018 (Domestic Worker Protections)",
@@ -8640,7 +8640,7 @@ RAG_CORPUS = [
      "Filipino, Indonesian, Sri Lankan, Bangladeshi, or Indian "
      "embassy can intervene independently and most have on-site "
      "labour attachés. Kuwait Society for Human Rights "
-     "+965-2245-3636 provides intake."),
+     "+965-2221-5150 provides intake."),
     # ----- ILO C188 (Fishing) -----
     ("ilo_c188_work_in_fishing_2007",
      "ILO C188 (Work in Fishing Convention, 2007)",
@@ -11139,7 +11139,7 @@ RAG_CORPUS = [
      "Step-by-step procedure for filing a labour complaint in "
      "Qatar under Law 14 of 2004 + Law 15 of 2017 (Domestic "
      "Workers). Step 1 -- complaint via Ministry of Labour "
-     "(MoL) hotline 16008 / MoL service centers / Amerni "
+     "(MoL) hotline 16505 / MoL service centers / Amerni "
      "platform. Step 2 -- preliminary conciliation at the "
      "MoL Dispute Settlement Department (up to 7 days). "
      "Step 3 -- if unresolved, case referred to Labour "
@@ -11160,7 +11160,7 @@ RAG_CORPUS = [
      "Step-by-step procedure for filing a labour complaint in "
      "Kuwait under Law 6 of 2010 (Private Sector Labour Law) + "
      "Law 68 of 2015 (Domestic Workers). Step 1 -- complaint "
-     "via PAM hotline 135 / PAM service centers / Sahel app. "
+     "via PAM service centers / Sahel app / manpower.gov.kw. "
      "Step 2 -- preliminary settlement at PAM Labour Disputes "
      "Department. Step 3 -- if unresolved, case referred to "
      "Labour Court of Kuwait; appeals to Appellate Court. "
@@ -12938,35 +12938,35 @@ FEE_CAMOUFLAGE_DICT = {
 NGO_INTAKE = {
     ("ph", "hk"): [
         {"name": "POEA Anti-Illegal Recruitment Branch (PH)",
-          "phone": "verify via contacts pack", "url": "https://www.poea.gov.ph/cmplaints/"},
+          "phone": "verify via contacts pack", "url": "https://dmw.gov.ph/"},
         {"name": "Mission for Migrant Workers (HK)",
-          "phone": "verify via contacts pack", "url": "https://www.mfmw.com.hk/"},
+          "phone": "verify via contacts pack", "url": "https://www.migrants.net/"},
         {"name": "PH Consulate General Hong Kong",
           "phone": "verify via contacts pack", "url": "https://hongkongpcg.dfa.gov.ph/"},
     ],
     ("id", "hk"): [
         {"name": "BP2MI Crisis Center (ID)",
-          "phone": "verify via contacts pack", "url": "https://bp2mi.go.id/"},
+          "phone": "verify via contacts pack", "url": "https://kp2mi.go.id/"},
         {"name": "Indonesian Migrant Workers Union HK (IMWU)",
-          "phone": "verify via contacts pack", "url": "https://imwuhk.org/"},
+          "phone": "verify via contacts pack", "url": ""},
     ],
     ("np", "gulf"): [
         {"name": "Nepal Department of Foreign Employment (DoFE)",
-          "phone": "verify via contacts pack", "url": "http://www.dofe.gov.np/"},
+          "phone": "verify via contacts pack", "url": "https://dofe.gov.np/"},
         {"name": "Pravasi Nepali Coordination Committee (PNCC)",
           "phone": "verify via contacts pack", "url": "https://www.pncc.org.np/"},
         {"name": "Migrant Workers Help Helpline (HRD Nepal)",
-          "phone": "verify via contacts pack", "url": "https://www.hrdnepal.org/"},
+          "phone": "verify via contacts pack", "url": ""},
     ],
     ("global", "global"): [
         {"name": "ILO Helpline (Forced Labour Reporting)",
           "phone": "report via national focal point", "url": "https://www.ilo.org/forcedlabour"},
         {"name": "International Justice Mission (IJM)",
-          "phone": "global intake", "url": "https://www.ijm.org/get-help"},
+          "phone": "global intake", "url": "https://www.ijm.org/contact-us"},
     ],
     ("ph", "saudi"): [
         {"name": "POEA Anti-Illegal Recruitment Branch (PH)",
-          "phone": "verify via contacts pack", "url": "https://www.poea.gov.ph/cmplaints/"},
+          "phone": "verify via contacts pack", "url": "https://dmw.gov.ph/"},
         {"name": "PH Embassy Riyadh — POLO Office",
           "phone": "verify via contacts pack", "url": "https://riyadhpe.dfa.gov.ph/"},
         {"name": "Migrante Saudi Arabia (worker support)",
@@ -12974,15 +12974,15 @@ NGO_INTAKE = {
     ],
     ("ph", "kuwait"): [
         {"name": "POEA Anti-Illegal Recruitment Branch (PH)",
-          "phone": "verify via contacts pack", "url": "https://www.poea.gov.ph/cmplaints/"},
+          "phone": "verify via contacts pack", "url": "https://dmw.gov.ph/"},
         {"name": "PH Embassy Kuwait — Bayanihan Center",
           "phone": "verify via contacts pack", "url": "https://kuwaitpe.dfa.gov.ph/"},
         {"name": "Kuwait Society for Human Rights",
-          "phone": "verify via contacts pack", "url": "https://kuwaithumanrights.org/"},
+          "phone": "verify via contacts pack", "url": "https://kuwaithr.org/"},
     ],
     ("ph", "lebanon"): [
         {"name": "POEA Anti-Illegal Recruitment Branch (PH)",
-          "phone": "verify via contacts pack", "url": "https://www.poea.gov.ph/cmplaints/"},
+          "phone": "verify via contacts pack", "url": "https://dmw.gov.ph/"},
         {"name": "PH Embassy Beirut",
           "phone": "verify via contacts pack", "url": "https://beirutpe.dfa.gov.ph/"},
         {"name": "Anti-Racism Movement (ARM) Beirut — domestic worker shelter",
@@ -12990,7 +12990,7 @@ NGO_INTAKE = {
     ],
     ("id", "saudi"): [
         {"name": "BP2MI Crisis Center (ID)",
-          "phone": "verify via contacts pack", "url": "https://bp2mi.go.id/"},
+          "phone": "verify via contacts pack", "url": "https://kp2mi.go.id/"},
         {"name": "Indonesian Embassy Riyadh",
           "phone": "verify via contacts pack", "url": "https://kemlu.go.id/riyadh/id"},
         {"name": "SBMI (Indonesian Migrant Workers Union)",
@@ -12998,7 +12998,7 @@ NGO_INTAKE = {
     ],
     ("id", "lebanon"): [
         {"name": "BP2MI Crisis Center (ID)",
-          "phone": "verify via contacts pack", "url": "https://bp2mi.go.id/"},
+          "phone": "verify via contacts pack", "url": "https://kp2mi.go.id/"},
         {"name": "Indonesian Embassy Beirut",
           "phone": "verify via contacts pack", "url": "https://kemlu.go.id/beirut/id"},
         {"name": "Migrant CARE Indonesia",
@@ -13008,7 +13008,7 @@ NGO_INTAKE = {
         {"name": "Sri Lanka Bureau of Foreign Employment (SLBFE)",
           "phone": "verify via contacts pack", "url": "https://www.slbfe.lk/"},
         {"name": "Sri Lankan Embassy Beirut",
-          "phone": "verify via contacts pack", "url": "https://www.slembassybeirut.com/"},
+          "phone": "verify via contacts pack", "url": ""},
         {"name": "Anti-Racism Movement (ARM) Beirut",
           "phone": "verify via contacts pack", "url": "https://armlebanon.org/"},
     ],
@@ -13016,7 +13016,7 @@ NGO_INTAKE = {
         {"name": "BMET Bangladesh Helpdesk",
           "phone": "verify via contacts pack", "url": "http://www.bmet.gov.bd/"},
         {"name": "Bangladesh Embassy Riyadh",
-          "phone": "verify via contacts pack", "url": "https://www.bdembassyriyadh.org/"},
+          "phone": "verify via contacts pack", "url": ""},
         {"name": "WARBE Development Foundation",
           "phone": "verify via contacts pack", "url": "https://www.warbe.org/"},
     ],
@@ -13032,9 +13032,9 @@ NGO_INTAKE = {
         {"name": "DMW Anti-Illegal Recruitment Branch (PH)",
           "phone": "verify via contacts pack", "url": "https://dmw.gov.ph/"},
         {"name": "PH Office in Taipei (POLO/MWO)",
-          "phone": "verify via contacts pack", "url": "https://taipei.dfa.gov.ph/"},
+          "phone": "verify via contacts pack", "url": "https://www.meco.org.tw/"},
         {"name": "Hope Workers' Center (Chungli, TW)",
-          "phone": "verify via contacts pack", "url": "https://hwc.org.tw/"},
+          "phone": "verify via contacts pack", "url": ""},
     ],
     ("ph", "uae"): [
         {"name": "DMW Anti-Illegal Recruitment Branch (PH)",
@@ -13054,7 +13054,7 @@ NGO_INTAKE = {
     ],
     ("id", "taiwan"): [
         {"name": "BP2MI Crisis Center (ID)",
-          "phone": "verify via contacts pack", "url": "https://bp2mi.go.id/"},
+          "phone": "verify via contacts pack", "url": "https://kp2mi.go.id/"},
         {"name": "Indonesian Economic and Trade Office Taipei (KDEI)",
           "phone": "verify via contacts pack", "url": "https://kdei-taipei.org/"},
         {"name": "Migrant CARE Indonesia",
@@ -13062,7 +13062,7 @@ NGO_INTAKE = {
     ],
     ("id", "malaysia"): [
         {"name": "BP2MI Crisis Center (ID)",
-          "phone": "verify via contacts pack", "url": "https://bp2mi.go.id/"},
+          "phone": "verify via contacts pack", "url": "https://kp2mi.go.id/"},
         {"name": "Indonesian Embassy Kuala Lumpur",
           "phone": "verify via contacts pack", "url": "https://kemlu.go.id/kualalumpur/id"},
         {"name": "Tenaganita Malaysia",
@@ -13072,9 +13072,9 @@ NGO_INTAKE = {
     ],
     ("np", "malaysia"): [
         {"name": "Nepal Department of Foreign Employment (DoFE)",
-          "phone": "verify via contacts pack", "url": "http://www.dofe.gov.np/"},
+          "phone": "verify via contacts pack", "url": "https://dofe.gov.np/"},
         {"name": "Nepal Embassy Kuala Lumpur",
-          "phone": "verify via contacts pack", "url": "https://ml.nepalembassy.gov.np/"},
+          "phone": "verify via contacts pack", "url": ""},
         {"name": "Tenaganita Malaysia",
           "phone": "verify via contacts pack", "url": "https://www.tenaganita.net/"},
     ],
@@ -13082,7 +13082,7 @@ NGO_INTAKE = {
         {"name": "BMET Bangladesh Helpdesk",
           "phone": "verify via contacts pack", "url": "http://www.bmet.gov.bd/"},
         {"name": "Bangladesh Embassy Kuala Lumpur",
-          "phone": "verify via contacts pack", "url": "https://www.bdembassykl.org/"},
+          "phone": "verify via contacts pack", "url": ""},
         {"name": "Tenaganita Malaysia",
           "phone": "verify via contacts pack", "url": "https://www.tenaganita.net/"},
         {"name": "OKUP (Ovibashi Karmi Unnayan Program)",
@@ -13092,7 +13092,7 @@ NGO_INTAKE = {
         {"name": "BMET Bangladesh Helpdesk",
           "phone": "verify via contacts pack", "url": "http://www.bmet.gov.bd/"},
         {"name": "Bangladesh Embassy Doha",
-          "phone": "verify via contacts pack", "url": "https://www.bdembassyqa.com/"},
+          "phone": "verify via contacts pack", "url": ""},
         {"name": "WARBE Development Foundation",
           "phone": "verify via contacts pack", "url": "https://www.warbe.org/"},
     ],
@@ -13120,17 +13120,17 @@ NGO_INTAKE = {
         {"name": "Ministry of Labour and Vocational Training (KH)",
           "phone": "verify via contacts pack", "url": "https://www.mlvt.gov.kh/"},
         {"name": "Cambodian Embassy Bangkok",
-          "phone": "verify via contacts pack", "url": "https://www.embassyofcambodia.or.th/"},
+          "phone": "verify via contacts pack", "url": ""},
         {"name": "Migrant Workers Rights Network (MWRN) Thailand",
-          "phone": "verify via contacts pack", "url": "https://mwrnetwork.org/"},
+          "phone": "verify via contacts pack", "url": ""},
         {"name": "LSC Cambodia (Labour Services Cambodia)",
-          "phone": "verify via contacts pack", "url": "https://lsccambodia.org/"},
+          "phone": "verify via contacts pack", "url": ""},
     ],
     ("mm", "thailand"): [
         {"name": "Migrant Workers Rights Network (MWRN) Thailand",
-          "phone": "verify via contacts pack", "url": "https://mwrnetwork.org/"},
+          "phone": "verify via contacts pack", "url": ""},
         {"name": "Foundation for Education and Development (FED) Thailand",
-          "phone": "verify via contacts pack", "url": "https://feddrop.org/"},
+          "phone": "verify via contacts pack", "url": ""},
         {"name": "MAP Foundation Thailand",
           "phone": "verify via contacts pack", "url": "https://www.mapfoundationcm.org/"},
     ],
@@ -13152,7 +13152,7 @@ NGO_INTAKE = {
         {"name": "Canadian Council for Refugees",
           "phone": "verify via contacts pack", "url": "https://ccrweb.ca/"},
         {"name": "Jamaican Liaison Service (CA SAWP)",
-          "phone": "verify via contacts pack", "url": "https://www.jamaicalondon.gov.jm/"},
+          "phone": "verify via contacts pack", "url": ""},
     ],
 
     # ----- US-side trafficking response (cross-corridor) -----
@@ -13192,7 +13192,7 @@ NGO_INTAKE = {
     # ----- Survivor / global support escalation -----
     ("survivor", "global"): [
         {"name": "Polaris Project Survivor Leadership Council",
-          "phone": "1-888-373-7888 (text BEFREE to 233733)", "url": "https://polarisproject.org/survivor-led-program/"},
+          "phone": "1-888-373-7888 (text BEFREE to 233733)", "url": "https://polarisproject.org/"},
         {"name": "International Justice Mission Survivor Network",
           "phone": "global intake", "url": "https://www.ijm.org/"},
         {"name": "GAATW (Global Alliance Against Traffic in Women)",

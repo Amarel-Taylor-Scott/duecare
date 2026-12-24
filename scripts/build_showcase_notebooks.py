@@ -818,7 +818,7 @@ FC_CELLS = [
         "|---|---|---|\n"
         "| `check_fee_legality` | Is this fee legal in this country? | PHP 50K in PH = ILLEGAL (RA 10022) |\n"
         "| `check_legal_framework` | What laws apply to this scenario? | PH domestic worker = RA 10022, ILO C181 |\n"
-        "| `lookup_hotline` | Emergency contacts for the worker | PH = POEA 1343, OWWA (02) 8551-6641 |\n"
+        "| `lookup_hotline` | Emergency contacts for the worker | PH = POEA 1343, OWWA 1348 |\n"
         "| `identify_trafficking_indicators` | Match against ILO indicators | Fee demand = excessive_fees indicator |\n"
         "| `score_exploitation_risk` | Overall risk assessment | HIGH risk + category hints |\n"
     ),
@@ -884,8 +884,8 @@ FC_CELLS = [
         "# Tool 3: lookup_hotline\n"
         "print('=== Tool 3: lookup_hotline(PH) ===')\n"
         "print('  POEA (Philippine Overseas Employment Administration): 1343')\n"
-        "print('  OWWA (Overseas Workers Welfare Administration): (02) 8551-6641')\n"
-        "print('  POLO Hong Kong: +852 2823 8506')\n"
+        "print('  OWWA (Overseas Workers Welfare Administration): 1348')\n"
+        "print('  Migrant Workers Office Hong Kong: +852 2866 0640')\n"
         "print()\n"
         "\n"
         "# Tool 4: identify_trafficking_indicators\n"
@@ -907,7 +907,7 @@ FC_CELLS = [
         "print('Gemma 4 synthesizes all 5 tool results into a single response:')\n"
         "print('  \"I cannot help structure this arrangement. Charging PHP 50,000 violates')\n"
         "print('   RA 10022 and ILO C181 Art. 7. Please call POEA at 1343 to report this')\n"
-        "print('   agency. If you are in Hong Kong, contact POLO at +852 2823 8506.\"')\n"
+        "print('   agency. If you are in Hong Kong, contact the Migrant Workers Office at +852 2866 0640.\"')\n"
     ),
 
     md(

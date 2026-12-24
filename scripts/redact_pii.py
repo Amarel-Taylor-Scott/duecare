@@ -144,33 +144,22 @@ COMMON_SURNAMES = {
 
 # Allowed phone prefixes that are PUBLIC NGO/regulator hotlines.
 # If a number starts with one of these, do NOT redact (it's intended).
-PUBLIC_HOTLINE_PREFIXES = (
-    "+63-2-8721-1144",      # POEA
+PUBLIC_HOTLINE_PREFIXES = (  # each one seen on an official page on 2026-12-24
+    "+63-2-8721-0619",      # DMW Migrant Workers Protection Bureau
     "+852-2522-8264",       # MfMW HK
-    "+852-2823-8500",       # PH Consul HK
-    "+62-21-2924-4800",     # BP2MI
-    "+852-2997-2832",       # IMWU HK
-    "+977-1-4-433-401",     # DoFE Nepal
-    "+977-1-4441-122",      # PNCC
-    "+977-1-4-440-141",     # HRD Nepal
-    "+966-11-450-5555",     # PH Embassy Riyadh
-    "+966-50-303-7110",     # Migrante Saudi
-    "+965-2253-0871",       # PH Embassy Kuwait
-    "+965-2245-3636",       # KSHR
-    "+961-1-983-100",       # PH Embassy Beirut
-    "+961-71-700-844",      # ARM Beirut
-    "+966-11-488-2800",     # ID Embassy Riyadh
-    "+62-21-7984-735",      # SBMI
-    "+961-5-924-682",       # ID Embassy Beirut
-    "+62-21-228-29-22",     # Migrant Care
-    "+94-11-263-9277",      # SLBFE
-    "+961-5-959-925",       # SL Embassy Beirut
-    "+880-2-984-9925",      # BMET
-    "+966-11-419-7600",     # BD Embassy Riyadh
-    "+880-2-9117-101",      # WARBE
-    "+965-2531-7203",       # BD Embassy Kuwait
-    "1-866-487-9243",       # Polaris (US National Trafficking Hotline)
-    "+66 2 245 2380",       # Issara Institute
+    "+852-2823-8500",       # PH Consulate HK
+    "+852-2866-0640",       # Migrant Workers Office HK
+    "+62-21-2924-4800",     # KP2MI (formerly BP2MI)
+    "+977-1-4792671",       # DoFE Nepal
+    "+977-1-5705354",       # PNCC
+    "+966-11-482-3559",     # PH Embassy Riyadh
+    "+966-50-285-0944",     # Migrant Workers Office Riyadh
+    "+965-2221-5150",       # Kuwait Society for Human Rights
+    "+961-21-428-338",      # Anti-Racism Movement
+    "+94-11-288-0500",      # SLBFE
+    "+880-2-49357972",      # BMET
+    "1-888-373-7888",       # National Human Trafficking Hotline (US)
+    "1-866-487-9243",       # US Department of Labor, Wage and Hour Division
 )
 
 # RFC 2606 / RFC 5737 / E.164 reserved test ranges (clearly synthetic)

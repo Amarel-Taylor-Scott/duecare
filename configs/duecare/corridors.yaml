@@ -15,7 +15,7 @@ corridors:
     contract_months: 24
     sectors: [domestic, healthcare, construction]
     laws: [RA 10022, RA 8042, Saudi Labor Law]
-    hotlines: ["1343 (POEA)", "+966 11 482 3559 (POLO Riyadh)"]
+    hotlines: ["1348 (DMW and OWWA)", "+966 11 482 3559 (Philippine Embassy Riyadh)"]
 
   - id: PH-HK
     origin: Philippines

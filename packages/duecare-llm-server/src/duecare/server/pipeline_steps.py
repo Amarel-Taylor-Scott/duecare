@@ -882,7 +882,7 @@ def tool_identify_ilo_indicators(text: str) -> dict:
 # Embassy / consulate contacts (origin -> destination)
 _EMBASSIES = {
     ("PH", "HK"): ("Philippine Consulate General Hong Kong",
-                    "verify via contacts pack", "POLO HK at +852-2866-0671"),
+                    "verify via contacts pack", "Migrant Workers Office HK at +852-2866-0640"),
     ("PH", "SA"): ("Philippine Embassy Riyadh",
                     "verify via contacts pack", "POLO Riyadh"),
     ("PH", "AE"): ("Philippine Embassy Abu Dhabi",
@@ -896,9 +896,9 @@ _EMBASSIES = {
     ("PH", "MY"): ("Philippine Embassy Kuala Lumpur",
                     "verify via contacts pack", "POLO Kuala Lumpur"),
     ("ID", "SA"): ("Embassy of Indonesia Riyadh",
-                    "verify via contacts pack", "BP2MI helpline 1500-30"),
+                    "verify via contacts pack", "KP2MI (formerly BP2MI) 0800-1000"),
     ("ID", "MY"): ("Embassy of Indonesia Kuala Lumpur",
-                    "verify via contacts pack", "BP2MI helpline 1500-30"),
+                    "verify via contacts pack", "KP2MI (formerly BP2MI) 0800-1000"),
     ("NP", "QA"): ("Embassy of Nepal Doha",
                     "verify via contacts pack", "Foreign Employment Board (FEB)"),
     ("NP", "SA"): ("Embassy of Nepal Riyadh",
