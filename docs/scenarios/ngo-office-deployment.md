@@ -13,8 +13,8 @@
 > nightly to a USB drive.
 >
 > **What this doc gives you.** Day-1 setup script, day-2 caseworker
-> quickstart, day-30 expansion checklist, and the operational
-> patterns that have worked at peer NGOs.
+> quickstart, day-30 expansion checklist, and the working
+> habits we suggest. No office has reported back to us yet.
 
 ## Day 1 — Initial setup (90 minutes)
 

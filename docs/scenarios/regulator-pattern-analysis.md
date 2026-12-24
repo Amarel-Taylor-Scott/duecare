@@ -268,8 +268,8 @@ pre-fills the standard CAIQ-Lite / SIG-Lite questions.
   in your data but has 12 critical patterns from another country's
   data; if you share via a regional inter-regulator agreement, the
   harness output is immediately structurally compatible
-- **Faster complaint-to-disposition cycle time** — most clinics
-  report 60% reduction after wiring the harness into intake
+- **Time from complaint to decision**: measure it before and after.
+  Nobody has done this yet, so we cannot promise a gain
 
 ## Adjacent reads
 

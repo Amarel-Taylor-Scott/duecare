@@ -210,7 +210,7 @@ Bibtex for academic-style references: see
   trained by Google). The harness is independent; the model is
   Google's.
 - ❌ "Government-endorsed." — It's an independent open-source
-  project. Some regulators have evaluated it; none formally endorse.
+  project. No regulator has endorsed it, and we know of no evaluation by one.
 
 ## Story-pitch starters
 

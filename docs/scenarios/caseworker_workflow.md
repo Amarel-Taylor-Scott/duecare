@@ -179,9 +179,10 @@ copy if she wants) and:
 - Email a copy to your standing-counsel lawyer for review
 - Book the worker's follow-up appointment in two weeks to track:
   - Has she filed the refund claim
-  - Has the lender (the loan is independently illegal under HK Cap.
-    163 §24 if the APR > 60% — ask the worker for the loan
-    paperwork at the next visit)
+  - Has the lender (under HK Cap. 163 §24 no one may lend at an effective rate
+    above 48 percent a year, or above 60 percent if the agreement was
+    made before 30 December 2022. Ask for the loan paperwork and its
+    date at the next visit)
   - Does she need shelter referral, medical referral, mental-health
     referral
 

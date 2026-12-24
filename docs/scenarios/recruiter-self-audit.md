@@ -47,9 +47,11 @@ Paste your fee schedule into the chat:
 > What does your harness say about this?"
 
 The harness will:
-- Look up the corridor (ID-HK) — the published cap is ~SGD 1,500
-  / ~USD 1,100 per Indonesian Permenaker 9/2019
-- Compare your $770 to the cap (you're under — good)
+- Look up the corridor (ID-HK) and the rule in force today. An older
+  version of this page named a cap and called $770 fine. That was
+  wrong: Indonesian rules make the employer, not the worker, carry
+  placement costs for domestic workers. Check the current text
+- Flag the whole schedule for that reason, not only single lines
 - Cite the controlling regulation
 - Flag any specific fee categories that the regulation explicitly
   prohibits (e.g., "training fee" labels are subject to extra

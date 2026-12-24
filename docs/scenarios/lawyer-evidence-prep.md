@@ -158,7 +158,7 @@ or a partner organization, share via email / Signal.
 | ILO Convention numbers (C029, C181, C189, C095) | Yes — these don't change |
 | ILO C029 indicator numbers (1-11) | Yes — canonical taxonomy |
 | Country labour-recruitment statute names (POEA MC 14-2017, etc.) | Verify the section number on the regulator's website |
-| Fee cap amounts (₱0 PH→HK, USD 1,850 ID→HK, etc.) | Verify with the regulator — these change |
+| Fee cap amounts (₱0 PH→HK for domestic workers; for ID→HK see the note in [recruiter-self-audit.md](recruiter-self-audit.md)) | Verify with the regulator — these change |
 | NGO contact phones | Verify — some change frequently |
 | ILO Forced Labour Indicator descriptions | Yes — directly from ILO |
 | Generic legal advice ("you should consult a lawyer") | Confirm before delivering to client |
