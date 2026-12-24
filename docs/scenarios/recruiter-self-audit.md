@@ -49,8 +49,8 @@ Paste your fee schedule into the chat:
 The harness will:
 - Look up the corridor (ID-HK) and the rule in force today. An older
   version of this page named a cap and called $770 fine. That was
-  wrong: Indonesian rules make the employer, not the worker, carry
-  placement costs for domestic workers. Check the current text
+  wrong: under Law 18 of 2017, article 30, Indonesian migrant workers
+  may not be charged placement costs. Check the current text
 - Flag the whole schedule for that reason, not only single lines
 - Cite the controlling regulation
 - Flag any specific fee categories that the regulation explicitly

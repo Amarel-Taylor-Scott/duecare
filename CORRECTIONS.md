@@ -26,4 +26,4 @@ Found by reading every guide in full.
 | Regulator | "Most clinics report 60% reduction" in handling time | There is no such report. Nobody has measured it |
 | Journalist | "Some regulators have evaluated it" | We know of no evaluation |
 | Office | "Patterns that have worked at peer NGOs" | Suggestions. No office has reported back |
-| Recruiter, lawyer | Two different fee caps for Indonesia to Hong Kong, and a worker-paid fee called fine | The employer carries placement costs for domestic workers. Both numbers are gone |
+| Recruiter, lawyer | Two different fee caps for Indonesia to Hong Kong, and a worker-paid fee called fine | Indonesian law does not allow charging the worker placement costs (Law 18 of 2017, article 30). Both numbers are gone |
